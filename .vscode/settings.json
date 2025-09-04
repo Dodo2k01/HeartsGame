@@ -1,0 +1,7 @@
+{
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "[java]": {
+        "editor.formatOnSave": false
+    },
+    "java.debug.settings.onBuildFailureProceed": false
+}
