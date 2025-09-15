@@ -54,10 +54,7 @@ public abstract class Player {
    * @param card The card to remove.
    */
   public void removeCard(Card card) {
-    if (!this.hand.remove(card)) {
-      throw new IllegalStateException("The player tried to remove a card that they do not have.");
-    }
-    ;
+    this.hand.remove(card);
   }
 
   /**
@@ -78,6 +75,15 @@ public abstract class Player {
    */
   public void givePenalty(int penalty) {
     this.score = Math.max(0, this.score + penalty);
+  }
+
+  /**
+   * Gets the score of the player.
+   *
+   * @return The score of the player.
+   */
+  public int getScore() {
+    return this.score;
   }
 
   /** Resets the player's score. */

@@ -80,4 +80,197 @@ class RuleSetTest {
     assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.ACE)));
     assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.ACE)));
   }
+
+  // Helper class to create concrete Player instances for testing
+  private static class TestPlayer extends Player {
+    private Card cardToPlay;
+
+    public TestPlayer(PlayerType type) {
+      super(type);
+    }
+
+    public void setCardToPlay(Card card) {
+      this.cardToPlay = card;
+    }
+
+    @Override
+    public Card playTurn(Game game) {
+      return cardToPlay;
+    }
+  }
+
+  @Test
+  void testCanPlayCardFirstRoundTwoOfClubs() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
+    Card otherCard = new Card(CardSuit.HEARTS, CardRank.ACE);
+
+    player.addCard(twoOfClubs);
+    player.addCard(otherCard);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // First round, first play must be two of clubs
+    assertTrue(ruleSet.canPlayCard(game, player, twoOfClubs));
+    assertFalse(ruleSet.canPlayCard(game, player, otherCard));
+  }
+
+  @Test
+  void testCanPlayCardPlayerDoesNotHaveCard() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card card = new Card(CardSuit.HEARTS, CardRank.ACE);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // Player doesn't have the card
+    assertFalse(ruleSet.canPlayCard(game, player, card));
+  }
+
+  @Test
+  void testCanPlayCardFollowSuit() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
+    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+
+    Card leadCard = new Card(CardSuit.SPADES, CardRank.ACE);
+    Card followCard = new Card(CardSuit.SPADES, CardRank.KING);
+    Card differentSuit = new Card(CardSuit.HEARTS, CardRank.QUEEN);
+
+    player1.addCard(leadCard);
+    player2.addCard(followCard);
+    player2.addCard(differentSuit);
+
+    Player[] players = {player1, player2};
+    Game game = new Game(players);
+
+    // Simulate first player playing
+    game.getPile().add(leadCard);
+
+    // Player must follow suit if they can
+    assertTrue(ruleSet.canPlayCard(game, player2, followCard));
+    assertFalse(ruleSet.canPlayCard(game, player2, differentSuit));
+  }
+
+  @Test
+  void testCanPlayCardCannotFollowSuit() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
+    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+
+    Card leadCard = new Card(CardSuit.SPADES, CardRank.ACE);
+    Card differentSuit = new Card(CardSuit.HEARTS, CardRank.QUEEN);
+
+    player1.addCard(leadCard);
+    player2.addCard(differentSuit); // Player 2 has no spades
+
+    Player[] players = {player1, player2};
+    Game game = new Game(players);
+
+    // Simulate first player playing
+    game.getPile().add(leadCard);
+
+    // Player can play any card if they can't follow suit
+    assertTrue(ruleSet.canPlayCard(game, player2, differentSuit));
+  }
+
+  @Test
+  void testCanPlayCardHeartsNotBrokenFirstPlay() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.QUEEN);
+    Card nonHeartsCard = new Card(CardSuit.CLUBS, CardRank.ACE);
+
+    player.addCard(heartsCard);
+    player.addCard(nonHeartsCard);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // Skip first round (roundNumber = 0)
+    java.lang.reflect.Field roundNumberField;
+    try {
+      roundNumberField = Game.class.getDeclaredField("roundNumber");
+      roundNumberField.setAccessible(true);
+      roundNumberField.set(game, 1);
+    } catch (Exception e) {
+      fail("Could not set round number");
+    }
+
+    // Hearts not broken, player has non-hearts cards, cannot play hearts first
+    assertFalse(ruleSet.canPlayCard(game, player, heartsCard));
+    assertTrue(ruleSet.canPlayCard(game, player, nonHeartsCard));
+  }
+
+  @Test
+  void testCanPlayCardPenaltyCardsFirstRound() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
+    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card safeCard = new Card(CardSuit.CLUBS, CardRank.KING);
+
+    player.addCard(queenOfSpades);
+    player.addCard(heartsCard);
+    player.addCard(safeCard);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // Simulate a card already played in first round
+    game.getPile().add(new Card(CardSuit.CLUBS, CardRank.TWO));
+
+    // Cannot play penalty cards in first round unless forced
+    assertFalse(ruleSet.canPlayCard(game, player, queenOfSpades));
+    assertFalse(ruleSet.canPlayCard(game, player, heartsCard));
+    assertTrue(ruleSet.canPlayCard(game, player, safeCard));
+  }
+
+  @Test
+  void testIsGameOverNoWinner() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
+    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+
+    // Give players scores under 100
+    player1.givePenalty(50);
+    player2.givePenalty(75);
+
+    Player[] players = {player1, player2};
+    Game game = new Game(players);
+
+    assertFalse(ruleSet.isGameOver(game));
+  }
+
+  @Test
+  void testIsGameOverWithWinner() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
+    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+
+    // Give one player 100+ points
+    player1.givePenalty(100);
+    player2.givePenalty(50);
+
+    Player[] players = {player1, player2};
+    Game game = new Game(players);
+
+    assertTrue(ruleSet.isGameOver(game));
+  }
+
+  @Test
+  void testIsGameOverExactly100Points() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+
+    player.givePenalty(100);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    assertTrue(ruleSet.isGameOver(game));
+  }
 }

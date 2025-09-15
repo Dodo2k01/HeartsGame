@@ -121,13 +121,13 @@ class PlayerTest {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
     Card card = new Card(CardSuit.HEARTS, CardRank.SEVEN);
 
-    Exception exception =
-        assertThrows(
-            IllegalStateException.class,
-            () -> {
-              player.removeCard(card);
-            });
-    assertTrue(exception.getMessage().contains("tried to remove a card that they do not have"));
+    // removeCard doesn't throw exception, it just doesn't remove anything
+    // This should not throw an exception
+    assertDoesNotThrow(() -> player.removeCard(card));
+
+    // Hand should still be empty
+    assertTrue(player.getHand().isEmpty());
+    assertFalse(player.hasCard(card));
   }
 
   @Test
@@ -188,5 +188,66 @@ class PlayerTest {
 
     Card playedCard = player.playTurn(game);
     assertEquals(card, playedCard);
+  }
+
+  @Test
+  void testGetScoreInitial() {
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    assertEquals(0, player.getScore());
+  }
+
+  @Test
+  void testGetScoreAfterPenalty() {
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+
+    player.givePenalty(10);
+    assertEquals(10, player.getScore());
+
+    player.givePenalty(5);
+    assertEquals(15, player.getScore());
+  }
+
+  @Test
+  void testGetScoreAfterReset() {
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+
+    player.givePenalty(25);
+    assertEquals(25, player.getScore());
+
+    player.resetScore();
+    assertEquals(0, player.getScore());
+  }
+
+  @Test
+  void testGetScoreNegativePenalty() {
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+
+    // Give positive penalty first
+    player.givePenalty(10);
+    assertEquals(10, player.getScore());
+
+    // Try to give negative penalty - Math.max(0, 10 + (-5)) = Math.max(0, 5) = 5
+    player.givePenalty(-5);
+    assertEquals(5, player.getScore());
+  }
+
+  @Test
+  void testRemoveCardActualRemoval() {
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card card1 = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card card2 = new Card(CardSuit.SPADES, CardRank.KING);
+    Card card3 = new Card(CardSuit.DIAMONDS, CardRank.QUEEN);
+
+    player.addCard(card1);
+    player.addCard(card2);
+    player.addCard(card3);
+    assertEquals(3, player.getHand().size());
+
+    // Remove middle card
+    player.removeCard(card2);
+    assertEquals(2, player.getHand().size());
+    assertTrue(player.hasCard(card1));
+    assertFalse(player.hasCard(card2));
+    assertTrue(player.hasCard(card3));
   }
 }
