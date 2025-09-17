@@ -1,7 +1,20 @@
 package app.GUI;
 
+import app.GUI.Playfields.FourPlayerGame;
+import app.GUI.Playfields.OnePlayerGame;
+import app.GUI.Playfields.ThreePlayerGame;
+import app.GUI.Playfields.TwoPlayerGame;
+import app.Utils;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+import javafx.util.Pair;
 
 /**
  * Main controller for the Hearts game GUI. Handles menu button interactions and game mode
@@ -17,11 +30,13 @@ public class GuiController {
   @FXML private Button threePlayerButton;
   @FXML private Button twoPlayerButton;
   @FXML private Button onePlayerButton;
+  private Object currentGame;
 
   /** Handles the 4-player game mode selection. */
   @FXML
   public void startFourPlayerGame() {
-    // TODO: Create new FourPlayerGame instance with 4 human players.
+    currentGame = new FourPlayerGame();
+    swapToPlayFieldUI("Hearts - 4 Human Players", 4, 0);
   }
 
   /**
@@ -30,7 +45,8 @@ public class GuiController {
    */
   @FXML
   public void startThreePlayerGame() {
-    // TODO: Create ThreePlayerGame with 1 AI player.
+    currentGame = new ThreePlayerGame();
+    swapToPlayFieldUI("Hearts - 3 Human Players", 3, 1);
   }
 
   /**
@@ -38,13 +54,15 @@ public class GuiController {
    */
   @FXML
   public void startTwoPlayerGame() {
-    // TODO: Create TwoPlayerGame with 2 AI players.
+    currentGame = new TwoPlayerGame();
+    swapToPlayFieldUI("Hearts - 2 Human Players", 2, 2);
   }
 
   /** Handles the 1-player + 3 AI game mode selection. Single player mode against 3 AI opponents. */
   @FXML
   public void startOnePlayerGame() {
-    // TODO: Create OnePlayerGame with 3 AI players.
+    currentGame = new OnePlayerGame();
+    swapToPlayFieldUI("Hearts - 1 Human Players", 1, 3);
   }
 
   /**
@@ -128,5 +146,71 @@ public class GuiController {
       source.setStyle(
           "-fx-font-size: 16px; -fx-font-weight: bold; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-text-fill: white; -fx-background-color: linear-gradient(to bottom, #9b59b6, #bb8fce); -fx-background-radius: 25; -fx-border-color: #9b59b6; -fx-border-radius: 25; -fx-border-width: 2; -fx-padding: 15 30 15 30; -fx-pref-width: 280; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);");
     }
+  }
+
+  private void swapToPlayFieldUI(String title, int numHumans, int numAI) {
+    BorderPane root = new BorderPane();
+    root.setPadding(new Insets(20));
+    Label header = new Label(title);
+    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+    BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
+    root.setTop(header);
+    GridPane table = new GridPane();
+    table.setHgap(20);
+    table.setVgap(20);
+    table.setAlignment(Pos.CENTER);
+    int total = numHumans + numAI;
+    for (int i = 0; i < total; i++) {
+      VBox seat = new VBox();
+      seat.setAlignment(Pos.CENTER);
+      seat.setPadding(new Insets(12));
+      seat.setStyle(
+          "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+      boolean isAI = i >= numHumans;
+      Label name = new Label("Player " + (i + 1) + (isAI ? " (AI)" : ""));
+      name.setStyle("fx-font-weight: bold;");
+      Label hand = new Label("Hand: [placeholder]");
+      seat.getChildren().addAll(name, hand);
+      table.add(seat, i % 2, i / 2);
+    }
+    root.setCenter(table);
+    HBox footer = new HBox();
+    footer.setAlignment(Pos.CENTER_RIGHT);
+    footer.setSpacing(10);
+    Button back = new Button("Back to Menu");
+    back.setOnAction(e -> restoreMenuFrom(e.getSource()));
+    footer.getChildren().add(back);
+    BorderPane.setMargin(footer, new Insets(16, 0, 0, 0));
+    root.setBottom(footer);
+    Scene scene = getAnyScene();
+    if (scene != null) scene.setRoot(root);
+    else {
+      Stage stage = getWindow();
+      stage.setScene(new Scene(root, 900, 700));
+    }
+  }
+
+  private void restoreMenuFrom(Object eventSource) {
+    Pair<Pane, GuiController> loaded = Utils.loadFXML("Layout");
+    Node node = (Node) eventSource;
+    Scene scene = node.getScene();
+    if (scene != null) scene.setRoot(loaded.getKey());
+    else {
+      Stage stage = (Stage) node.getScene().getWindow();
+      stage.setScene(new Scene(loaded.getKey(), 900, 700));
+    }
+  }
+
+  private Scene getAnyScene() {
+    if (fourPlayerButton != null) return fourPlayerButton.getScene();
+    if (threePlayerButton != null) return threePlayerButton.getScene();
+    if (twoPlayerButton != null) return twoPlayerButton.getScene();
+    if (onePlayerButton != null) return onePlayerButton.getScene();
+    return null;
+  }
+
+  private Stage getWindow() {
+    Scene s = getAnyScene();
+    return (Stage) (s != null ? s.getWindow() : null);
   }
 }

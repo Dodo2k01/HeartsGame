@@ -43,9 +43,8 @@ public class Main extends Application {
     stage.show();
   }
 
-
-  // PLEASE RUN THE APPLICATION WITH THE FOLLOWING TERMINAL COMMAND IF NOT WORKING: 
-  //                mvn javafx:run 
+  // PLEASE RUN THE APPLICATION WITH THE FOLLOWING TERMINAL COMMAND IF NOT WORKING:
+  //                mvn javafx:run
   public static void main(String[] args) {
     launch(args); // Start the JavaFX application
   }
