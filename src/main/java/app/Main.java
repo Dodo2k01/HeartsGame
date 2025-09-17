@@ -44,9 +44,8 @@ public class Main extends Application {
   }
 
 
-  // PLEASE RUN THE APPLICATION WITH THE TERMINAL COMMAND: 
+  // PLEASE RUN THE APPLICATION WITH THE FOLLOWING TERMINAL COMMAND IF NOT WORKING: 
   //                mvn javafx:run 
-  // THE MAIN METHOD BELOW DOESN'T WORK PROPERLY WITH JAVA FX MODULES
   public static void main(String[] args) {
     launch(args); // Start the JavaFX application
   }
