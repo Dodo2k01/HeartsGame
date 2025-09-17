@@ -19,7 +19,7 @@ public class Main extends Application {
   @Override
   public void start(Stage stage) {
     stage.setTitle("Group 13 - Project 2-1");
-    Pair<Pane, Void> root = Utils.loadFXML("Layout");
+    Pair<Pane, app.GUI.GuiController> root = Utils.loadFXML("Layout");
     stage.setScene(new Scene(root.getKey()));
     stage.show(); // Display the window
   }
