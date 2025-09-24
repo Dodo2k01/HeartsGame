@@ -1,9 +1,5 @@
 package app.GUI;
 
-import app.GUI.Playfields.FourPlayerGame;
-import app.GUI.Playfields.OnePlayerGame;
-import app.GUI.Playfields.ThreePlayerGame;
-import app.GUI.Playfields.TwoPlayerGame;
 import app.Utils;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -32,37 +28,40 @@ public class GuiController {
   @FXML private Button onePlayerButton;
   private Object currentGame;
 
+  @FXML
+  public void startGame(int numHumans, int numAI) {
+    currentGame = new Playfield(numHumans, numAI);
+    swapToPlayFieldUI(null, numHumans, numAI);
+  }
+
   /** Handles the 4-player game mode selection. */
   @FXML
   public void startFourPlayerGame() {
-    currentGame = new FourPlayerGame();
-    swapToPlayFieldUI("Hearts - 4 Human Players", 4, 0);
+    startGame(4, 0);
   }
 
-  /**
-   * Handles the 3-player + 1 AI game mode selection. This mode has 3 human players and 1 AI
-   * opponent.
-   */
+  /** Handles the 3-player + 1 AI game mode selection. This mode has 3 human players and 1 AI opponent. */
   @FXML
   public void startThreePlayerGame() {
-    currentGame = new ThreePlayerGame();
-    swapToPlayFieldUI("Hearts - 3 Human Players", 3, 1);
+    startGame(3, 1);
   }
 
-  /**
-   * Handles the 2-player + 2 AI game mode selection. Balanced mode with equal human and AI players.
-   */
+  /** Handles the 2-player + 2 AI game mode selection. Balanced mode with equal human and AI players. */
   @FXML
   public void startTwoPlayerGame() {
-    currentGame = new TwoPlayerGame();
-    swapToPlayFieldUI("Hearts - 2 Human Players", 2, 2);
+    startGame(2, 2);
   }
 
   /** Handles the 1-player + 3 AI game mode selection. Single player mode against 3 AI opponents. */
   @FXML
   public void startOnePlayerGame() {
-    currentGame = new OnePlayerGame();
-    swapToPlayFieldUI("Hearts - 1 Human Players", 1, 3);
+    startGame(1, 3);
+  }
+
+  /** Handles the no-player + 4 AI game mode selection. */
+  @FXML
+  public void startNoPlayerGame() {
+    startGame(0, 4);
   }
 
   /**
