@@ -34,31 +34,26 @@ public class GuiController {
     swapToPlayFieldUI(null, numHumans, numAI);
   }
 
-  /** Handles the 4-player game mode selection. */
+  /** Handles the game mode selection. */
   @FXML
   public void startFourPlayerGame() {
     startGame(4, 0);
   }
 
-  /** Handles the 3-player + 1 AI game mode selection. This mode has 3 human players and 1 AI opponent. */
   @FXML
   public void startThreePlayerGame() {
     startGame(3, 1);
   }
 
-  /** Handles the 2-player + 2 AI game mode selection. Balanced mode with equal human and AI players. */
-  @FXML
   public void startTwoPlayerGame() {
     startGame(2, 2);
   }
 
-  /** Handles the 1-player + 3 AI game mode selection. Single player mode against 3 AI opponents. */
   @FXML
   public void startOnePlayerGame() {
     startGame(1, 3);
   }
 
-  /** Handles the no-player + 4 AI game mode selection. */
   @FXML
   public void startNoPlayerGame() {
     startGame(0, 4);
