@@ -144,10 +144,14 @@ public class GuiController {
     BorderPane root =
         ((Playfield) currentGame).createPlayfieldUI(title, e -> restoreMenuFrom(e.getSource()));
     Scene scene = getAnyScene();
-    if (scene != null) scene.setRoot(root);
-    else {
+    if (scene != null) {
+      scene.setRoot(root);
+      Stage stage = (Stage) scene.getWindow();
+      stage.setFullScreen(true);
+    } else {
       Stage stage = getWindow();
       stage.setScene(new Scene(root, 900, 700));
+      stage.setFullScreen(true);
     }
   }
 
@@ -155,10 +159,14 @@ public class GuiController {
     Pair<Pane, GuiController> loaded = Utils.loadFXML("Layout");
     Node node = (Node) eventSource;
     Scene scene = node.getScene();
-    if (scene != null) scene.setRoot(loaded.getKey());
-    else {
+    if (scene != null) {
+      scene.setRoot(loaded.getKey());
+      Stage stage = (Stage) scene.getWindow();
+      stage.setFullScreen(false);
+    } else {
       Stage stage = (Stage) node.getScene().getWindow();
       stage.setScene(new Scene(loaded.getKey(), 900, 700));
+      stage.setFullScreen(false);
     }
   }
 
