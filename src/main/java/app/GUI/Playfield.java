@@ -25,29 +25,46 @@ public class Playfield {
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
     root.setPadding(new Insets(20));
+    root.setTop(createHeader(title));
+    root.setCenter(createPlayerGrid());
+    root.setBottom(createFooter(backHandler));
+    return root;
+  }
+
+  private Label createHeader(String title) {
     Label header = new Label(title);
     header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
     BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
-    root.setTop(header);
+    return header;
+  }
+
+  private GridPane createPlayerGrid() {
     GridPane table = new GridPane();
     table.setHgap(20);
     table.setVgap(20);
     table.setAlignment(Pos.CENTER);
     int total = numHumans + numAI;
     for (int i = 0; i < total; i++) {
-      VBox seat = new VBox();
-      seat.setAlignment(Pos.CENTER);
-      seat.setPadding(new Insets(12));
-      seat.setStyle(
-          "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
-      boolean isAI = i >= numHumans;
-      Label name = new Label("Player " + (i + 1) + (isAI ? " (AI)" : ""));
-      name.setStyle("fx-font-weight: bold;");
-      Label hand = new Label("Hand: [placeholder]");
-      seat.getChildren().addAll(name, hand);
-      table.add(seat, i % 2, i / 2);
+      table.add(createPlayerSeat(i), i % 2, i / 2);
     }
-    root.setCenter(table);
+    return table;
+  }
+
+  private VBox createPlayerSeat(int playerIndex) {
+    VBox seat = new VBox();
+    seat.setAlignment(Pos.CENTER);
+    seat.setPadding(new Insets(12));
+    seat.setStyle(
+        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    boolean isAI = playerIndex >= numHumans;
+    Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
+    name.setStyle("fx-font-weight: bold;");
+    Label hand = new Label("Hand: [placeholder]");
+    seat.getChildren().addAll(name, hand);
+    return seat;
+  }
+
+  private HBox createFooter(Consumer<ActionEvent> backHandler) {
     HBox footer = new HBox();
     footer.setAlignment(Pos.CENTER_RIGHT);
     footer.setSpacing(10);
@@ -55,7 +72,6 @@ public class Playfield {
     back.setOnAction(e -> backHandler.accept(e));
     footer.getChildren().add(back);
     BorderPane.setMargin(footer, new Insets(16, 0, 0, 0));
-    root.setBottom(footer);
-    return root;
+    return footer;
   }
 }
