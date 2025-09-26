@@ -2,12 +2,9 @@ package app.GUI;
 
 import app.Utils;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.Pair;
@@ -31,34 +28,29 @@ public class GuiController {
   @FXML
   public void startGame(int numHumans, int numAI) {
     currentGame = new Playfield(numHumans, numAI);
-    swapToPlayFieldUI(null, numHumans, numAI);
+    swapToPlayFieldUI(numHumans, numAI);
   }
 
-  /** Handles the 4-player game mode selection. */
+  /** Handles the game mode selection. */
   @FXML
   public void startFourPlayerGame() {
     startGame(4, 0);
   }
 
-  /** Handles the 3-player + 1 AI game mode selection. This mode has 3 human players and 1 AI opponent. */
   @FXML
   public void startThreePlayerGame() {
     startGame(3, 1);
   }
 
-  /** Handles the 2-player + 2 AI game mode selection. Balanced mode with equal human and AI players. */
-  @FXML
   public void startTwoPlayerGame() {
     startGame(2, 2);
   }
 
-  /** Handles the 1-player + 3 AI game mode selection. Single player mode against 3 AI opponents. */
   @FXML
   public void startOnePlayerGame() {
     startGame(1, 3);
   }
 
-  /** Handles the no-player + 4 AI game mode selection. */
   @FXML
   public void startNoPlayerGame() {
     startGame(0, 4);
@@ -147,40 +139,10 @@ public class GuiController {
     }
   }
 
-  private void swapToPlayFieldUI(String title, int numHumans, int numAI) {
-    BorderPane root = new BorderPane();
-    root.setPadding(new Insets(20));
-    Label header = new Label(title);
-    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-    BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
-    root.setTop(header);
-    GridPane table = new GridPane();
-    table.setHgap(20);
-    table.setVgap(20);
-    table.setAlignment(Pos.CENTER);
-    int total = numHumans + numAI;
-    for (int i = 0; i < total; i++) {
-      VBox seat = new VBox();
-      seat.setAlignment(Pos.CENTER);
-      seat.setPadding(new Insets(12));
-      seat.setStyle(
-          "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
-      boolean isAI = i >= numHumans;
-      Label name = new Label("Player " + (i + 1) + (isAI ? " (AI)" : ""));
-      name.setStyle("fx-font-weight: bold;");
-      Label hand = new Label("Hand: [placeholder]");
-      seat.getChildren().addAll(name, hand);
-      table.add(seat, i % 2, i / 2);
-    }
-    root.setCenter(table);
-    HBox footer = new HBox();
-    footer.setAlignment(Pos.CENTER_RIGHT);
-    footer.setSpacing(10);
-    Button back = new Button("Back to Menu");
-    back.setOnAction(e -> restoreMenuFrom(e.getSource()));
-    footer.getChildren().add(back);
-    BorderPane.setMargin(footer, new Insets(16, 0, 0, 0));
-    root.setBottom(footer);
+  private void swapToPlayFieldUI(int numHumans, int numAI) {
+    String title = "Hearts Game - " + numHumans + " Human(s) and " + numAI + " AI Player(s)";
+    BorderPane root =
+        ((Playfield) currentGame).createPlayfieldUI(title, e -> restoreMenuFrom(e.getSource()));
     Scene scene = getAnyScene();
     if (scene != null) scene.setRoot(root);
     else {
