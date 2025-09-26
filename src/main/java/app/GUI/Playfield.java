@@ -24,6 +24,7 @@ public class Playfield {
 
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
+    root.setStyle("-fx-background-color: green; -fx-border-color: white; -fx-border-width: 2;");
     root.setPadding(new Insets(20));
     root.setTop(createHeader(title));
     root.setCenter(createPlayerGrid());
@@ -33,7 +34,8 @@ public class Playfield {
 
   private Label createHeader(String title) {
     Label header = new Label(title);
-    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;"); 
+    header.setTextFill(javafx.scene.paint.Color.WHITE);
     BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
     return header;
   }
