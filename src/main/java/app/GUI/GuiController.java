@@ -28,7 +28,7 @@ public class GuiController {
   @FXML
   public void startGame(int numHumans, int numAI) {
     currentGame = new Playfield(numHumans, numAI);
-    swapToPlayFieldUI(null, numHumans, numAI);
+    swapToPlayFieldUI(numHumans, numAI);
   }
 
   /** Handles the game mode selection. */
@@ -139,7 +139,8 @@ public class GuiController {
     }
   }
 
-  private void swapToPlayFieldUI(String title, int numHumans, int numAI) {
+  private void swapToPlayFieldUI(int numHumans, int numAI) {
+    String title = "Hearts Game - " + numHumans + " Human(s) and " + numAI + " AI Player(s)";
     BorderPane root =
         ((Playfield) currentGame).createPlayfieldUI(title, e -> restoreMenuFrom(e.getSource()));
     Scene scene = getAnyScene();
