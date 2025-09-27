@@ -9,7 +9,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -33,6 +32,11 @@ public class Playfield {
   private int scorePlayer2;
   private int scorePlayer3;
   private int scorePlayer4;
+  // TODO: Player name of each player (optional feature to be implemented later)
+  // private String playerName1;
+  // private String playerName2;
+  // private String playerName3;
+  // private String playerName4;
 
   private String cardsOnTable;
   private int
