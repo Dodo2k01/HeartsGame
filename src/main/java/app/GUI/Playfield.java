@@ -1,11 +1,13 @@
 package app.GUI;
 
 import java.util.function.Consumer;
+import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -84,14 +86,42 @@ public class Playfield {
     return header;
   }
 
-  private GridPane createPlayerGrid() {
-    GridPane table = new GridPane();
-    table.setHgap(400);
-    table.setVgap(200);
-    table.setAlignment(Pos.CENTER);
+  private AnchorPane createPlayerGrid() {
+    AnchorPane table = new AnchorPane();
     int total = numHumans + numAI;
     for (int i = 0; i < total; i++) {
-      table.add(createPlayerSeat(i), i % 2, i / 2);
+      VBox seat = createPlayerSeat(i);
+      table.getChildren().add(seat);
+      double margin = 40.0;
+      switch (i) {
+        case 0: // middle bottom
+          AnchorPane.setBottomAnchor(seat, margin - 60);
+          table.widthProperty().addListener((ChangeListener<Number>) (obs, oldVal, newVal) -> {
+            seat.setLayoutX((newVal.doubleValue() - seat.getWidth()) / 2);
+          });
+          break;
+        case 1: // middle top
+          AnchorPane.setTopAnchor(seat, margin - 60);
+          table.widthProperty().addListener((ChangeListener<Number>) (obs, oldVal, newVal) -> {
+            seat.setLayoutX((newVal.doubleValue() - seat.getWidth()) / 2);
+          });
+          break;
+        case 2: // middle left
+          AnchorPane.setLeftAnchor(seat, margin);
+          table.heightProperty().addListener((ChangeListener<Number>) (obs, oldVal, newVal) -> {
+            seat.setLayoutY((newVal.doubleValue() - seat.getHeight()) / 2);
+          });
+          break;
+        case 3: // middle right
+          AnchorPane.setRightAnchor(seat, margin);
+          table.heightProperty().addListener((ChangeListener<Number>) (obs, oldVal, newVal) -> {
+            seat.setLayoutY((newVal.doubleValue() - seat.getHeight()) / 2);
+          });
+          break;
+        default:
+          // fallback, center or something
+          break;
+      }
     }
     return table;
   }
