@@ -28,6 +28,7 @@ public class GuiController {
   @FXML
   public void startGame(int numHumans, int numAI) {
     currentGame = new Playfield(numHumans, numAI);
+    ((Playfield) currentGame).setupTestGameState(numHumans, numAI);
     swapToPlayFieldUI(numHumans, numAI);
   }
 
