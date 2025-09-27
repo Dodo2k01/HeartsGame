@@ -11,6 +11,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class Playfield {
@@ -109,7 +110,7 @@ public class Playfield {
     AnchorPane table = new AnchorPane();
     int total = numHumans + numAI;
     for (int i = 0; i < total; i++) {
-      VBox seat = createPlayerSeat(i);
+      Region seat = createPlayerSeat(i);
       table.getChildren().add(seat);
       double margin = 40.0;
       switch (i) {
@@ -155,27 +156,59 @@ public class Playfield {
     }
   }
 
-  private VBox createPlayerSeat(int playerIndex) {
-    VBox seat = new VBox();
-    seat.setAlignment(Pos.CENTER);
-    seat.setPadding(new Insets(12));
-    seat.setStyle(
-        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+  private Region createPlayerSeat(int playerIndex) {
     boolean isAI = playerIndex >= numHumans;
     Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
-    name.setStyle("fx-font-weight: bold;");
-    seat.getChildren().add(name);
+    name.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
-    addCardsToSeat(seat, playerIndex);
+    VBox nameBox = new VBox();
+    nameBox.setAlignment(Pos.CENTER);
+    nameBox.setStyle("-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    nameBox.getChildren().add(name);
 
-    return seat;
+    VBox cardsBox = new VBox();
+    cardsBox.setAlignment(Pos.CENTER);
+    cardsBox.setStyle("-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    addCardsToBox(cardsBox, playerIndex);
+
+    if (playerIndex == 0 || playerIndex == 1) { // Bottom/top players: vertical layout
+      VBox seat = new VBox();
+      seat.setAlignment(Pos.CENTER);
+      seat.setPadding(new Insets(12));
+      seat.setSpacing(20); // Bigger gap between name and cards boxes
+
+      if (playerIndex == 0) { // Bottom player: cards above name
+        seat.getChildren().add(cardsBox);
+        seat.getChildren().add(nameBox);
+      } else { // Top player: name above cards
+        seat.getChildren().add(nameBox);
+        seat.getChildren().add(cardsBox);
+      }
+
+      return seat;
+    } else { // Left/right players: horizontal layout
+      HBox seat = new HBox();
+      seat.setAlignment(Pos.CENTER);
+      seat.setPadding(new Insets(12));
+      seat.setSpacing(20); // Gap between name and cards boxes
+
+      if (playerIndex == 2) { // Left player: name left, cards right
+        seat.getChildren().add(nameBox);
+        seat.getChildren().add(cardsBox);
+      } else { // Right player: cards left, name right
+        seat.getChildren().add(cardsBox);
+        seat.getChildren().add(nameBox);
+      }
+
+      return seat;
+    }
   }
 
-  private void addCardsToSeat(VBox seat, int playerIndex) {
+  private void addCardsToBox(VBox box, int playerIndex) {
     String deck = getDeck(playerIndex);
     String[] cards = deck.isEmpty() ? new String[0] : deck.split(",");
     boolean isHuman = playerIndex == 0; // Assume player 1 (bottom) is human
-    boolean isHorizontal = playerIndex == 2 || playerIndex == 3; // Left and right players
+    boolean isHorizontal = playerIndex == 0 || playerIndex == 1; // Bottom and top players: horizontal card layout
 
     if (isHorizontal) {
       HBox cardBox = new HBox(5);
@@ -185,7 +218,7 @@ public class Playfield {
         cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
         cardBox.getChildren().add(cardLabel);
       }
-      seat.getChildren().add(cardBox);
+      box.getChildren().add(cardBox);
     } else {
       VBox cardBox = new VBox(5);
       cardBox.setAlignment(Pos.CENTER);
@@ -194,7 +227,7 @@ public class Playfield {
         cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
         cardBox.getChildren().add(cardLabel);
       }
-      seat.getChildren().add(cardBox);
+      box.getChildren().add(cardBox);
     }
   }
 
