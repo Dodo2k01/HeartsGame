@@ -68,6 +68,25 @@ public class Playfield {
       this.leadingSuit = leadingSuit;
   }
 
+  public void setupTestGameState(int numHumans, int numAI) {
+    loadGameState(
+        numHumans, numAI,
+        "Ace of Spades,King of Hearts,Queen of Diamonds", // deckPlayer1
+        "Jack of Clubs,Ten of Spades,Nine of Hearts", // deckPlayer2
+        "Eight of Diamonds,Seven of Clubs,Six of Spades", // deckPlayer3
+        "Five of Hearts,Four of Diamonds,Three of Clubs", // deckPlayer4
+        "Two of Spades,Ace of Hearts", // takenPlayer1
+        "King of Diamonds,Queen of Clubs", // takenPlayer2
+        "Jack of Spades,Ten of Hearts", // takenPlayer3
+        "Nine of Diamonds,Eight of Clubs", // takenPlayer4
+        5, 10, 15, 20, // scores
+        "Seven of Hearts,Six of Diamonds", // cardsOnTable
+        3, // currentRound
+        2, // currentTurn
+        true, // heartsBroken
+        "Hearts"); // leadingSuit
+  }
+
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
     root.setStyle("-fx-background-color: green; -fx-border-color: white; -fx-border-width: 2;");
@@ -126,6 +145,16 @@ public class Playfield {
     return table;
   }
 
+  private String getDeck(int playerIndex) {
+    switch (playerIndex) {
+      case 0: return deckPlayer1;
+      case 1: return deckPlayer2;
+      case 2: return deckPlayer3;
+      case 3: return deckPlayer4;
+      default: return "";
+    }
+  }
+
   private VBox createPlayerSeat(int playerIndex) {
     VBox seat = new VBox();
     seat.setAlignment(Pos.CENTER);
@@ -135,9 +164,38 @@ public class Playfield {
     boolean isAI = playerIndex >= numHumans;
     Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
     name.setStyle("fx-font-weight: bold;");
-    Label hand = new Label("Hand: [placeholder]");
-    seat.getChildren().addAll(name, hand);
+    seat.getChildren().add(name);
+
+    addCardsToSeat(seat, playerIndex);
+
     return seat;
+  }
+
+  private void addCardsToSeat(VBox seat, int playerIndex) {
+    String deck = getDeck(playerIndex);
+    String[] cards = deck.isEmpty() ? new String[0] : deck.split(",");
+    boolean isHuman = playerIndex == 0; // Assume player 1 (bottom) is human
+    boolean isHorizontal = playerIndex == 2 || playerIndex == 3; // Left and right players
+
+    if (isHorizontal) {
+      HBox cardBox = new HBox(5);
+      cardBox.setAlignment(Pos.CENTER);
+      for (String card : cards) {
+        Label cardLabel = new Label(isHuman ? card : "[Card]");
+        cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
+        cardBox.getChildren().add(cardLabel);
+      }
+      seat.getChildren().add(cardBox);
+    } else {
+      VBox cardBox = new VBox(5);
+      cardBox.setAlignment(Pos.CENTER);
+      for (String card : cards) {
+        Label cardLabel = new Label(isHuman ? card : "[Card]");
+        cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
+        cardBox.getChildren().add(cardLabel);
+      }
+      seat.getChildren().add(cardBox);
+    }
   }
 
   private HBox createFooter(Consumer<ActionEvent> backHandler) {
