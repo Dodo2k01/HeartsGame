@@ -3,6 +3,9 @@ package app.game;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 // TODO: Implement Hearts variants!
 public class RuleSet {
@@ -67,5 +70,38 @@ public class RuleSet {
   public boolean isGameOver(Game game) {
     // If any player has 100 or more points, the game is over
     return Arrays.stream(game.getPlayers()).anyMatch(p -> p.getScore() >= 100);
+  }
+
+  private ArrayList<Card> moonCards =
+      Stream.concat(
+              IntStream.rangeClosed(1, 13)
+                  .mapToObj(i -> new Card(CardSuit.HEARTS, CardRank.getCardRank((byte) i))),
+              Stream.of(new Card(CardSuit.SPADES, CardRank.QUEEN)))
+          .collect(Collectors.toCollection(ArrayList::new));
+
+  /**
+   * Get the penalty for a player at the end of a round
+   *
+   * @param game The game
+   * @param player The player to apply penalties to
+   */
+  public int getPenalty(Game game, Player player) {
+    Player shotTheMoonPlayer = null;
+
+    for (Player p : game.getPlayers()) {
+      boolean shotTheMoon = p.getCollectedCards().stream().allMatch(this.moonCards::contains);
+      if (shotTheMoon) {
+        shotTheMoonPlayer = p;
+      }
+    }
+
+    if (shotTheMoonPlayer != null) {
+      if (shotTheMoonPlayer != player) {
+        return 26;
+      }
+      return 0;
+    } else {
+      return player.getCollectedCards().stream().mapToInt(this::getPenalty).sum();
+    }
   }
 }

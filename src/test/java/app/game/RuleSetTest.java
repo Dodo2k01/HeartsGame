@@ -349,4 +349,76 @@ class RuleSetTest {
 
     assertTrue(ruleSet.isGameOver(game));
   }
+
+  @Test
+  void testEndOfRoundPenaltyShotTheMoonOtherPlayerGets26() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player shooter = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player other = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {shooter, other};
+    Game game = new Game(players);
+
+    // Shooter collects ALL hearts and the queen of spades
+    for (CardRank rank : CardRank.values()) {
+      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+    }
+    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Ensure the other player has at least one non-moon card so they are not (incorrectly)
+    // detected as having shot the moon due to empty collection
+    other.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.TWO));
+
+    // Other player should get 26 penalty points (shot-the-moon rule)
+    assertEquals(26, ruleSet.getPenalty(game, other));
+  }
+
+  @Test
+  void testEndOfRoundPenaltyShotTheMoonShooterGets0() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player shooter = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player other = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {shooter, other};
+    Game game = new Game(players);
+
+    // Shooter collects ALL hearts and the queen of spades
+    for (CardRank rank : CardRank.values()) {
+      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+    }
+    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Ensure the other player has at least one non-moon card
+    other.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.THREE));
+
+    // Shooter should get 0 (no penalty) when they shot the moon
+    assertEquals(0, ruleSet.getPenalty(game, shooter));
+  }
+
+  @Test
+  void testEndOfRoundPenaltySumWhenNoShotTheMoon() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player p1 = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player p2 = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {p1, p2};
+    Game game = new Game(players);
+
+    // p1 collected two hearts and the queen of spades
+    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.TWO));
+    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.FIVE));
+    p1.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Add a non-moon card to ensure p1 did NOT shoot the moon
+    p1.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.ACE));
+
+    // Ensure p2 also has a non-moon card (avoid empty vacuous truth)
+    p2.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.FOUR));
+
+    // No one shot the moon, so penalty should be 1 + 1 + 13 = 15
+    assertEquals(15, ruleSet.getPenalty(game, p1));
+  }
 }

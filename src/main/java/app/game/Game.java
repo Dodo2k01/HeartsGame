@@ -161,6 +161,17 @@ public class Game {
     this.roundNumber = 0;
     while (true) {
       this.playRound();
+
+      // Apply penalties at the end of the round
+      for (Player player : this.players) {
+        player.givePenalty(this.ruleSet.getPenalty(this, player));
+      }
+
+      // Reset collected cards
+      for (Player player : this.players) {
+        player.clearCollectedCards();
+      }
+
       if (this.ruleSet.isGameOver(this)) {
         break;
       }

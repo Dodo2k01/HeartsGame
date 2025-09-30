@@ -5,11 +5,13 @@ import java.util.ArrayList;
 public abstract class Player {
   private PlayerType type;
   private ArrayList<Card> hand;
+  private ArrayList<Card> collectedCards;
   private int score = 0;
 
   public Player(PlayerType type) {
     this.type = type;
     this.hand = new ArrayList<>();
+    this.collectedCards = new ArrayList<>();
   }
 
   /**
@@ -28,6 +30,15 @@ public abstract class Player {
    */
   public ArrayList<Card> getHand() {
     return this.hand;
+  }
+
+  /**
+   * Gets the collected cards of the player (the cards in the player's collected cards).
+   *
+   * @return The collected cards of the player.
+   */
+  public ArrayList<Card> getCollectedCards() {
+    return this.collectedCards;
   }
 
   /**
@@ -65,6 +76,11 @@ public abstract class Player {
    */
   public boolean hasCard(Card card) {
     return this.hand.contains(card);
+  }
+
+  /** Clear collected cards. */
+  public void clearCollectedCards() {
+    this.collectedCards.clear();
   }
 
   /**
