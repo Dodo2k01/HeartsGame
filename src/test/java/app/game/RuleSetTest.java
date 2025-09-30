@@ -89,10 +89,6 @@ class RuleSetTest {
       super(type);
     }
 
-    public void setCardToPlay(Card card) {
-      this.cardToPlay = card;
-    }
-
     @Override
     public Card playTurn(Game game) {
       return cardToPlay;

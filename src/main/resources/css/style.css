@@ -1,0 +1,241 @@
+/* Root background */
+AnchorPane {
+    -fx-background-color: linear-gradient(to bottom, #0f4c75, #3282b8);
+}
+
+/* Main menu container (glassmorphism card) */
+.menu-container {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(52, 152, 219, 0.3);
+    -fx-border-radius: 20;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 15, 0, 0, 8);
+    -fx-padding: 40;
+}
+
+/* Title label */
+.title-label {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-font-family: 'Segoe UI', Arial, sans-serif;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 2, 0, 0, 1);
+}
+
+/* Subtitle label */
+.subtitle-label {
+    -fx-font-size: 16px;
+    -fx-text-fill: #7f8c8d;
+    -fx-font-family: 'Segoe UI Light', Arial, sans-serif;
+}
+
+/* Base button styling for menu buttons */
+.menu-button {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-family: 'Segoe UI', Arial, sans-serif;
+    -fx-text-fill: white;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+    -fx-border-width: 2;
+    -fx-padding: 15 30 15 30;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+    -fx-cursor: hand;
+    -fx-pref-width: 280;
+}
+
+/* Per-button colors */
+#fourPlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #27ae60, #2ecc71);
+    -fx-border-color: #27ae60;
+}
+
+#threePlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #3498db, #5dade2);
+    -fx-border-color: #3498db;
+}
+
+#twoPlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #e67e22, #f39c12);
+    -fx-border-color: #e67e22;
+}
+
+#onePlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #9b59b6, #bb8fce);
+    -fx-border-color: #9b59b6;
+}
+
+/** 
+ * Hearts Game Menu Stylesheet
+ * Applies modern, glassmorphism-inspired styles to the main menu and buttons.
+ */
+
+/* Main background gradient (should be set in AnchorPane, but here for fallback) */
+.root,
+.anchor-pane {
+    -fx-background-color: linear-gradient(to bottom, #0f4c75, #3282b8);
+}
+
+/* Glassmorphism VBox container */
+.menu-glass-box,
+.vbox {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(52, 152, 219, 0.3);
+    -fx-border-radius: 20;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 15, 0, 0, 8);
+    -fx-padding: 40;
+}
+
+/* Game title label */
+.menu-title,
+.label.menu-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2c3e50;
+    -fx-font-family: 'Segoe UI', Arial, sans-serif;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 2, 0, 0, 1);
+}
+
+/* Subtitle label */
+.menu-subtitle,
+.label.menu-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #7f8c8d;
+    -fx-font-family: 'Segoe UI Light', Arial, sans-serif;
+}
+
+/* Menu Buttons (default style) */
+.button,
+.menu-button {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-family: 'Segoe UI', Arial, sans-serif;
+    -fx-text-fill: white;
+    -fx-background-radius: 25;
+    -fx-border-radius: 25;
+    -fx-border-width: 2;
+    -fx-padding: 15 30 15 30;
+    -fx-pref-width: 280;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-background-color: linear-gradient(to bottom, #27ae60, #2ecc71);
+    -fx-border-color: #27ae60;
+    -fx-transition: all 0.2s;
+}
+
+/* Four Player Button */
+#fourPlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #27ae60, #2ecc71);
+    -fx-border-color: #27ae60;
+}
+
+/* Three Player Button */
+#threePlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #3498db, #5dade2);
+    -fx-border-color: #3498db;
+}
+
+/* Two Player Button */
+#twoPlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #e67e22, #f39c12);
+    -fx-border-color: #e67e22;
+}
+
+/* One Player Button */
+#onePlayerButton {
+    -fx-background-color: linear-gradient(to bottom, #9b59b6, #bb8fce);
+    -fx-border-color: #9b59b6;
+}
+
+/* Button Hover Effects */
+#fourPlayerButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #2ecc71, #27ae60);
+    -fx-border-color: #27ae60;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 8, 0, 0, 3);
+}
+
+#threePlayerButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #5dade2, #3498db);
+    -fx-border-color: #3498db;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 8, 0, 0, 3);
+}
+
+#twoPlayerButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #f39c12, #e67e22);
+    -fx-border-color: #e67e22;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 8, 0, 0, 3);
+}
+
+#onePlayerButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #bb8fce, #9b59b6);
+    -fx-border-color: #9b59b6;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 8, 0, 0, 3);
+}
+
+/* Button Pressed Effects */
+#fourPlayerButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #1e8449, #229954);
+    -fx-border-color: #1e8449;
+    -fx-border-width: 3;
+    -fx-padding: 12 27 12 27;
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 2, 0, 0, 1);
+}
+
+#threePlayerButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #2980b9, #3498db);
+    -fx-border-color: #2980b9;
+    -fx-border-width: 3;
+    -fx-padding: 12 27 12 27;
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 2, 0, 0, 1);
+}
+
+#twoPlayerButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #d68910, #e67e22);
+    -fx-border-color: #d68910;
+    -fx-border-width: 3;
+    -fx-padding: 12 27 12 27;
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 2, 0, 0, 1);
+}
+
+#onePlayerButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #8e44ad, #9b59b6);
+    -fx-border-color: #8e44ad;
+    -fx-border-width: 3;
+    -fx-padding: 12 27 12 27;
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 2, 0, 0, 1);
+}
+
+/* Button focus ring for accessibility */
+.button:focused,
+.menu-button:focused {
+    -fx-border-color: #34495e;
+    -fx-border-width: 3;
+    -fx-effect: dropshadow(gaussian, #34495e, 6, 0, 0, 0);
+}
+
+/* Remove default button background on click for a cleaner look */
+.button:armed,
+.menu-button:armed {
+    -fx-background-insets: 0;
+}

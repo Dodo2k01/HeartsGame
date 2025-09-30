@@ -537,8 +537,6 @@ class GameTest {
       allCards.addAll(player.getHand());
     }
 
-    RuleSet ruleSet = new RuleSet();
-
     // Check that Queen of Spades is still in the distributed cards
     boolean hasQueenOfSpades =
         allCards.stream()

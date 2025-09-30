@@ -10,21 +10,31 @@
 <?import javafx.scene.layout.AnchorPane?>
 
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: linear-gradient(to bottom, #0f4c75, #3282b8);" xmlns="http://javafx.com/javafx/21.0.3-internal" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.GUI.GuiController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+   prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21.0.3-internal"
+   xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.GUI.GuiController"
+   stylesheets="@../css/style.css">
    <children>
       <!-- Main menu container with glassmorphism effect -->
-      <VBox alignment="CENTER" layoutX="250.0" layoutY="150.0" spacing="20.0" style="-fx-background-color: rgba(255, 255, 255, 0.95); -fx-background-radius: 20; -fx-border-color: rgba(52, 152, 219, 0.3); -fx-border-radius: 20; -fx-border-width: 2; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 15, 0, 0, 8); -fx-padding: 40;">
+      <VBox alignment="CENTER" layoutX="250.0" layoutY="150.0" spacing="20.0"
+         styleClass="menu-container">
          <children>
             <!-- Game title with drop shadow -->
-            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #2c3e50; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 2, 0, 0, 1);" text="Hearts Card Game" />
+            <Label styleClass="title-label" text="Hearts Card Game" />
             <!-- Subtitle for user guidance -->
-            <Label style="-fx-font-size: 16px; -fx-text-fill: #7f8c8d; -fx-font-family: 'Segoe UI Light', Arial, sans-serif;" text="Choose your game mode" />
+            <Label styleClass="subtitle-label" text="Choose your game mode" />
 
             <!-- Game mode selection buttons with hover and press effects -->
-            <Button fx:id="fourPlayerButton" onAction="#startFourPlayerGame" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-text-fill: white; -fx-background-color: linear-gradient(to bottom, #27ae60, #2ecc71); -fx-background-radius: 25; -fx-border-color: #27ae60; -fx-border-radius: 25; -fx-border-width: 2; -fx-padding: 15 30 15 30; -fx-pref-width: 280; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);" onMouseEntered="#onButtonHover" onMouseExited="#onButtonExit" onMousePressed="#onButtonPress" onMouseReleased="#onButtonRelease" text="4 Player Game" />
-            <Button fx:id="threePlayerButton" onAction="#startThreePlayerGame" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-text-fill: white; -fx-background-color: linear-gradient(to bottom, #3498db, #5dade2); -fx-background-radius: 25; -fx-border-color: #3498db; -fx-border-radius: 25; -fx-border-width: 2; -fx-padding: 15 30 15 30; -fx-pref-width: 280; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);" onMouseEntered="#onButtonHover" onMouseExited="#onButtonExit" onMousePressed="#onButtonPress" onMouseReleased="#onButtonRelease" text="3 Player + 1 AI" />
-            <Button fx:id="twoPlayerButton" onAction="#startTwoPlayerGame" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-text-fill: white; -fx-background-color: linear-gradient(to bottom, #e67e22, #f39c12); -fx-background-radius: 25; -fx-border-color: #e67e22; -fx-border-radius: 25; -fx-border-width: 2; -fx-padding: 15 30 15 30; -fx-pref-width: 280; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);" onMouseEntered="#onButtonHover" onMouseExited="#onButtonExit" onMousePressed="#onButtonPress" onMouseReleased="#onButtonRelease" text="2 Player + 2 AI" />
-            <Button fx:id="onePlayerButton" onAction="#startOnePlayerGame" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-font-family: 'Segoe UI', Arial, sans-serif; -fx-text-fill: white; -fx-background-color: linear-gradient(to bottom, #9b59b6, #bb8fce); -fx-background-radius: 25; -fx-border-color: #9b59b6; -fx-border-radius: 25; -fx-border-width: 2; -fx-padding: 15 30 15 30; -fx-pref-width: 280; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 5, 0, 0, 2);" onMouseEntered="#onButtonHover" onMouseExited="#onButtonExit" onMousePressed="#onButtonPress" onMouseReleased="#onButtonRelease" text="1 Player + 3 AI" />
+            <Button fx:id="fourPlayerButton" onAction="#startGame"
+               styleClass="menu-button"
+               text="4 Player Game" />
+            <Button fx:id="threePlayerButton" onAction="#startGame"
+               styleClass="menu-button"
+               text="3 Player + 1 AI" />
+            <Button fx:id="twoPlayerButton" onAction="#startGame" styleClass="menu-button"
+               text="2 Player + 2 AI" />
+            <Button fx:id="onePlayerButton" onAction="#startGame" styleClass="menu-button"
+               text="1 Player + 3 AI" />
          </children>
       </VBox>
    </children>
