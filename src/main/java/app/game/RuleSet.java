@@ -45,16 +45,16 @@ public class RuleSet {
 
     // Special rules at the beginning of the round
     if (game.getPile().isEmpty()) {
-      if (game.getRoundNumber() == 0) return card.equals(twoOfClubs);
+      if (game.getTrickNumber() == 0) return card.equals(twoOfClubs);
       if (card.getSuit() == CardSuit.HEARTS)
         return game.hasHeartsBroken()
             || !this.hasCardMatching(player, c -> c.getSuit() != CardSuit.HEARTS);
       return true;
     }
 
-    // Edge case: Players may not place hearts or queen of spades on the very first round, unless
+    // Edge case: Players may not place hearts or queen of spades on the very first trick, unless
     // forced to
-    if (this.getPenalty(card) > 0 && game.getRoundNumber() == 0) {
+    if (this.getPenalty(card) > 0 && game.getTrickNumber() == 0) {
       return !this.hasCardMatching(player, c -> this.getPenalty(c) <= 0);
     }
 
