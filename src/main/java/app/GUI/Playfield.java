@@ -125,7 +125,8 @@ public class Playfield {
 
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
-    root.setStyle("-fx-background-color: green; -fx-border-color: white; -fx-border-width: 2;");
+    root.getStylesheets().add(Playfield.class.getResource("/css/playfield.css").toExternalForm());
+    root.getStyleClass().add("playfield-root");
     root.setPadding(new Insets(20));
     root.setTop(createHeader(title));
     root.setCenter(createPlayerGrid());
@@ -135,8 +136,7 @@ public class Playfield {
 
   private Label createHeader(String title) {
     Label header = new Label(title);
-    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-    header.setTextFill(javafx.scene.paint.Color.WHITE);
+    header.getStyleClass().add("playfield-header");
     BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
     return header;
   }
@@ -215,18 +215,16 @@ public class Playfield {
   private Region createPlayerSeat(int playerIndex) {
     boolean isAI = playerIndex >= numHumans;
     Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
-    name.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+    name.getStyleClass().add("player-name");
 
     VBox nameBox = new VBox();
     nameBox.setAlignment(Pos.CENTER);
-    nameBox.setStyle(
-        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    nameBox.getStyleClass().add("player-panel");
     nameBox.getChildren().add(name);
 
     VBox cardsBox = new VBox();
     cardsBox.setAlignment(Pos.CENTER);
-    cardsBox.setStyle(
-        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    cardsBox.getStyleClass().add("player-panel");
     addCardsToBox(cardsBox, playerIndex);
 
     if (playerIndex == 0 || playerIndex == 1) { // Bottom/top players: vertical layout
@@ -278,17 +276,17 @@ public class Playfield {
           if (c != null) {
             Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
             img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-            img.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+            img.getStyleClass().add("card-image");
             cardBox.getChildren().add(img);
           } else {
             Label fallback = new Label(s);
-            fallback.setStyle("fx-border-color: black; fx-border-width: 1; -fx-padding: 5;");
+            fallback.getStyleClass().add("card-fallback");
             cardBox.getChildren().add(fallback);
           }
         } else {
           Label back = new Label(null, CardImages.back(CARD_H_OPP));
           back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-          back.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+          back.getStyleClass().add("card-image");
           cardBox.getChildren().add(back);
         }
       }
@@ -299,7 +297,7 @@ public class Playfield {
       for (String ignored : cards) {
         Label back = new Label(null, CardImages.back(CARD_H_OPP));
         back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-        back.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+        back.getStyleClass().add("card-image");
         cardBox.getChildren().add(back);
       }
       box.getChildren().add(cardBox);
