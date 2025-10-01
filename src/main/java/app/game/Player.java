@@ -7,11 +7,14 @@ public abstract class Player {
   private ArrayList<Card> hand;
   private ArrayList<Card> collectedCards;
   private int score = 0;
+  private String playerName;
+  private static int ID = 0;
 
   public Player(PlayerType type) {
     this.type = type;
     this.hand = new ArrayList<>();
     this.collectedCards = new ArrayList<>();
+    this.playerName = "Player " + type.name() + "#" + ID++;
   }
 
   /**
@@ -21,6 +24,15 @@ public abstract class Player {
    */
   public PlayerType getType() {
     return this.type;
+  }
+
+  /**
+   * Gets the player name.
+   *
+   * @return player name.
+   */
+  public String getPlayerName() {
+    return this.playerName;
   }
 
   /**
@@ -101,6 +113,7 @@ public abstract class Player {
   public int getScore() {
     return this.score;
   }
+
 
   /** Resets the player's score. */
   public void resetScore() {

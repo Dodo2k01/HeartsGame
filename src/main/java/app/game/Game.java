@@ -2,6 +2,7 @@ package app.game;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class Game {
   private int roundNumber = 0;
@@ -64,6 +65,15 @@ public class Game {
     return this.heartsBroken;
   }
 
+  /**
+   * Gets the rule set of the game.
+   *
+   * @return The rule set of the game.
+   */
+  public RuleSet getRuleSet() {
+    return this.ruleSet;
+  }
+
   /** Distributes a deck of cards to the players. */
   public void distributeDeck() {
     ArrayList<Card> deck = new ArrayList<>();
@@ -75,10 +85,20 @@ public class Game {
 
     Collections.shuffle(deck);
 
+    List<Card> specialCards =
+        List.of(
+            // new Card(CardSuit.CLUBS, CardRank.TWO),
+            new Card(CardSuit.DIAMONDS, CardRank.TWO),
+            new Card(CardSuit.CLUBS, CardRank.THREE),
+            new Card(CardSuit.DIAMONDS, CardRank.THREE),
+            new Card(CardSuit.CLUBS, CardRank.FOUR),
+            new Card(CardSuit.DIAMONDS, CardRank.FOUR),
+            new Card(CardSuit.CLUBS, CardRank.FIVE));
+
     // Removes unimportant cards if we cannot distribute them evenly
     while (deck.size() % this.players.length != 0) {
       for (Card card : deck) {
-        if (this.ruleSet.getPenalty(card) != 0) continue;
+        if (!specialCards.get(deck.size() % specialCards.size()).equals(card)) continue;
         deck.remove(card);
         break;
       }
@@ -94,6 +114,13 @@ public class Game {
 
   /** Plays a trick of hearts. */
   public void playTrick() {
+    // Ensure the pile represents only the current trick. We clear any previous trick's cards
+    // at the start of a new trick so callers can inspect the just-played cards after this method
+    // without us clearing them here.
+    if (!this.pile.isEmpty()) {
+      this.pile.clear();
+    }
+
     if (this.trickNumber == 0) {
       // For the first trick, the player with a two of clubs
       Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
@@ -111,11 +138,15 @@ public class Game {
       Card playedCard = player.playTurn(this);
 
       if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
-        throw new IllegalStateException("The player tried to play a card that they do not have.");
+        throw new IllegalStateException(
+            "The player tried to play a card that they do not have or that they cannot play.");
       }
 
       player.removeCard(playedCard);
       this.pile.add(playedCard);
+      if (playedCard.getSuit() == CardSuit.HEARTS) {
+        this.heartsBroken = true;
+      }
     }
 
     // First card determines the suit of the trick
@@ -127,14 +158,18 @@ public class Game {
     for (int i = 0; i < this.pile.size(); i++) {
       Card card = this.pile.get(i);
       if (card.getSuit() != suit) continue;
-      if (card.getRank().getValue() <= highestValue) continue;
-      highestValue = card.getRank().getValue();
+      byte value = card.getRank() == CardRank.ACE ? 14 : card.getRank().getValue();
+      if (value <= highestValue) continue;
+      highestValue = value;
       winnerIndex = (firstPlayerOffset + i) % this.players.length;
     }
 
     // Give penalty to the winner of the trick
-    for (Card card : this.pile) {
-      this.players[winnerIndex].givePenalty(this.ruleSet.getPenalty(card));
+    this.players[winnerIndex].getCollectedCards().addAll(this.pile);
+
+    int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
+    if (penaltyPoints != 0) {
+      this.players[winnerIndex].givePenalty(penaltyPoints);
     }
 
     // The winner of the trick is the one to begin in the next trick
@@ -148,7 +183,7 @@ public class Game {
     this.distributeDeck();
     while (true) {
       this.playTrick();
-      if (this.players[0].getHand().isEmpty() || !this.ruleSet.isGameOver(this)) {
+      if (this.players[0].getHand().isEmpty()) {
         break;
       }
 
