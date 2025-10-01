@@ -34,3 +34,9 @@
     -fx-border-width: 1;
     -fx-padding: 5;
 }
+
+.card-count {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: black;
+}
