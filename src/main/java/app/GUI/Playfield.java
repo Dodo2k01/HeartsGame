@@ -1,11 +1,16 @@
 package app.GUI;
 
+import app.game.Card;
+import app.game.CardRank;
+import app.game.CardSuit;
+import java.util.Locale;
 import java.util.function.Consumer;
 import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
@@ -45,6 +50,8 @@ public class Playfield {
   private int currentTurn; // Current turn within the round, to determine which player's turn it is
   private boolean heartsBroken; // Whether hearts have been broken in the current game
   private String leadingSuit; // The suit that was led in the current trick
+  private static final double CARD_H_PLAYER = 120;
+  private static final double CARD_H_OPP = 90;
 
   public Playfield(int numHumans, int numAI) {
     // Initialize game state for the specified number of human and AI players
@@ -118,7 +125,8 @@ public class Playfield {
 
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
-    root.setStyle("-fx-background-color: green; -fx-border-color: white; -fx-border-width: 2;");
+    root.getStylesheets().add(Playfield.class.getResource("/css/playfield.css").toExternalForm());
+    root.getStyleClass().add("playfield-root");
     root.setPadding(new Insets(20));
     root.setTop(createHeader(title));
     root.setCenter(createPlayerGrid());
@@ -128,8 +136,7 @@ public class Playfield {
 
   private Label createHeader(String title) {
     Label header = new Label(title);
-    header.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-    header.setTextFill(javafx.scene.paint.Color.WHITE);
+    header.getStyleClass().add("playfield-header");
     BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
     return header;
   }
@@ -208,18 +215,16 @@ public class Playfield {
   private Region createPlayerSeat(int playerIndex) {
     boolean isAI = playerIndex >= numHumans;
     Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
-    name.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+    name.getStyleClass().add("player-name");
 
     VBox nameBox = new VBox();
     nameBox.setAlignment(Pos.CENTER);
-    nameBox.setStyle(
-        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    nameBox.getStyleClass().add("player-panel");
     nameBox.getChildren().add(name);
 
     VBox cardsBox = new VBox();
     cardsBox.setAlignment(Pos.CENTER);
-    cardsBox.setStyle(
-        "-fx-background-color: rgba(255,255,255,0.6); -fx-background-radius: 12; fx-border-radius: 12; fx-border-color: #bbb");
+    cardsBox.getStyleClass().add("player-panel");
     addCardsToBox(cardsBox, playerIndex);
 
     if (playerIndex == 0 || playerIndex == 1) { // Bottom/top players: vertical layout
@@ -257,27 +262,43 @@ public class Playfield {
 
   private void addCardsToBox(VBox box, int playerIndex) {
     String deck = getDeck(playerIndex);
-    String[] cards = deck.isEmpty() ? new String[0] : deck.split(",");
-    boolean isHuman = playerIndex == 0; // Assume player 1 (bottom) is human
+    String[] cards = (deck == null || deck.isEmpty()) ? new String[0] : deck.split(",");
     boolean isHorizontal =
-        playerIndex == 0 || playerIndex == 1; // Bottom and top players: horizontal card layout
+        (playerIndex == 0 || playerIndex == 1); // Bottom and top players: horizontal card layout
 
     if (isHorizontal) {
       HBox cardBox = new HBox(5);
       cardBox.setAlignment(Pos.CENTER);
       for (String card : cards) {
-        Label cardLabel = new Label(isHuman ? card : "[Card]");
-        cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
-        cardBox.getChildren().add(cardLabel);
+        String s = card.trim();
+        if (playerIndex == 0) {
+          Card c = parseCardString(s);
+          if (c != null) {
+            Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
+            img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            img.getStyleClass().add("card-image");
+            cardBox.getChildren().add(img);
+          } else {
+            Label fallback = new Label(s);
+            fallback.getStyleClass().add("card-fallback");
+            cardBox.getChildren().add(fallback);
+          }
+        } else {
+          Label back = new Label(null, CardImages.back(CARD_H_OPP));
+          back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+          back.getStyleClass().add("card-image");
+          cardBox.getChildren().add(back);
+        }
       }
       box.getChildren().add(cardBox);
     } else {
       VBox cardBox = new VBox(5);
       cardBox.setAlignment(Pos.CENTER);
-      for (String card : cards) {
-        Label cardLabel = new Label(isHuman ? card : "[Card]");
-        cardLabel.setStyle("-fx-border-color: black; -fx-border-width: 1; -fx-padding: 5;");
-        cardBox.getChildren().add(cardLabel);
+      for (String ignored : cards) {
+        Label back = new Label(null, CardImages.back(CARD_H_OPP));
+        back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        back.getStyleClass().add("card-image");
+        cardBox.getChildren().add(back);
       }
       box.getChildren().add(cardBox);
     }
@@ -292,5 +313,90 @@ public class Playfield {
     footer.getChildren().add(back);
     BorderPane.setMargin(footer, new Insets(16, 0, 0, 0));
     return footer;
+  }
+
+  private Card parseCardString(String s) {
+    if (s == null) return null;
+    String[] parts = s.trim().toLowerCase(Locale.ROOT).split("\\s+of+\\s+");
+    if (parts.length != 2) return null;
+    String rankWord = parts[0].trim();
+    String suitWord = parts[1].trim();
+    String rankEnum;
+    switch (rankWord) {
+      case "2":
+      case "two":
+        rankEnum = "TWO";
+        break;
+      case "3":
+      case "three":
+        rankEnum = "THREE";
+        break;
+      case "4":
+      case "four":
+        rankEnum = "FOUR";
+        break;
+      case "5":
+      case "five":
+        rankEnum = "FIVE";
+        break;
+      case "6":
+      case "six":
+        rankEnum = "SIX";
+        break;
+      case "7":
+      case "seven":
+        rankEnum = "SEVEN";
+        break;
+      case "8":
+      case "eight":
+        rankEnum = "EIGHT";
+        break;
+      case "9":
+      case "nine":
+        rankEnum = "NINE";
+        break;
+      case "10":
+      case "ten":
+        rankEnum = "TEN";
+        break;
+      case "jack":
+        rankEnum = "JACK";
+        break;
+      case "queen":
+        rankEnum = "QUEEN";
+        break;
+      case "king":
+        rankEnum = "KING";
+        break;
+      case "ace":
+        rankEnum = "ACE";
+        break;
+      default:
+        return null;
+    }
+    String suitEnum;
+    switch (suitWord) {
+      case "clubs":
+        suitEnum = "CLUBS";
+        break;
+      case "spades":
+        suitEnum = "SPADES";
+        break;
+      case "hearts":
+        suitEnum = "HEARTS";
+        break;
+      case "diamonds":
+        suitEnum = "DIAMONDS";
+        break;
+      default:
+        return null;
+    }
+    try {
+      CardRank rank = CardRank.valueOf(rankEnum);
+      CardSuit suit = CardSuit.valueOf(suitEnum);
+      return new Card(suit, rank);
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
   }
 }

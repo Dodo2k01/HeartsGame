@@ -1,0 +1,36 @@
+/* Playfield UI Styles */
+
+.playfield-root {
+    -fx-background-color: green;
+    -fx-border-color: white;
+    -fx-border-width: 2;
+}
+
+.playfield-header {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.player-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.player-panel {
+    -fx-background-color: rgba(255, 255, 255, 0.6);
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #bbb;
+}
+
+.card-image {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.card-fallback {
+    -fx-border-color: black;
+    -fx-border-width: 1;
+    -fx-padding: 5;
+}

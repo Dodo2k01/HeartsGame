@@ -5,6 +5,7 @@ import java.util.Collections;
 
 public class Game {
   private int roundNumber = 0;
+  private int trickNumber = 0;
   private int firstPlayerOffset = 0;
   private boolean heartsBroken = false;
   private Player[] players;
@@ -46,6 +47,15 @@ public class Game {
   }
 
   /**
+   * Gets the current trick number.
+   *
+   * @return The current trick number.
+   */
+  public int getTrickNumber() {
+    return this.trickNumber;
+  }
+
+  /**
    * Gets whether the hearts have been broken.
    *
    * @return Whether the hearts have been broken.
@@ -82,10 +92,10 @@ public class Game {
     }
   }
 
-  /** Plays a round of hearts. */
-  public void playRound() {
-    if (this.roundNumber == 0) {
-      // For the first round, the player with a two of clubs
+  /** Plays a trick of hearts. */
+  public void playTrick() {
+    if (this.trickNumber == 0) {
+      // For the first trick, the player with a two of clubs
       Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
       for (int i = 0; i < this.players.length; i++) {
         if (this.players[i].hasCard(twoOfClubs)) {
@@ -95,7 +105,7 @@ public class Game {
       }
     }
 
-    // Play the round
+    // Play the trick
     for (int i = 0; i < this.players.length; i++) {
       Player player = this.players[(this.firstPlayerOffset + i) % this.players.length];
       Card playedCard = player.playTurn(this);
@@ -108,7 +118,7 @@ public class Game {
       this.pile.add(playedCard);
     }
 
-    // First card determines the suit of the round
+    // First card determines the suit of the trick
     CardSuit suit = this.pile.get(0).getSuit();
 
     // Gets the player who played the highest card of that suit
@@ -122,22 +132,51 @@ public class Game {
       winnerIndex = (firstPlayerOffset + i) % this.players.length;
     }
 
-    // Give penalty to the winner of the round
+    // Give penalty to the winner of the trick
     for (Card card : this.pile) {
       this.players[winnerIndex].givePenalty(this.ruleSet.getPenalty(card));
     }
 
-    // The winner of the round is the one to begin in the next round
+    // The winner of the trick is the one to begin in the next trick
     this.firstPlayerOffset = winnerIndex;
+  }
+
+  /** Plays a round of hearts. */
+  public void playRound() {
+    this.trickNumber = 0;
+    this.heartsBroken = false;
+    this.distributeDeck();
+    while (true) {
+      this.playTrick();
+      if (this.players[0].getHand().isEmpty() || !this.ruleSet.isGameOver(this)) {
+        break;
+      }
+
+      this.trickNumber++;
+    }
   }
 
   /** Plays a game of cards. */
   public void playGame() {
-    while (!this.ruleSet.isGameOver(this)) {
-      if (this.players[0].getHand().isEmpty()) {
-        this.distributeDeck();
-      }
+    this.roundNumber = 0;
+    while (true) {
       this.playRound();
+
+      // Apply penalties at the end of the round
+      for (Player player : this.players) {
+        player.givePenalty(this.ruleSet.getPenalty(this, player));
+      }
+
+      // Reset collected cards
+      for (Player player : this.players) {
+        player.clearCollectedCards();
+      }
+
+      if (this.ruleSet.isGameOver(this)) {
+        break;
+      }
+
+      this.roundNumber++;
     }
   }
 }

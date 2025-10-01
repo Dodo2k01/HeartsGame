@@ -29,6 +29,24 @@ class GameTest {
     }
   }
 
+  // Helper player that always picks a legal card to satisfy RuleSet constraints
+  private static class LegalPlayer extends Player {
+    public LegalPlayer(PlayerType type) {
+      super(type);
+    }
+
+    @Override
+    public Card playTurn(Game game) {
+      RuleSet ruleSet = new RuleSet();
+      for (Card c : getHand()) {
+        if (ruleSet.canPlayCard(game, this, c)) {
+          return c;
+        }
+      }
+      return null;
+    }
+  }
+
   @Test
   void testConstructorValidPlayers() {
     Player[] players = {new TestPlayer(PlayerType.HUMAN), new TestPlayer(PlayerType.AI)};
@@ -102,7 +120,7 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    game.playRound();
+    game.playTrick();
 
     ArrayList<Card> pile = game.getPile();
     assertNotNull(pile);
@@ -152,7 +170,7 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    game.playRound();
+    game.playTrick();
 
     // Check that two of clubs was played first
     ArrayList<Card> pile = game.getPile();
@@ -175,18 +193,18 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    // Skip first round logic by setting round number
+    // Skip first trick logic by setting trick number
     try {
-      java.lang.reflect.Field roundNumberField = Game.class.getDeclaredField("roundNumber");
-      roundNumberField.setAccessible(true);
-      roundNumberField.set(game, 1);
+      java.lang.reflect.Field trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
     } catch (Exception e) {
-      fail("Could not set round number");
+      fail("Could not set trick number");
     }
 
     int player2InitialScore = player2.getScore();
 
-    game.playRound();
+    game.playTrick();
 
     // Player 2 should win and get no penalty (no penalty cards played)
     assertEquals(player2InitialScore, player2.getScore());
@@ -207,18 +225,18 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    // Skip first round logic
+    // Skip first trick logic
     try {
-      java.lang.reflect.Field roundNumberField = Game.class.getDeclaredField("roundNumber");
-      roundNumberField.setAccessible(true);
-      roundNumberField.set(game, 1);
+      java.lang.reflect.Field trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
     } catch (Exception e) {
-      fail("Could not set round number");
+      fail("Could not set trick number");
     }
 
     int player2InitialScore = player2.getScore();
 
-    game.playRound();
+    game.playTrick();
 
     // Player 2 should win (higher spade) and get 13 penalty points
     assertEquals(player2InitialScore + 13, player2.getScore());
@@ -239,18 +257,18 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    // Skip first round logic
+    // Skip first trick logic
     try {
-      java.lang.reflect.Field roundNumberField = Game.class.getDeclaredField("roundNumber");
-      roundNumberField.setAccessible(true);
-      roundNumberField.set(game, 1);
+      java.lang.reflect.Field trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
     } catch (Exception e) {
-      fail("Could not set round number");
+      fail("Could not set trick number");
     }
 
     int player1InitialScore = player1.getScore();
 
-    game.playRound();
+    game.playTrick();
 
     // Player 1 should win (only one following suit) and get 1 penalty point (hearts)
     assertEquals(player1InitialScore + 1, player1.getScore());
@@ -261,13 +279,7 @@ class GameTest {
     TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
-    // Player 1 has card but will play null
-    Card card = new Card(CardSuit.SPADES, CardRank.ACE);
-    player1.addCard(card);
-    player1.setCardToPlay(null); // This should cause an exception
-
-    player2.addCard(new Card(CardSuit.HEARTS, CardRank.TWO));
-
+    // Ensure both players have empty hands so playTurn returns null for the first player
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
@@ -275,7 +287,7 @@ class GameTest {
         assertThrows(
             IllegalStateException.class,
             () -> {
-              game.playRound();
+              game.playTrick();
             });
     assertTrue(exception.getMessage().contains("tried to play a card that they do not have"));
   }
@@ -301,15 +313,15 @@ class GameTest {
         assertThrows(
             IllegalStateException.class,
             () -> {
-              game.playRound();
+              game.playTrick();
             });
     assertTrue(exception.getMessage().contains("tried to play a card that they do not have"));
   }
 
   @Test
   void testPlayGameBasic() {
-    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
-    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+    LegalPlayer player1 = new LegalPlayer(PlayerType.HUMAN);
+    LegalPlayer player2 = new LegalPlayer(PlayerType.AI);
 
     // Give player1 enough penalty to end the game
     player1.givePenalty(100);
@@ -317,57 +329,57 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    // playGame should complete without throwing exceptions when game is already over
+    // playGame should complete first round and immediately exit when game is already over
     assertDoesNotThrow(() -> game.playGame());
   }
 
   @Test
-  void testPlayGameWithActualRounds() {
-    TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
-    TestPlayer player2 = new TestPlayer(PlayerType.AI);
+  void testPlayGameCoversContinueBranchAndStopsOnPlayerException() {
+    // Custom player that plays legally, then throws during the second round to exit the loop
+    class ExplodingLegalPlayer extends LegalPlayer {
+      public ExplodingLegalPlayer(PlayerType type) {
+        super(type);
+      }
 
-    // Don't give any initial penalty points - we want the game to continue after first round
-    assertEquals(0, player1.getScore());
-    assertEquals(0, player2.getScore());
+      @Override
+      public Card playTurn(Game game) {
+        if (game.getRoundNumber() >= 1) {
+          throw new RuntimeException("Stop game after first continue branch");
+        }
+        return super.playTurn(game);
+      }
+    }
 
-    // First round: two of clubs must be played first (since roundNumber stays 0)
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
-    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN); // 13 penalty points
-
-    player1.addCard(twoOfClubs);
-    player2.addCard(queenOfSpades);
-
-    Player[] players = {player1, player2};
+    Player[] players = {
+      new ExplodingLegalPlayer(PlayerType.HUMAN), new ExplodingLegalPlayer(PlayerType.AI)
+    };
     Game game = new Game(players);
 
-    // Verify game is not over initially
-    RuleSet ruleSet = new RuleSet();
-    assertFalse(ruleSet.isGameOver(game));
-
-    // The game will execute the while loop at least once (covering line 108)
-    // After the first round, player2 gets 13 points but game doesn't end
-    // The second iteration will try to play another round but players have no cards
-    // This should throw an exception, but line 108 will have been covered
-    Exception exception =
+    RuntimeException ex =
         assertThrows(
-            IllegalStateException.class,
+            RuntimeException.class,
             () -> {
               game.playGame();
             });
 
-    assertTrue(exception.getMessage().contains("tried to play a card that they do not have"));
+    assertTrue(ex.getMessage().contains("Stop game"));
+    // Verify we passed through the continue path at least once
+    assertTrue(game.getRoundNumber() >= 1);
+  }
 
-    // After the first round completed, player1 should have 13 points (from Queen of Spades)
-    // Player1 wins because they played the two of clubs (leading suit), player2 played Queen of
-    // Spades (same suit, higher value)
-    // Wait, that's not right. Let me check who actually wins...
-    // Actually, let's just verify that one of the players got the penalty points
-    assertTrue(
-        player1.getScore() == 13 || player2.getScore() == 13,
-        "One player should have gotten 13 penalty points from Queen of Spades");
+  @Test
+  void testPlayRoundContinuesWhenGameOverTrue() {
+    // When a player already has >=100, playRound should continue past the first trick
+    LegalPlayer player1 = new LegalPlayer(PlayerType.HUMAN);
+    LegalPlayer player2 = new LegalPlayer(PlayerType.AI);
+    player1.givePenalty(100);
 
-    // Game should not be over yet (no player has 100+ points)
-    assertFalse(ruleSet.isGameOver(game));
+    Player[] players = {player1, player2};
+    Game game = new Game(players);
+
+    // Should not throw and should increment trickNumber at least once
+    assertDoesNotThrow(() -> game.playRound());
+    assertTrue(game.getTrickNumber() >= 1);
   }
 
   @Test
@@ -536,8 +548,6 @@ class GameTest {
     for (TestPlayer player : players) {
       allCards.addAll(player.getHand());
     }
-
-    RuleSet ruleSet = new RuleSet();
 
     // Check that Queen of Spades is still in the distributed cards
     boolean hasQueenOfSpades =

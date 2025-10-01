@@ -89,10 +89,6 @@ class RuleSetTest {
       super(type);
     }
 
-    public void setCardToPlay(Card card) {
-      this.cardToPlay = card;
-    }
-
     @Override
     public Card playTurn(Game game) {
       return cardToPlay;
@@ -190,12 +186,12 @@ class RuleSetTest {
     Player[] players = {player, new TestPlayer(PlayerType.AI)};
     Game game = new Game(players);
 
-    // Skip first round (roundNumber = 0)
-    java.lang.reflect.Field roundNumberField;
+    // Skip first trick (trickNumber = 0)
+    java.lang.reflect.Field trickNumberField;
     try {
-      roundNumberField = Game.class.getDeclaredField("roundNumber");
-      roundNumberField.setAccessible(true);
-      roundNumberField.set(game, 1);
+      trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
     } catch (Exception e) {
       fail("Could not set round number");
     }
@@ -203,6 +199,86 @@ class RuleSetTest {
     // Hearts not broken, player has non-hearts cards, cannot play hearts first
     assertFalse(ruleSet.canPlayCard(game, player, heartsCard));
     assertTrue(ruleSet.canPlayCard(game, player, nonHeartsCard));
+  }
+
+  @Test
+  void testCanPlayCardHeartsAllowedWhenBroken() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.THREE);
+    Card nonHeartsCard = new Card(CardSuit.DIAMONDS, CardRank.ACE);
+
+    player.addCard(heartsCard);
+    player.addCard(nonHeartsCard);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // Not the first trick
+    try {
+      java.lang.reflect.Field trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
+      // Hearts has been broken
+      java.lang.reflect.Field heartsBrokenField = Game.class.getDeclaredField("heartsBroken");
+      heartsBrokenField.setAccessible(true);
+      heartsBrokenField.set(game, true);
+    } catch (Exception e) {
+      fail("Could not set game fields");
+    }
+
+    // With hearts broken, player may open with hearts even if holding non-hearts
+    assertTrue(ruleSet.canPlayCard(game, player, heartsCard));
+  }
+
+  @Test
+  void testCanPlayCardHeartsAllowedWhenOnlyHearts() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer player = new TestPlayer(PlayerType.HUMAN);
+    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.FIVE);
+
+    player.addCard(heartsCard);
+
+    Player[] players = {player, new TestPlayer(PlayerType.AI)};
+    Game game = new Game(players);
+
+    // Not the first trick, hearts not broken
+    try {
+      java.lang.reflect.Field trickNumberField = Game.class.getDeclaredField("trickNumber");
+      trickNumberField.setAccessible(true);
+      trickNumberField.set(game, 1);
+    } catch (Exception e) {
+      fail("Could not set trick number");
+    }
+
+    // Player only has hearts, so permitted to lead hearts
+    assertTrue(ruleSet.canPlayCard(game, player, heartsCard));
+  }
+
+  @Test
+  void testPenaltyCardsForcedOnFirstTrick() {
+    RuleSet ruleSet = new RuleSet();
+    TestPlayer leader = new TestPlayer(PlayerType.HUMAN);
+    TestPlayer follower = new TestPlayer(PlayerType.AI);
+
+    // First trick
+    Player[] players = {leader, follower};
+    Game game = new Game(players);
+
+    // Lead with two of clubs
+    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
+    leader.addCard(twoOfClubs);
+    game.getPile().add(twoOfClubs);
+
+    // Follower only has penalty cards (hearts and queen of spades)
+    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
+    Card heart = new Card(CardSuit.HEARTS, CardRank.TWO);
+    follower.addCard(queenOfSpades);
+    follower.addCard(heart);
+
+    // On first trick, with only penalty cards, follower is forced to play penalty and it's allowed
+    assertTrue(ruleSet.canPlayCard(game, follower, queenOfSpades));
+    assertTrue(ruleSet.canPlayCard(game, follower, heart));
   }
 
   @Test
@@ -272,5 +348,77 @@ class RuleSetTest {
     Game game = new Game(players);
 
     assertTrue(ruleSet.isGameOver(game));
+  }
+
+  @Test
+  void testEndOfRoundPenaltyShotTheMoonOtherPlayerGets26() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player shooter = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player other = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {shooter, other};
+    Game game = new Game(players);
+
+    // Shooter collects ALL hearts and the queen of spades
+    for (CardRank rank : CardRank.values()) {
+      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+    }
+    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Ensure the other player has at least one non-moon card so they are not (incorrectly)
+    // detected as having shot the moon due to empty collection
+    other.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.TWO));
+
+    // Other player should get 26 penalty points (shot-the-moon rule)
+    assertEquals(26, ruleSet.getPenalty(game, other));
+  }
+
+  @Test
+  void testEndOfRoundPenaltyShotTheMoonShooterGets0() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player shooter = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player other = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {shooter, other};
+    Game game = new Game(players);
+
+    // Shooter collects ALL hearts and the queen of spades
+    for (CardRank rank : CardRank.values()) {
+      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+    }
+    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Ensure the other player has at least one non-moon card
+    other.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.THREE));
+
+    // Shooter should get 0 (no penalty) when they shot the moon
+    assertEquals(0, ruleSet.getPenalty(game, shooter));
+  }
+
+  @Test
+  void testEndOfRoundPenaltySumWhenNoShotTheMoon() {
+    RuleSet ruleSet = new RuleSet();
+
+    // Two players
+    Player p1 = new RuleSetTest.TestPlayer(PlayerType.HUMAN);
+    Player p2 = new RuleSetTest.TestPlayer(PlayerType.AI);
+    Player[] players = {p1, p2};
+    Game game = new Game(players);
+
+    // p1 collected two hearts and the queen of spades
+    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.TWO));
+    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.FIVE));
+    p1.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+
+    // Add a non-moon card to ensure p1 did NOT shoot the moon
+    p1.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.ACE));
+
+    // Ensure p2 also has a non-moon card (avoid empty vacuous truth)
+    p2.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.FOUR));
+
+    // No one shot the moon, so penalty should be 1 + 1 + 13 = 15
+    assertEquals(15, ruleSet.getPenalty(game, p1));
   }
 }
