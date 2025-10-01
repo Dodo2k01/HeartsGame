@@ -1,6 +1,8 @@
 package app.GUI;
 
 import app.Utils;
+import app.game.Card;
+import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -28,7 +30,8 @@ public class GuiController {
 
   @FXML
   public void startGame(int numHumans, int numAI) {
-    currentGame = new Playfield(numHumans, numAI);
+    Consumer<Card> cardClickHandler = this::cardClicked;
+    currentGame = new Playfield(numHumans, numAI, cardClickHandler);
     currentGame.setupTestGameState(numHumans, numAI);
     swapToPlayFieldUI(numHumans, numAI);
   }
@@ -96,5 +99,9 @@ public class GuiController {
   private Stage getWindow() {
     Scene s = getAnyScene();
     return (Stage) (s != null ? s.getWindow() : null);
+  }
+
+  private void cardClicked(Card card) {
+    System.out.println("Clicked " + card);
   }
 }

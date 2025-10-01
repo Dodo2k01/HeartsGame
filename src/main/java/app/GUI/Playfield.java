@@ -22,6 +22,7 @@ public class Playfield {
 
   private int numHumans;
   private int numAI;
+  private Consumer<Card> cardClickHandler;
   // Decks that the players/ai have in hand
   private String deckPlayer1;
   private String deckPlayer2;
@@ -53,10 +54,11 @@ public class Playfield {
   private static final double CARD_H_PLAYER = 120;
   private static final double CARD_H_OPP = 90;
 
-  public Playfield(int numHumans, int numAI) {
+  public Playfield(int numHumans, int numAI, Consumer<Card> cardClickHandler) {
     // Initialize game state for the specified number of human and AI players
     this.numHumans = numHumans;
     this.numAI = numAI;
+    this.cardClickHandler = cardClickHandler;
   }
 
   public void loadGameState(
@@ -277,6 +279,7 @@ public class Playfield {
             Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
             img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             img.getStyleClass().add("card-image");
+            img.setOnMouseClicked(e -> cardClickHandler.accept(c));
             cardBox.getChildren().add(img);
           } else {
             Label fallback = new Label(s);
