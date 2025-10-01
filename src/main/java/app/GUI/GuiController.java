@@ -30,7 +30,7 @@ public class GuiController {
 
   @FXML
   public void startGame(int numHumans, int numAI) {
-    Consumer<Card> cardClickHandler = card -> System.out.println("Played " + card + " to backend");
+    Consumer<Card> cardClickHandler = this::cardClicked;
     currentGame = new Playfield(numHumans, numAI, cardClickHandler);
     currentGame.setupTestGameState(numHumans, numAI);
     swapToPlayFieldUI(numHumans, numAI);
@@ -99,5 +99,9 @@ public class GuiController {
   private Stage getWindow() {
     Scene s = getAnyScene();
     return (Stage) (s != null ? s.getWindow() : null);
+  }
+
+  private void cardClicked(Card card) {
+    System.out.println("Clicked " + card);
   }
 }
