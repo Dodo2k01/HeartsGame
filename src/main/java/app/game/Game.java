@@ -36,6 +36,13 @@ public class Game {
     return this.pile;
   }
 
+  public void displayTrick() {
+    System.out.println("\n" + "Current trick: ");
+    for (Card card : pile) {
+      System.out.print(card + ", ");
+    }
+  }
+
   /**
    * Gets the current round number.
    *

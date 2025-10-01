@@ -6,10 +6,13 @@ public abstract class Player {
   private PlayerType type;
   private ArrayList<Card> hand;
   private int score = 0;
+  private String playerName;
+  private static int ID = 0;
 
   public Player(PlayerType type) {
     this.type = type;
     this.hand = new ArrayList<>();
+    this.playerName = "Player " + type.name() + "#" + ID++;
   }
 
   /**
@@ -19,6 +22,15 @@ public abstract class Player {
    */
   public PlayerType getType() {
     return this.type;
+  }
+
+  /**
+   * Gets the player name.
+   *
+   * @return player name.
+   */
+  public String getPlayerName() {
+    return this.playerName;
   }
 
   /**
@@ -63,9 +75,7 @@ public abstract class Player {
    * @param card The card to check for.
    * @return True if the player has the card, false otherwise.
    */
-  public boolean hasCard(Card card) {
-    return this.hand.contains(card);
-  }
+  public boolean hasCard(Card card) {return this.getHand().stream().anyMatch(e -> e.equals(card));}
 
   /**
    * Gives a penalty to the player.
@@ -85,6 +95,7 @@ public abstract class Player {
   public int getScore() {
     return this.score;
   }
+
 
   /** Resets the player's score. */
   public void resetScore() {
