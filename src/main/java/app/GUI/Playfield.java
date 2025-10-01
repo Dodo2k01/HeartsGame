@@ -16,6 +16,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class Playfield {
@@ -106,10 +107,10 @@ public class Playfield {
     loadGameState(
         numHumans,
         numAI,
-        "Ace of Spades,King of Hearts,Queen of Diamonds", // deckPlayer1
-        "Jack of Clubs,Ten of Spades,Nine of Hearts", // deckPlayer2
-        "Eight of Diamonds,Seven of Clubs,Six of Spades", // deckPlayer3
-        "Five of Hearts,Four of Diamonds,Three of Clubs", // deckPlayer4
+        "Ace of Spades,King of Hearts,Queen of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer1
+        "Jack of Clubs,Ten of Spades,Nine of Hearts, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer2
+        "Eight of Diamonds,Seven of Clubs,Six of Spades, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer3
+        "Five of Hearts,Four of Diamonds,Three of Clubs, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer4
         "Two of Spades,Ace of Hearts", // takenPlayer1
         "King of Diamonds,Queen of Clubs", // takenPlayer2
         "Jack of Spades,Ten of Hearts", // takenPlayer3
@@ -268,42 +269,87 @@ public class Playfield {
     boolean isHorizontal =
         (playerIndex == 0 || playerIndex == 1); // Bottom and top players: horizontal card layout
 
-    if (isHorizontal) {
+    if (playerIndex == 0) {
+      // Human player: show faces horizontally
       HBox cardBox = new HBox(5);
       cardBox.setAlignment(Pos.CENTER);
       for (String card : cards) {
         String s = card.trim();
-        if (playerIndex == 0) {
-          Card c = parseCardString(s);
-          if (c != null) {
-            Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
-            img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-            img.getStyleClass().add("card-image");
-            img.setOnMouseClicked(e -> cardClickHandler.accept(c));
-            cardBox.getChildren().add(img);
-          } else {
-            Label fallback = new Label(s);
-            fallback.getStyleClass().add("card-fallback");
-            cardBox.getChildren().add(fallback);
-          }
+        Card c = parseCardString(s);
+        if (c != null) {
+          Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
+          img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+          img.getStyleClass().add("card-image");
+          img.setOnMouseClicked(e -> cardClickHandler.accept(c));
+          cardBox.getChildren().add(img);
         } else {
-          Label back = new Label(null, CardImages.back(CARD_H_OPP));
-          back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-          back.getStyleClass().add("card-image");
-          cardBox.getChildren().add(back);
+          Label fallback = new Label(s);
+          fallback.getStyleClass().add("card-fallback");
+          cardBox.getChildren().add(fallback);
         }
       }
       box.getChildren().add(cardBox);
     } else {
-      VBox cardBox = new VBox(5);
-      cardBox.setAlignment(Pos.CENTER);
-      for (String ignored : cards) {
-        Label back = new Label(null, CardImages.back(CARD_H_OPP));
-        back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-        back.getStyleClass().add("card-image");
-        cardBox.getChildren().add(back);
+      // Opponents
+      if (cards.length >= 7) {
+        // Show count and stacked cards
+        Label countLabel = new Label(String.valueOf(cards.length));
+        countLabel.getStyleClass().add("card-count");
+        countLabel.setAlignment(Pos.CENTER);
+        box.getChildren().add(countLabel);
+
+        StackPane stack = new StackPane();
+        int numStacked = cards.length;
+        if (playerIndex == 1) {
+          // Top player: horizontal stack, centered
+          double centerIndex = (numStacked - 1) / 2.0;
+          for (int i = 0; i < numStacked; i++) {
+            Label back = new Label(null, CardImages.back(CARD_H_OPP));
+            back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            back.getStyleClass().add("card-image");
+            back.setTranslateX((i - centerIndex) * 20);
+            stack.getChildren().add(back);
+          }
+        } else {
+          // Left/right players: vertical stack, rotated 90 degrees
+          for (int i = 0; i < numStacked; i++) {
+            Label back = new Label(null, CardImages.back(CARD_H_OPP));
+            back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            back.getStyleClass().add("card-image");
+            back.setRotate(90);
+            // back.setTranslateX(i * 2);
+            back.setTranslateY(i * 15);
+            stack.getChildren().add(back);
+          }
+        }
+        box.getChildren().add(stack);
+      } else {
+        // Normal display
+        if (isHorizontal) {
+          HBox cardBox = new HBox(5);
+          cardBox.setAlignment(Pos.CENTER);
+          for (String ignored : cards) {
+            Label back = new Label(null, CardImages.back(CARD_H_OPP));
+            back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            back.getStyleClass().add("card-image");
+            cardBox.getChildren().add(back);
+          }
+          box.getChildren().add(cardBox);
+        } else {
+          VBox cardBox = new VBox(-25);
+          cardBox.setAlignment(Pos.CENTER);
+          for (String ignored : cards) {
+            Label back = new Label(null, CardImages.back(CARD_H_OPP));
+            back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            back.getStyleClass().add("card-image");
+            if (playerIndex == 2 || playerIndex == 3) {
+              back.setRotate(90);
+            }
+            cardBox.getChildren().add(back);
+          }
+          box.getChildren().add(cardBox);
+        }
       }
-      box.getChildren().add(cardBox);
     }
   }
 
