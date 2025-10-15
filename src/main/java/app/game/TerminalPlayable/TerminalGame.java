@@ -3,29 +3,25 @@ package app.game.TerminalPlayable;
 import app.game.*;
 
 public class TerminalGame {
-    Game game;
+  Game game;
 
-
-    public TerminalGame(int numPlayers) {
-        if (numPlayers >4 || numPlayers <2) {
-            throw new IllegalArgumentException("Number of players must be between 2 and 4");
-        }
-        Player[] players = new Player[numPlayers];
-        for (int i = 0; i < numPlayers; i++) {
-            players[i] =  new HumanPlayer();
-        }
-        game = new Game(players);
+  public TerminalGame(int numPlayers) {
+    if (numPlayers > 4 || numPlayers < 2) {
+      throw new IllegalArgumentException("Number of players must be between 2 and 4");
     }
-
-    private void play(){
-        game.playGame();
+    Player[] players = new Player[numPlayers];
+    for (int i = 0; i < numPlayers; i++) {
+      players[i] = new HumanPlayer();
     }
+    game = new Game(players);
+  }
 
-    public static void main(String[] args) {
-        TerminalGame game = new TerminalGame(4);
-        game.play();
-    }
+  private void play() {
+    game.playGame();
+  }
 
+  public static void main(String[] args) {
+    TerminalGame game = new TerminalGame(4);
+    game.play();
+  }
 }
-
-

@@ -114,7 +114,6 @@ public abstract class Player {
     return this.score;
   }
 
-
   /** Resets the player's score. */
   public void resetScore() {
     this.score = 0;

@@ -89,7 +89,7 @@ public class RuleSet {
     Player shotTheMoonPlayer = null;
 
     for (Player p : game.getPlayers()) {
-      boolean shotTheMoon = p.getCollectedCards().stream().allMatch(this.moonCards::contains);
+      boolean shotTheMoon = this.moonCards.stream().allMatch(p.getCollectedCards()::contains);
       if (shotTheMoon) {
         shotTheMoonPlayer = p;
       }

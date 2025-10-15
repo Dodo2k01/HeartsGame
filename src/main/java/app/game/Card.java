@@ -28,6 +28,23 @@ public class Card implements Comparable<Card>, Cloneable {
   }
 
   /**
+   * Gets a short string representation of the card.
+   *
+   * @return A short string representation of the card.
+   */
+  public String getShortName() {
+    String name =
+        switch (this.rank) {
+          case TEN -> "T";
+          case JACK -> "J";
+          case QUEEN -> "Q";
+          case KING -> "K";
+          default -> Byte.toString(this.rank.getValue());
+        };
+    return this.suit.getSymbol() + name;
+  }
+
+  /**
    * Compares two cards by their value.
    *
    * @param o The card to compare to.

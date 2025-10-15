@@ -114,12 +114,7 @@ public class Game {
 
   /** Plays a trick of hearts. */
   public void playTrick() {
-    // Ensure the pile represents only the current trick. We clear any previous trick's cards
-    // at the start of a new trick so callers can inspect the just-played cards after this method
-    // without us clearing them here.
-    if (!this.pile.isEmpty()) {
-      this.pile.clear();
-    }
+    this.pile.clear();
 
     if (this.trickNumber == 0) {
       // For the first trick, the player with a two of clubs
