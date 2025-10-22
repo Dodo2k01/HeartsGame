@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Hearts Game Playfield Layout
+     Main game screen with circular card layout
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.3-internal"
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="app.GUI.Playfield"
+    style="-fx-background-color: #2d5016;" fx:id="root">
+    
+    <!-- Main game area where cards will be rendered -->
+    <center>
+        <Pane fx:id="gamePane" />
+    </center>
+    
+    <!-- Bottom control panel -->
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="10" style="-fx-padding: 10;">
+            <Button fx:id="backButton" text="Back to Menu" onAction="#handleBackToMenu"
+                style="-fx-background-color: #4a7c2e; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20 10 20; -fx-background-radius: 5;" />
+        </HBox>
+    </bottom>
+</BorderPane>
+

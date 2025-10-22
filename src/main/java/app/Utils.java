@@ -2,6 +2,7 @@ package app;
 
 import java.io.IOException;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.media.AudioClip;
 import javafx.util.Pair;
 
 /** Utility class providing helper methods for the application. */
@@ -29,5 +30,29 @@ public class Utils {
       System.out.println(e);
       throw new RuntimeException(e);
     }
+  }
+
+  /**
+   * Plays a sound from the resources folder with a specified pitch range.
+   *
+   * @param sound the name of the sound file (with or without extension)
+   * @param pitchRange the range of pitch variation. If 0, plays at normal pitch.
+   */
+  public static void playSound(String sound, double pitchRange) {
+    // Remove any extension for consistency
+    AudioClip audioClip =
+        new AudioClip(Utils.class.getResource("/sounds/" + sound + ".wav").toString());
+    double pitch = 1.0 + (Math.random() - 0.5) * pitchRange;
+    audioClip.setRate(pitch);
+    audioClip.play();
+  }
+
+  /**
+   * Plays a sound from the resources folder at normal pitch (no variation).
+   *
+   * @param sound the name of the sound file (with or without extension)
+   */
+  public static void playSound(String sound) {
+    playSound(sound, 0.0);
   }
 }

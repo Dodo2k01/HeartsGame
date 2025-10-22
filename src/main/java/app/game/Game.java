@@ -1,5 +1,7 @@
 package app.game;
 
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,12 +14,21 @@ public class Game {
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
   private RuleSet ruleSet = new RuleSet();
+  private final PublishSubject<GameEvent> eventsSubject = PublishSubject.create();
 
   public Game(Player[] players) {
     if (players.length < 2) {
       throw new IllegalArgumentException("There must be at least 2 players to play the game.");
     }
     this.players = players;
+  }
+
+  /**
+   * Returns an Observable stream of {@link GameEvent} representing state changes in the game.
+   * Subscribers will receive future events emitted by this game instance.
+   */
+  public Observable<GameEvent> events() {
+    return eventsSubject.hide();
   }
 
   /**
@@ -110,6 +121,8 @@ public class Game {
         this.players[i].addCard(deck.remove(0));
       }
     }
+
+    eventsSubject.onNext(new GameEvent.DeckDistributed(cardsPerPlayer));
   }
 
   /** Plays a trick of hearts. */
@@ -127,9 +140,15 @@ public class Game {
       }
     }
 
+    eventsSubject.onNext(
+        new GameEvent.TrickStarted(this.roundNumber, this.trickNumber, this.firstPlayerOffset));
+
     // Play the trick
     for (int i = 0; i < this.players.length; i++) {
       Player player = this.players[(this.firstPlayerOffset + i) % this.players.length];
+      eventsSubject.onNext(
+          new GameEvent.PlayerTurnStarted(
+              player, (this.firstPlayerOffset + i) % this.players.length));
       Card playedCard = player.playTurn(this);
 
       if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
@@ -142,6 +161,13 @@ public class Game {
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
+
+      eventsSubject.onNext(
+          new GameEvent.CardPlayed(
+              (this.firstPlayerOffset + i) % this.players.length,
+              playedCard,
+              this.roundNumber,
+              this.trickNumber));
     }
 
     // First card determines the suit of the trick
@@ -169,6 +195,14 @@ public class Game {
 
     // The winner of the trick is the one to begin in the next trick
     this.firstPlayerOffset = winnerIndex;
+
+    eventsSubject.onNext(
+        new GameEvent.TrickEnded(
+            winnerIndex,
+            penaltyPoints,
+            List.copyOf(this.pile),
+            this.roundNumber,
+            this.trickNumber));
   }
 
   /** Plays a round of hearts. */
@@ -176,6 +210,7 @@ public class Game {
     this.trickNumber = 0;
     this.heartsBroken = false;
     this.distributeDeck();
+    eventsSubject.onNext(new GameEvent.RoundStarted(this.roundNumber));
     while (true) {
       this.playTrick();
       if (this.players[0].getHand().isEmpty()) {
@@ -184,11 +219,13 @@ public class Game {
 
       this.trickNumber++;
     }
+    eventsSubject.onNext(new GameEvent.RoundEnded(this.roundNumber));
   }
 
   /** Plays a game of cards. */
   public void playGame() {
     this.roundNumber = 0;
+    eventsSubject.onNext(new GameEvent.GameStarted());
     while (true) {
       this.playRound();
 
@@ -203,6 +240,11 @@ public class Game {
       }
 
       if (this.ruleSet.isGameOver(this)) {
+        int[] scores = new int[this.players.length];
+        for (int i = 0; i < this.players.length; i++) {
+          scores[i] = this.players[i].getScore();
+        }
+        eventsSubject.onNext(new GameEvent.GameEnded(this.roundNumber, scores));
         break;
       }
 

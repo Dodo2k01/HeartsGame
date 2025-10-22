@@ -12,8 +12,8 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
    prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21.0.3-internal"
-   xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.GUI.GuiController"
-   stylesheets="@../css/style.css">
+   xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.GUI.Menu"
+   stylesheets="@../css/menu.css">
    <children>
       <!-- Main menu container with glassmorphism effect -->
       <VBox alignment="CENTER" layoutX="250.0" layoutY="150.0" spacing="20.0"
