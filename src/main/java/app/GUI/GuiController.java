@@ -32,7 +32,7 @@ public class GuiController {
   public void startGame(int numHumans, int numAI) {
     Consumer<Card> cardClickHandler = this::cardClicked;
     currentGame = new Playfield(numHumans, numAI, cardClickHandler);
-    currentGame.setupTestGameState(numHumans, numAI);
+    currentGame.setupTestGameState();
     swapToPlayFieldUI(numHumans, numAI);
   }
 

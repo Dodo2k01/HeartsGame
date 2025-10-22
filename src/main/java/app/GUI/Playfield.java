@@ -1,9 +1,9 @@
 package app.GUI;
 
 import app.game.Card;
-import app.game.CardRank;
-import app.game.CardSuit;
-import java.util.Locale;
+import app.game.Game;
+import app.game.Player;
+import app.game.PlayerType;
 import java.util.function.Consumer;
 import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
@@ -23,109 +23,77 @@ public class Playfield {
 
   private int numHumans;
   private int numAI;
+  private Game game;
   private Consumer<Card> cardClickHandler;
-  // Decks that the players/ai have in hand
-  private String deckPlayer1;
-  private String deckPlayer2;
-  private String deckPlayer3;
-  private String deckPlayer4;
-  // Cards that the players/ai have taken
-  private String takenPlayer1;
-  private String takenPlayer2;
-  private String takenPlayer3;
-  private String takenPlayer4;
-  // Current scores of each player
-  private int scorePlayer1;
-  private int scorePlayer2;
-  private int scorePlayer3;
-  private int scorePlayer4;
-  // TODO: Player name of each player (optional feature to be implemented later)
-  // private String playerName1;
-  // private String playerName2;
-  // private String playerName3;
-  // private String playerName4;
 
-  private String cardsOnTable;
-  private int
-      currentRound; // Current round number, to determine game end, (starting player and) which
-  // direction to give the 3 cards
-  private int currentTurn; // Current turn within the round, to determine which player's turn it is
-  private boolean heartsBroken; // Whether hearts have been broken in the current game
-  private String leadingSuit; // The suit that was led in the current trick
+  // Concrete player implementations for GUI interaction
+  private static class HumanPlayer extends Player {
+    public HumanPlayer() {
+      super(PlayerType.HUMAN);
+    }
+
+    @Override
+    public Card playTurn(Game game) {
+      // Human players will be handled through GUI clicks
+      // This method should not be called directly for human players
+      return null;
+    }
+  }
+
+  private static class AIPlayer extends Player {
+    public AIPlayer() {
+      super(PlayerType.AI);
+    }
+
+    @Override
+    public Card playTurn(Game game) {
+      // Simple AI: play first legal card
+      for (Card card : getHand()) {
+        // For now, just return the first card
+        // In a full implementation, this would use RuleSet to check legal moves
+        return card;
+      }
+      return null;
+    }
+  }
+
   private static final double CARD_H_PLAYER = 120;
   private static final double CARD_H_OPP = 90;
 
   public Playfield(int numHumans, int numAI, Consumer<Card> cardClickHandler) {
-    // Initialize game state for the specified number of human and AI players
     this.numHumans = numHumans;
     this.numAI = numAI;
     this.cardClickHandler = cardClickHandler;
+    this.game = initializeGame();
   }
 
-  public void loadGameState(
-      int numHumans,
-      int numAI,
-      String deckPlayer1,
-      String deckPlayer2,
-      String deckPlayer3,
-      String deckPlayer4,
-      String takenPlayer1,
-      String takenPlayer2,
-      String takenPlayer3,
-      String takenPlayer4,
-      int scorePlayer1,
-      int scorePlayer2,
-      int scorePlayer3,
-      int scorePlayer4,
-      String cardsOnTable,
-      int currentRound,
-      int currentTurn,
-      boolean heartsBroken,
-      String leadingSuit) { // Load game state from a saved file or initialize a new game
-    this.numHumans = numHumans;
-    this.numAI = numAI;
-    this.deckPlayer1 = deckPlayer1;
-    this.deckPlayer2 = deckPlayer2;
-    this.deckPlayer3 = deckPlayer3;
-    this.deckPlayer4 = deckPlayer4;
-    this.takenPlayer1 = takenPlayer1;
-    this.takenPlayer2 = takenPlayer2;
-    this.takenPlayer3 = takenPlayer3;
-    this.takenPlayer4 = takenPlayer4;
-    this.scorePlayer1 = scorePlayer1;
-    this.scorePlayer2 = scorePlayer2;
-    this.scorePlayer3 = scorePlayer3;
-    this.scorePlayer4 = scorePlayer4;
-    this.cardsOnTable = cardsOnTable;
-    this.currentRound = currentRound;
-    this.currentTurn = currentTurn;
-    this.heartsBroken = heartsBroken;
-    this.leadingSuit = leadingSuit;
+  private Game initializeGame() {
+    Player[] players = new Player[numHumans + numAI];
+
+    // Create human players
+    for (int i = 0; i < numHumans; i++) {
+      players[i] = new HumanPlayer();
+    }
+
+    // Create AI players
+    for (int i = 0; i < numAI; i++) {
+      players[i + numHumans] = new AIPlayer();
+    }
+
+    return new Game(players);
   }
 
-  public void setupTestGameState(int numHumans, int numAI) {
-    loadGameState(
-        numHumans,
-        numAI,
-        "Ace of Spades,King of Hearts,Queen of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer1
-        "Jack of Clubs,Ten of Spades,Nine of Hearts, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer2
-        "Eight of Diamonds,Seven of Clubs,Six of Spades, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer3
-        "Five of Hearts,Four of Diamonds,Three of Clubs, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds, Ten of Diamonds", // deckPlayer4
-        "Two of Spades,Ace of Hearts", // takenPlayer1
-        "King of Diamonds,Queen of Clubs", // takenPlayer2
-        "Jack of Spades,Ten of Hearts", // takenPlayer3
-        "Nine of Diamonds,Eight of Clubs", // takenPlayer4
-        5,
-        10,
-        15,
-        20, // scores
-        "Seven of Hearts,Six of Diamonds", // cardsOnTable
-        3, // currentRound
-        2, // currentTurn
-        true, // heartsBroken
-        "Hearts"); // leadingSuit
+  public void syncGameState() {
+    // Sync UI state from the game object
+    // This method can be called to refresh the UI when game state changes
   }
 
+  public void setupTestGameState() {
+    // Distribute cards and set up initial game state for testing
+    game.distributeDeck();
+  }
+
+// -=-=- UI CREATION METHODS -=-=-
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
     root.getStylesheets().add(Playfield.class.getResource("/css/playfield.css").toExternalForm());
@@ -200,21 +168,6 @@ public class Playfield {
     return table;
   }
 
-  private String getDeck(int playerIndex) {
-    switch (playerIndex) {
-      case 0:
-        return deckPlayer1;
-      case 1:
-        return deckPlayer2;
-      case 2:
-        return deckPlayer3;
-      case 3:
-        return deckPlayer4;
-      default:
-        return "";
-    }
-  }
-
   private Region createPlayerSeat(int playerIndex) {
     boolean isAI = playerIndex >= numHumans;
     Label name = new Label("Player " + (playerIndex + 1) + (isAI ? " (AI)" : ""));
@@ -264,8 +217,11 @@ public class Playfield {
   }
 
   private void addCardsToBox(VBox box, int playerIndex) {
-    String deck = getDeck(playerIndex);
-    String[] cards = (deck == null || deck.isEmpty()) ? new String[0] : deck.split(",");
+    if (game == null || playerIndex >= game.getPlayers().length) {
+      return;
+    }
+
+    Player player = game.getPlayers()[playerIndex];
     boolean isHorizontal =
         (playerIndex == 0 || playerIndex == 1); // Bottom and top players: horizontal card layout
 
@@ -273,33 +229,25 @@ public class Playfield {
       // Human player: show faces horizontally
       HBox cardBox = new HBox(5);
       cardBox.setAlignment(Pos.CENTER);
-      for (String card : cards) {
-        String s = card.trim();
-        Card c = parseCardString(s);
-        if (c != null) {
-          Label img = new Label(null, CardImages.face(c, CARD_H_PLAYER));
-          img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-          img.getStyleClass().add("card-image");
-          img.setOnMouseClicked(e -> cardClickHandler.accept(c));
-          cardBox.getChildren().add(img);
-        } else {
-          Label fallback = new Label(s);
-          fallback.getStyleClass().add("card-fallback");
-          cardBox.getChildren().add(fallback);
-        }
+      for (Card card : player.getHand()) {
+        Label img = new Label(null, CardImages.face(card, CARD_H_PLAYER));
+        img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        img.getStyleClass().add("card-image");
+        img.setOnMouseClicked(e -> cardClickHandler.accept(card));
+        cardBox.getChildren().add(img);
       }
       box.getChildren().add(cardBox);
     } else {
       // Opponents
-      if (cards.length >= 7) {
+      if (player.getHand().size() >= 7) {
         // Show count and stacked cards
-        Label countLabel = new Label(String.valueOf(cards.length));
+        Label countLabel = new Label(String.valueOf(player.getHand().size()));
         countLabel.getStyleClass().add("card-count");
         countLabel.setAlignment(Pos.CENTER);
         box.getChildren().add(countLabel);
 
         StackPane stack = new StackPane();
-        int numStacked = cards.length;
+        int numStacked = player.getHand().size();
         if (playerIndex == 1) {
           // Top player: horizontal stack, centered
           double centerIndex = (numStacked - 1) / 2.0;
@@ -317,7 +265,6 @@ public class Playfield {
             back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             back.getStyleClass().add("card-image");
             back.setRotate(90);
-            // back.setTranslateX(i * 2);
             back.setTranslateY(i * 15);
             stack.getChildren().add(back);
           }
@@ -328,7 +275,7 @@ public class Playfield {
         if (isHorizontal) {
           HBox cardBox = new HBox(5);
           cardBox.setAlignment(Pos.CENTER);
-          for (String ignored : cards) {
+          for (Card ignored : player.getHand()) {
             Label back = new Label(null, CardImages.back(CARD_H_OPP));
             back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             back.getStyleClass().add("card-image");
@@ -338,7 +285,7 @@ public class Playfield {
         } else {
           VBox cardBox = new VBox(-25);
           cardBox.setAlignment(Pos.CENTER);
-          for (String ignored : cards) {
+          for (Card ignored : player.getHand()) {
             Label back = new Label(null, CardImages.back(CARD_H_OPP));
             back.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
             back.getStyleClass().add("card-image");
@@ -362,90 +309,5 @@ public class Playfield {
     footer.getChildren().add(back);
     BorderPane.setMargin(footer, new Insets(16, 0, 0, 0));
     return footer;
-  }
-
-  private Card parseCardString(String s) {
-    if (s == null) return null;
-    String[] parts = s.trim().toLowerCase(Locale.ROOT).split("\\s+of+\\s+");
-    if (parts.length != 2) return null;
-    String rankWord = parts[0].trim();
-    String suitWord = parts[1].trim();
-    String rankEnum;
-    switch (rankWord) {
-      case "2":
-      case "two":
-        rankEnum = "TWO";
-        break;
-      case "3":
-      case "three":
-        rankEnum = "THREE";
-        break;
-      case "4":
-      case "four":
-        rankEnum = "FOUR";
-        break;
-      case "5":
-      case "five":
-        rankEnum = "FIVE";
-        break;
-      case "6":
-      case "six":
-        rankEnum = "SIX";
-        break;
-      case "7":
-      case "seven":
-        rankEnum = "SEVEN";
-        break;
-      case "8":
-      case "eight":
-        rankEnum = "EIGHT";
-        break;
-      case "9":
-      case "nine":
-        rankEnum = "NINE";
-        break;
-      case "10":
-      case "ten":
-        rankEnum = "TEN";
-        break;
-      case "jack":
-        rankEnum = "JACK";
-        break;
-      case "queen":
-        rankEnum = "QUEEN";
-        break;
-      case "king":
-        rankEnum = "KING";
-        break;
-      case "ace":
-        rankEnum = "ACE";
-        break;
-      default:
-        return null;
-    }
-    String suitEnum;
-    switch (suitWord) {
-      case "clubs":
-        suitEnum = "CLUBS";
-        break;
-      case "spades":
-        suitEnum = "SPADES";
-        break;
-      case "hearts":
-        suitEnum = "HEARTS";
-        break;
-      case "diamonds":
-        suitEnum = "DIAMONDS";
-        break;
-      default:
-        return null;
-    }
-    try {
-      CardRank rank = CardRank.valueOf(rankEnum);
-      CardSuit suit = CardSuit.valueOf(suitEnum);
-      return new Card(suit, rank);
-    } catch (IllegalArgumentException e) {
-      return null;
-    }
   }
 }
