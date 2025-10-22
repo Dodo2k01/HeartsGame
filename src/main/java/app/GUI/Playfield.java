@@ -2,6 +2,7 @@ package app.GUI;
 
 import app.game.Card;
 import app.game.Game;
+import app.game.GameFlow;
 import app.game.Player;
 import app.game.PlayerType;
 import java.util.function.Consumer;
@@ -19,11 +20,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public class Playfield {
+public class Playfield implements GameFlow.GameFlowListener {
 
   private int numHumans;
   private int numAI;
-  private Game game;
+  private GameFlow gameFlow;
   private Consumer<Card> cardClickHandler;
 
   // Concrete player implementations for GUI interaction
@@ -64,10 +65,19 @@ public class Playfield {
     this.numHumans = numHumans;
     this.numAI = numAI;
     this.cardClickHandler = cardClickHandler;
-    this.game = initializeGame();
+    this.gameFlow = initializeGameFlow();
+    this.gameFlow.setListener(this); // Playfield listens to game state changes
   }
 
-  private Game initializeGame() {
+  /** Handle card click from GUI - reports to GameFlow */
+  public void handleCardClick(Card card) {
+    // For human player (player 0), handle the card click
+    if (gameFlow != null) {
+      gameFlow.handleCardPlayed(card, 0); // Human player is always index 0
+    }
+  }
+
+  private GameFlow initializeGameFlow() {
     Player[] players = new Player[numHumans + numAI];
 
     // Create human players
@@ -80,7 +90,7 @@ public class Playfield {
       players[i + numHumans] = new AIPlayer();
     }
 
-    return new Game(players);
+    return new GameFlow(players);
   }
 
   public void syncGameState() {
@@ -88,12 +98,32 @@ public class Playfield {
     // This method can be called to refresh the UI when game state changes
   }
 
-  public void setupTestGameState() {
-    // Distribute cards and set up initial game state for testing
-    game.distributeDeck();
+  @Override
+  public void onGameStateUpdated() {
+    // Called when GameFlow updates the game state
+    // Refresh UI components here if needed
+    syncGameState();
   }
 
-// -=-=- UI CREATION METHODS -=-=-
+  /** Get the GameFlow instance for external access */
+  public GameFlow getGameFlow() {
+    return gameFlow;
+  }
+
+  /** Clean up resources when the game is closed */
+  public void cleanup() {
+    if (gameFlow != null) {
+      gameFlow.cleanup(); // Clean up GameFlow resources
+      gameFlow = null;
+    }
+  }
+
+  public void setupTestGameState() {
+    // Distribute cards and set up initial game state for testing
+    gameFlow.startNewGame();
+  }
+
+  // -=-=- UI CREATION METHODS -=-=-
   public BorderPane createPlayfieldUI(String title, Consumer<ActionEvent> backHandler) {
     BorderPane root = new BorderPane();
     root.getStylesheets().add(Playfield.class.getResource("/css/playfield.css").toExternalForm());
@@ -217,11 +247,11 @@ public class Playfield {
   }
 
   private void addCardsToBox(VBox box, int playerIndex) {
-    if (game == null || playerIndex >= game.getPlayers().length) {
+    if (gameFlow == null || playerIndex >= gameFlow.getGame().getPlayers().length) {
       return;
     }
 
-    Player player = game.getPlayers()[playerIndex];
+    Player player = gameFlow.getGame().getPlayers()[playerIndex];
     boolean isHorizontal =
         (playerIndex == 0 || playerIndex == 1); // Bottom and top players: horizontal card layout
 
@@ -233,7 +263,7 @@ public class Playfield {
         Label img = new Label(null, CardImages.face(card, CARD_H_PLAYER));
         img.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         img.getStyleClass().add("card-image");
-        img.setOnMouseClicked(e -> cardClickHandler.accept(card));
+        img.setOnMouseClicked(e -> handleCardClick(card));
         cardBox.getChildren().add(img);
       }
       box.getChildren().add(cardBox);

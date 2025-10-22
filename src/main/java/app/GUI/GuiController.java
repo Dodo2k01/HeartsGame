@@ -30,6 +30,9 @@ public class GuiController {
 
   @FXML
   public void startGame(int numHumans, int numAI) {
+    // Clean up any existing game before starting a new one
+    cleanupCurrentGame();
+
     Consumer<Card> cardClickHandler = this::cardClicked;
     currentGame = new Playfield(numHumans, numAI, cardClickHandler);
     currentGame.setupTestGameState();
@@ -74,6 +77,9 @@ public class GuiController {
   }
 
   private void restoreMenuFrom(Object eventSource) {
+    // Clean up current game before returning to menu
+    cleanupCurrentGame();
+
     Pair<Pane, GuiController> loaded = Utils.loadFXML("Layout");
     Node node = (Node) eventSource;
     Scene scene = node.getScene();
@@ -85,6 +91,14 @@ public class GuiController {
       Stage stage = (Stage) node.getScene().getWindow();
       stage.setScene(new Scene(loaded.getKey(), 900, 700));
       stage.setFullScreen(false);
+    }
+  }
+
+  /** Clean up the current game resources when returning to menu or starting a new game */
+  private void cleanupCurrentGame() {
+    if (currentGame != null) {
+      currentGame.cleanup(); // Clean up Playfield resources
+      currentGame = null;
     }
   }
 
@@ -102,6 +116,8 @@ public class GuiController {
   }
 
   private void cardClicked(Card card) {
-    System.out.println("Clicked " + card);
+    System.out.println("[DEBUG] Card clicked: " + card);
+    // Note: Card clicks are now handled internally by Playfield through handleCardClick()
+    // This method is kept for debugging purposes only
   }
 }
