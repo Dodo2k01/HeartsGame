@@ -297,6 +297,7 @@ public class Playfield {
   @FXML
   public void handleBackToMenu() {
     if (gameThread != null && gameThread.isAlive()) {
+      game.stop();
       gameThread.interrupt();
     }
   

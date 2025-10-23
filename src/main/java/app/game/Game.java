@@ -12,6 +12,7 @@ public class Game {
   private int firstPlayerOffset = 0;
   private boolean discardPhase = false;
   private boolean heartsBroken = false;
+  private boolean stop = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
   private RuleSet ruleSet = new RuleSet();
@@ -229,6 +230,7 @@ public class Game {
     for (Player player : this.players) {
       ArrayList<Card> playerDiscards = new ArrayList<>();
       for (int x = 0; x < 3; x++) {
+        if(this.stop) return;
         Card card = player.playTurn(this);
         if (!player.hasCard(card))
           throw new IllegalStateException(
@@ -249,7 +251,7 @@ public class Game {
     this.discardPhase = false;
 
     eventsSubject.onNext(new GameEvent.RoundStarted(this.roundNumber));
-    while (true) {
+    while (!this.stop) {
       this.playTrick();
       if (this.players[0].getHand().isEmpty()) {
         break;
@@ -264,7 +266,7 @@ public class Game {
   public void playGame() {
     this.roundNumber = 0;
     eventsSubject.onNext(new GameEvent.GameStarted());
-    while (true) {
+    while (!this.stop) {
       this.playRound();
 
       // Apply penalties at the end of the round
@@ -288,5 +290,10 @@ public class Game {
 
       this.roundNumber++;
     }
+  }
+
+  /** Stops the game. */
+  public void stop() {
+    this.stop = true;
   }
 }
