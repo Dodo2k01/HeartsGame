@@ -19,6 +19,8 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.control.Button;
+import javafx.event.ActionEvent;
 
 public class Playfield {
   @FXML private BorderPane root;
@@ -32,6 +34,12 @@ public class Playfield {
   private Map<Card, CardView> cardViews = new HashMap<>();
 
   private Thread gameThread;
+
+  @FXML private Button showCardsButton;
+
+  private enum Phase{NONE, TURN, DISCARD}
+  private Phase pendingPhase = Phase.NONE;
+  private boolean awaitingReveal = false;
 
   private double assignPlayerAngle(Player player) {
     double playerIndex = Arrays.asList(game.getPlayers()).indexOf(player);
@@ -71,6 +79,8 @@ public class Playfield {
     gameThread = new Thread(() -> game.playGame());
     gameThread.setDaemon(true); // won’t keep the app alive after switching scenes
     gameThread.start();
+    showCardsButton.setVisible(false);
+    showCardsButton.setManaged(false);
   }
 
   private void updateHeights() {
@@ -112,17 +122,15 @@ public class Playfield {
       if (player.getType() == PlayerType.HUMAN) {
         for (Player p : game.getPlayers())
           for (Card card : p.getHand())
-            if (cardViews.get(card) != null)
-              cardViews.get(card).setCard(null);
+            if (cardViews.get(card) != null) cardViews.get(card).setCard(null);
         this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
         for (Card card : player.getHand()) cardViews.get(card).setCard(card);
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded) {
-      for(Player p : game.getPlayers())
-        if(p.getType() == PlayerType.AI)
-          for(Card card : p.getHand())
-            cardViews.get(card).setCard(null);
-      for(Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
+    } else if (ev instanceof GameEvent.DiscardingEnded) {
+      for (Player p : game.getPlayers())
+        if (p.getType() == PlayerType.AI)
+          for (Card card : p.getHand()) cardViews.get(card).setCard(null);
+      for (Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
         cardViews.get(card).setCard(card);
     }
     // #endregion
@@ -233,12 +241,12 @@ public class Playfield {
         cardViews.get(card).setDisabled(false);
         cardViews.get(card).setSelectable(false);
       }
-    } else if(ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
+    } else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
       for (Card card : discardingStartedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(true);
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
-      for(Card card : discardingEndedEvent.player().getHand()) {
+    } else if (ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
+      for (Card card : discardingEndedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(false);
       }
     }
@@ -289,5 +297,38 @@ public class Playfield {
         app.Utils.loadFXML("Menu");
     stage.setTitle("Hearts Game - Menu");
     stage.setScene(new javafx.scene.Scene(loaded.getKey(), 900, 700));
+  }
+
+  private void revealCurrentPlayersHandAndEnableSelection(){
+    if(game == null || game.getPlayers().length == 0) return;
+    Player current = game.getPlayers()[this.lastPlayerTurnIndex];
+    for(Card card: current.getHand()){
+      CardView cv = cardViews.get(card);
+      if(cv != null) cv.setCard(card);
+    }
+    if(pendingPhase == Phase.TURN){
+      for(Card card: current.getHand()){
+        boolean canPlay = game.getRuleSet().canPlayCard(game, current, card);
+        CardView cv = cardViews.get(card);
+        if(cv != null){
+          cv.setSelectable(canPlay);
+          cv.setDisabled(!canPlay);
+        }
+      }
+    }
+    else if(pendingPhase == Phase.DISCARD){
+      for(Card card: current.getHand()){
+        CardView cv = cardViews.get(card);
+        if(cv != null){
+          cv.setSelectable(true);
+          cv.setDisabled(false);
+        }
+      }
+    }
+    awaitingReveal = false;
+    pendingPhase = Phase.NONE;
+    if(showCardsButton != null){
+      showCardsButton.setVisible(false);
+    }
   }
 }
