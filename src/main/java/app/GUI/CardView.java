@@ -2,17 +2,13 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
+import app.utils.TweenService;
 import java.util.HashMap;
 import java.util.Map;
-import javafx.animation.ParallelTransition;
-import javafx.animation.RotateTransition;
-import javafx.animation.Transition;
-import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.util.Duration;
 import javafx.util.Pair;
 
 public class CardView {
@@ -22,35 +18,30 @@ public class CardView {
 
   private boolean hovered = false;
   private boolean selectable = false;
+  private boolean disabled = false;
   private Card card;
-  private Transition transition;
-  private Point2D targetPosition = new Point2D(0, 0);
 
   public void initialize() {
     double jumpDist = 50;
     cardView.setOnMouseEntered(
         ev -> {
           if (this.selectable) {
-            double s = Math.sin(Math.toRadians(this.cardView.getRotate()));
-            double c = Math.cos(Math.toRadians(this.cardView.getRotate()));
-            _moveTo(
-                targetPosition.getX() + s * jumpDist,
-                targetPosition.getY() + c * -jumpDist,
-                this.cardView.getRotate(),
-                Duration.millis(100),
-                Duration.millis(0));
+            var tween = TweenService.getTween(cardView);
+            double angle = Math.toRadians(tween.rotate);
+            TweenService.moveTo(
+                this.cardView,
+                tween.position,
+                new Point2D(Math.sin(angle) * jumpDist, Math.cos(angle) * -jumpDist),
+                100,
+                0);
             this.hovered = true;
           }
         });
     cardView.setOnMouseExited(
         ev -> {
           if (this.hovered) {
-            _moveTo(
-                targetPosition.getX(),
-                targetPosition.getY(),
-                this.cardView.getRotate(),
-                Duration.millis(100),
-                Duration.millis(0));
+            var tween = TweenService.getTween(cardView);
+            TweenService.moveTo(this.cardView, tween.position, 100, 0);
           }
         });
   }
@@ -88,35 +79,23 @@ public class CardView {
               return new Image(CardView.class.getResourceAsStream(path));
             });
     cardView.setImage(img);
+
+    this.setDisabled(this.disabled);
   }
 
   public void setSelectable(boolean selectable) {
     this.selectable = selectable;
   }
 
-  public void moveTo(double x, double y, double rot, Duration duration, Duration delay) {
-    _moveTo(x, y, rot, duration, delay);
-    this.targetPosition = new Point2D(x, y);
-  }
-
-  private void _moveTo(double x, double y, double rot, Duration duration, Duration delay) {
-    if (this.transition != null) {
-      this.transition.stop();
+  public void setDisabled(boolean disabled) {
+    if (this.card == null) return;
+    // Shade it black
+    this.disabled = disabled;
+    if (disabled) {
+      this.cardView.setEffect(new javafx.scene.effect.ColorAdjust(0, 0, -0.5, 0));
+    } else {
+      this.cardView.setEffect(null);
     }
-
-    TranslateTransition tt = new TranslateTransition(duration, this.cardView);
-    tt.setToX(x - this.cardView.getBoundsInLocal().getWidth() / 2);
-    tt.setToY(y - this.cardView.getBoundsInLocal().getHeight() / 2);
-    tt.setDelay(delay);
-
-    RotateTransition rt = new RotateTransition(duration, this.cardView);
-    rt.setToAngle(rot);
-    rt.setDelay(delay);
-
-    ParallelTransition pt = new ParallelTransition(tt, rt);
-    pt.play();
-    this.transition = pt;
-    this.hovered = false;
   }
 
   public ImageView getImage() {

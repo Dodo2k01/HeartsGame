@@ -23,7 +23,7 @@ public interface GameEvent {
       implements GameEvent {}
 
   /** Emitted whenever a player plays a card. */
-  record CardPlayed(int playerIndex, Card card, int roundNumber, int trickNumber)
+  record CardPlayed(Player player, Card card, int roundNumber, int trickNumber)
       implements GameEvent {}
 
   /** Emitted when a trick ends and penalties (if any) are assigned. */

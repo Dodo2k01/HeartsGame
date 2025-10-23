@@ -174,11 +174,7 @@ public class Game {
       }
 
       eventsSubject.onNext(
-          new GameEvent.CardPlayed(
-              (this.firstPlayerOffset + i) % this.players.length,
-              playedCard,
-              this.roundNumber,
-              this.trickNumber));
+          new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
     }
 
     // First card determines the suit of the trick
@@ -230,7 +226,7 @@ public class Game {
     for (Player player : this.players) {
       ArrayList<Card> playerDiscards = new ArrayList<>();
       for (int x = 0; x < 3; x++) {
-        if(this.stop) return;
+        if (this.stop) return;
         Card card = player.playTurn(this);
         if (!player.hasCard(card))
           throw new IllegalStateException(
