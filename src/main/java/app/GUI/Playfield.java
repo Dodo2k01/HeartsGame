@@ -58,8 +58,6 @@ public class Playfield {
       players[i] = new DemoPlayer(i < numHumans ? PlayerType.HUMAN : PlayerType.AI);
     }
     this.game = new Game(players);
-    //System.out.println("[DEBUG] Game created with " + players.length + " players");
-    //initScoreboard();
     this.game.events().subscribe(ev -> Platform.runLater(() -> rerender(ev)));
     // this.game.distributeDeck();
 
@@ -158,7 +156,7 @@ public class Playfield {
                   / game.getPlayers().length
                   * Math.PI
                   * 2
-              - Math.PI / 2;
+              + Math.PI / 2;
       Player player = game.getPlayers()[playerIndex];
       List<Card> hand = player.getHand();
 
@@ -214,7 +212,7 @@ public class Playfield {
             new Point2D(0.5, 0.5).add(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(1.1);
         CardView cardView = cardViews.get(card);
         if (cardView == null) continue;
-        double delay = new Random().nextInt(0, 1000);
+        double delay = new Random().nextInt(0, 250);
         double duration = 750;
         TweenService.moveTo(
             cardView.getImage(),
