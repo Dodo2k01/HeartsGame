@@ -46,6 +46,12 @@ public interface GameEvent {
   /** Emitted at the end of the discard phase. */
   record DiscardEnded(int roundNumber) implements GameEvent {}
 
+  /** Emitted when a player starts discarding their cards. */
+  record DiscardingStarted(Player player) implements GameEvent {}
+
+  /** Emitted when a player finishes discarding their cards. */
+  record DiscardingEnded(Player player) implements GameEvent {}
+
   /** Emitted when a player discards a card. */
   record CardDiscarded(Player player, Card card) implements GameEvent {}
 }

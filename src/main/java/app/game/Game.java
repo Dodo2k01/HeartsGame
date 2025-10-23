@@ -224,6 +224,7 @@ public class Game {
     // Get the discards
     ArrayList<ArrayList<Card>> discards = new ArrayList<>();
     for (Player player : this.players) {
+      eventsSubject.onNext(new GameEvent.DiscardingStarted(player));
       ArrayList<Card> playerDiscards = new ArrayList<>();
       for (int x = 0; x < 3; x++) {
         if (this.stop) return;
@@ -236,6 +237,7 @@ public class Game {
         eventsSubject.onNext(new GameEvent.CardDiscarded(player, card));
       }
       discards.add(playerDiscards);
+      eventsSubject.onNext(new GameEvent.DiscardingEnded(player));
     }
 
     // Pass the discards to the next player

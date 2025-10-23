@@ -2,10 +2,12 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
+import app.game.DemoPlayer;
 import app.game.Game;
 import app.game.GameEvent;
 import app.game.Player;
 import app.game.PlayerType;
+import app.game.UIPlayer;
 import app.utils.Ellipse;
 import app.utils.TweenService;
 import java.util.Arrays;
@@ -17,27 +19,6 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.scene.layout.BorderPane;
-
-class DemoPlayer extends Player {
-  public DemoPlayer(PlayerType type) {
-    super(type);
-  }
-
-  @Override
-  public Card playTurn(Game game) {
-    for (Card card : getHand()) {
-      if (game.getRuleSet().canPlayCard(game, this, card) || game.isDiscardPhase()) {
-        try {
-          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
-        } catch (InterruptedException e) {
-          throw new RuntimeException(e);
-        }
-        return card;
-      }
-    }
-    return null;
-  }
-}
 
 public class Playfield {
   @FXML private BorderPane root;
@@ -63,9 +44,9 @@ public class Playfield {
   }
 
   public void launchGame(int numHumans, int numAI) {
-    DemoPlayer[] players = new DemoPlayer[numHumans + numAI];
+    Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = new DemoPlayer(i < numHumans ? PlayerType.HUMAN : PlayerType.AI);
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
     }
     this.game = new Game(players);
     this.game
@@ -83,7 +64,6 @@ public class Playfield {
               }
             });
     this.game.events().subscribe(ev -> Platform.runLater(() -> rerender(ev)));
-    // this.game.distributeDeck();
 
     root.widthProperty().addListener((obs, oldVal, newVal) -> updateHeights());
     root.heightProperty().addListener((obs, oldVal, newVal) -> updateHeights());
@@ -109,52 +89,8 @@ public class Playfield {
       for (Player player : game.getPlayers()) {
         for (Card card : player.getHand()) {
           CardView cardView = cardViews.computeIfAbsent(card, c -> CardView.get(c));
+          cardView.setCard(null);
           root.getChildren().add(cardView.getImage());
-          cardView
-              .getImage()
-              .setOnMouseClicked(
-                  event -> {
-                    String location = "";
-                    Player cardPlayer = null;
-
-                    // Check if card is in pile
-                    if (game.getPile().contains(card)) {
-                      location = "Pile";
-                    } else {
-                      // Check which player's hand or collected cards
-                      for (Player p : game.getPlayers()) {
-                        if (p.getHand().contains(card)) {
-                          location = "Hand";
-                          cardPlayer = p;
-                          break;
-                        } else if (p.getCollectedCards().contains(card)) {
-                          location = "Collected";
-                          cardPlayer = p;
-                          break;
-                        }
-                      }
-                    }
-
-                    String playerInfo =
-                        (cardPlayer != null)
-                            ? ", Player: "
-                                + cardPlayer.getPlayerName()
-                                + " (Type: "
-                                + cardPlayer.getType().name()
-                                + ")"
-                            : "";
-                    String handSize =
-                        (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
-
-                    System.out.println(
-                        "[DEBUG] Card clicked: "
-                            + card.toString()
-                            + " (Location: "
-                            + location
-                            + ")"
-                            + playerInfo
-                            + handSize);
-                  });
         }
       }
       updateHeights();
@@ -166,12 +102,24 @@ public class Playfield {
       } */
     }
 
-    // #region Hand rendering
-    if (ev instanceof GameEvent.PlayerTurnStarted playerTurnEvent) {
-      if (playerTurnEvent.player().getType() == PlayerType.HUMAN)
-        this.lastPlayerTurnIndex = playerTurnEvent.offset();
+    // #region Card hiding and showing
+    // Pardon the mess :P
+    if (ev instanceof GameEvent.PlayerTurnStarted || ev instanceof GameEvent.DiscardingStarted) {
+      Player player = null;
+      if (ev instanceof GameEvent.PlayerTurnStarted playerTurnEvent)
+        player = playerTurnEvent.player();
+      else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent)
+        player = discardingStartedEvent.player();
+      if (player.getType() == PlayerType.HUMAN) {
+        this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
+        for (Player p : game.getPlayers())
+          for (Card card : p.getHand()) cardViews.get(card).setCard(null);
+        for (Card card : player.getHand()) cardViews.get(card).setCard(card);
+      }
     }
+    // #endregion
 
+    // #region Hand rendering
     for (int playerIndex = 0; playerIndex < game.getPlayers().length; playerIndex++) {
       double playerAngle = assignPlayerAngle(game.getPlayers()[playerIndex]);
       Player player = game.getPlayers()[playerIndex];
@@ -275,6 +223,14 @@ public class Playfield {
       cardViews.get(cardPlayedEvent.card()).setDisabled(false);
       for (Card card : cardPlayedEvent.player().getHand()) {
         cardViews.get(card).setDisabled(false);
+        cardViews.get(card).setSelectable(false);
+      }
+    } else if(ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
+      for (Card card : discardingStartedEvent.player().getHand()) {
+        cardViews.get(card).setSelectable(true);
+      }
+    } else if(ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
+      for(Card card : discardingEndedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(false);
       }
     }
