@@ -8,6 +8,7 @@ import app.game.Player;
 import app.game.PlayerType;
 import app.utils.Ellipse;
 import app.utils.TweenService;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,9 @@ class DemoPlayer extends Player {
   @Override
   public Card playTurn(Game game) {
     for (Card card : getHand()) {
-      if (game.getRuleSet().canPlayCard(game, this, card)) {
+      if (game.getRuleSet().canPlayCard(game, this, card) || game.isDiscardPhase()) {
         try {
-          Thread.sleep(new Random().nextInt(1500, 2000));
+          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
         } catch (InterruptedException e) {
           throw new RuntimeException(e);
         }
@@ -51,6 +52,15 @@ public class Playfield {
   private Map<Card, CardView> cardViews = new HashMap<>();
 
   private Thread gameThread;
+  private double assignPlayerAngle(Player player) {
+    double playerIndex = Arrays.asList(game.getPlayers()).indexOf(player);
+    return (double) (playerIndex - this.lastPlayerTurnIndex)
+            % game.getPlayers().length
+            / game.getPlayers().length
+            * Math.PI
+            * 2
+        + Math.PI / 2;
+  }
 
   public void launchGame(int numHumans, int numAI) {
     DemoPlayer[] players = new DemoPlayer[numHumans + numAI];
@@ -58,6 +68,20 @@ public class Playfield {
       players[i] = new DemoPlayer(i < numHumans ? PlayerType.HUMAN : PlayerType.AI);
     }
     this.game = new Game(players);
+    this.game
+        .events()
+        .subscribe(
+            ev -> {
+              if (ev instanceof GameEvent.TrickEnded) {
+                Thread.sleep(1000);
+              } else if (ev instanceof GameEvent.RoundEnded) {
+                Thread.sleep(1000);
+              } else if (ev instanceof GameEvent.DiscardStarted) {
+                Thread.sleep(2000);
+              } else if (ev instanceof GameEvent.DiscardEnded) {
+                Thread.sleep(1500);
+              }
+            });
     this.game.events().subscribe(ev -> Platform.runLater(() -> rerender(ev)));
     // this.game.distributeDeck();
 
@@ -150,13 +174,7 @@ public class Playfield {
     }
 
     for (int playerIndex = 0; playerIndex < game.getPlayers().length; playerIndex++) {
-      double playerAngle =
-          (double) (playerIndex - this.lastPlayerTurnIndex)
-                  % game.getPlayers().length
-                  / game.getPlayers().length
-                  * Math.PI
-                  * 2
-              + Math.PI / 2;
+      double playerAngle = assignPlayerAngle(game.getPlayers()[playerIndex]);
       Player player = game.getPlayers()[playerIndex];
       List<Card> hand = player.getHand();
 
@@ -199,13 +217,7 @@ public class Playfield {
     // #region Collected cards rendering
     if (ev instanceof GameEvent.TrickEnded trickEndedEvent) {
       List<Card> pileSnapshot = trickEndedEvent.pileSnapshot();
-      double playerAngle =
-          (double) (trickEndedEvent.winnerIndex() - this.lastPlayerTurnIndex)
-                  % game.getPlayers().length
-                  / game.getPlayers().length
-                  * Math.PI
-                  * 2
-              + Math.PI / 2;
+      double playerAngle = assignPlayerAngle(game.getPlayers()[trickEndedEvent.winnerIndex()]);
 
       for (Card card : pileSnapshot) {
         Point2D cardPos =
@@ -227,11 +239,29 @@ public class Playfield {
     }
     // #endregion
 
+    // #region Card discarded rendering
+    if (ev instanceof GameEvent.CardDiscarded cardDiscardedEvent) {
+      Card card = cardDiscardedEvent.card();
+      CardView cardView = cardViews.get(card);
+      if (cardView != null) {
+        root.getChildren().remove(cardView.getImage());
+        root.getChildren().add(cardView.getImage());
+        double playerAngle = assignPlayerAngle(cardDiscardedEvent.player());
+        Point2D cardPos =
+            new Point2D(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(0.6).add(0.5, 0.5);
+        TweenService.moveTo(cardView.getImage(), cardPos, 250, 0);
+        TweenService.rotateTo(cardView.getImage(), Math.toDegrees(playerAngle) - 90, 250, 0);
+      }
+    }
+    // #endregion
+
+    // #region Sound effects
     if (ev instanceof GameEvent.CardPlayed) {
       String[] sounds = {"card1", "card3"};
       String soundFile = sounds[new Random().nextInt(sounds.length)];
       Utils.playSound(soundFile, 0.2);
     }
+    // #endregion
   }
 /*
  private void initScoreboard() {

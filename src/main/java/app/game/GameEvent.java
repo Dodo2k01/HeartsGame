@@ -39,4 +39,13 @@ public interface GameEvent {
 
   /** Emitted when a player's turn starts. */
   record PlayerTurnStarted(Player player, int offset) implements GameEvent {}
+
+  /** Emitted at the start of the discard phase. */
+  record DiscardStarted(int roundNumber) implements GameEvent {}
+
+  /** Emitted at the end of the discard phase. */
+  record DiscardEnded(int roundNumber) implements GameEvent {}
+
+  /** Emitted when a player discards a card. */
+  record CardDiscarded(Player player, Card card) implements GameEvent {}
 }

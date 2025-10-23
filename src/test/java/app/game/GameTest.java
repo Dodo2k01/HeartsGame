@@ -37,6 +37,11 @@ class GameTest {
 
     @Override
     public Card playTurn(Game game) {
+      // During discard phase, any card in hand can be discarded
+      if (game.isDiscardPhase()) {
+        return getHand().isEmpty() ? null : getHand().get(0);
+      }
+
       RuleSet ruleSet = new RuleSet();
       for (Card c : getHand()) {
         if (ruleSet.canPlayCard(game, this, c)) {

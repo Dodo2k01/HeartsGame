@@ -10,6 +10,7 @@ public class Game {
   private int roundNumber = 0;
   private int trickNumber = 0;
   private int firstPlayerOffset = 0;
+  private boolean discardPhase = false;
   private boolean heartsBroken = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
@@ -65,6 +66,15 @@ public class Game {
    */
   public int getTrickNumber() {
     return this.trickNumber;
+  }
+
+  /**
+   * Gets whether the discard phase is active.
+   *
+   * @return Whether the discard phase is active.
+   */
+  public boolean isDiscardPhase() {
+    return this.discardPhase;
   }
 
   /**
@@ -210,6 +220,34 @@ public class Game {
     this.trickNumber = 0;
     this.heartsBroken = false;
     this.distributeDeck();
+
+    this.discardPhase = true;
+    eventsSubject.onNext(new GameEvent.DiscardStarted(this.roundNumber));
+
+    // Get the discards
+    ArrayList<ArrayList<Card>> discards = new ArrayList<>();
+    for (Player player : this.players) {
+      ArrayList<Card> playerDiscards = new ArrayList<>();
+      for (int x = 0; x < 3; x++) {
+        Card card = player.playTurn(this);
+        if (!player.hasCard(card))
+          throw new IllegalStateException(
+              "The player tried to discard a card that they do not have.");
+        player.removeCard(card);
+        playerDiscards.add(card);
+        eventsSubject.onNext(new GameEvent.CardDiscarded(player, card));
+      }
+      discards.add(playerDiscards);
+    }
+
+    // Pass the discards to the next player
+    for (int i = 0; i < this.players.length; i++) {
+      this.players[(i + 1) % this.players.length].addCards(discards.get(i));
+    }
+
+    eventsSubject.onNext(new GameEvent.DiscardEnded(this.roundNumber));
+    this.discardPhase = false;
+
     eventsSubject.onNext(new GameEvent.RoundStarted(this.roundNumber));
     while (true) {
       this.playTrick();
