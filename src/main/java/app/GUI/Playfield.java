@@ -41,9 +41,16 @@ class DemoPlayer extends Player {
 public class Playfield {
   @FXML private BorderPane root;
 
+  // Scoreboard labels (matches the fx:id in FXML)
+  //@FXML private javafx.scene.control.Label p0Name, p1Name, p2Name, p3Name;
+  //@FXML private javafx.scene.control.Label p0Score, p1Score, p2Score, p3Score;
+
+  
   private int lastPlayerTurnIndex = 0;
   private Game game;
   private Map<Card, CardView> cardViews = new HashMap<>();
+
+  private Thread gameThread;
 
   public void launchGame(int numHumans, int numAI) {
     DemoPlayer[] players = new DemoPlayer[numHumans + numAI];
@@ -51,17 +58,19 @@ public class Playfield {
       players[i] = new DemoPlayer(i < numHumans ? PlayerType.HUMAN : PlayerType.AI);
     }
     this.game = new Game(players);
+    //System.out.println("[DEBUG] Game created with " + players.length + " players");
+    //initScoreboard();
     this.game.events().subscribe(ev -> Platform.runLater(() -> rerender(ev)));
     // this.game.distributeDeck();
 
     root.widthProperty().addListener((obs, oldVal, newVal) -> updateHeights());
     root.heightProperty().addListener((obs, oldVal, newVal) -> updateHeights());
 
-    new Thread(
-            () -> {
-              game.playGame();
-            })
-        .start();
+    System.out.println("[DEBUG] Starting game thread...");
+    gameThread = new Thread(() -> game.playGame());
+    gameThread.setDaemon(true);   // won’t keep the app alive after switching scenes
+    gameThread.start();
+
   }
 
   private void updateHeights() {
@@ -105,14 +114,35 @@ public class Playfield {
                       }
                     }
 
-                    String playerInfo = (cardPlayer != null) ? ", Player: " + cardPlayer.getPlayerName() + " (Type: " + cardPlayer.getType().name() + ")" : "";
-                    String handSize = (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
+                    String playerInfo =
+                        (cardPlayer != null)
+                            ? ", Player: "
+                                + cardPlayer.getPlayerName()
+                                + " (Type: "
+                                + cardPlayer.getType().name()
+                                + ")"
+                            : "";
+                    String handSize =
+                        (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
 
-                    System.out.println("[DEBUG] Card clicked: " + card.toString() + " (Location: " + location + ")" + playerInfo + handSize);
+                    System.out.println(
+                        "[DEBUG] Card clicked: "
+                            + card.toString()
+                            + " (Location: "
+                            + location
+                            + ")"
+                            + playerInfo
+                            + handSize);
                   });
         }
       }
       updateHeights();
+      /* // Update scoreboard on events that can affect points
+      if (ev instanceof GameEvent.TrickEnded
+          || ev instanceof GameEvent.RoundEnded
+          || ev instanceof GameEvent.GameEnded) {
+        updateScoreboard();
+      } */
     }
 
     // #region Hand rendering
@@ -205,9 +235,47 @@ public class Playfield {
       Utils.playSound(soundFile, 0.2);
     }
   }
+/*
+ private void initScoreboard() {
+    Player[] ps = game.getPlayers();
+    javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
+    for (int i = 0; i < names.length; i++) {
+      String label;
+      if (i < ps.length) {
+        String n = ps[i].getPlayerName();
+        if (n == null || n.isBlank()) {
+          // fallback naming based on type if no name set
+          label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
+        } else {
+          label = n;
+        }
+      } else {
+        label = "—";
+      }
+      names[i].setText(label);
+    }
+    updateScoreboard(); // initial scores
+  }
 
+  private void updateScoreboard() {
+    if (game == null) return;
+    Player[] ps = game.getPlayers();
+    javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
+    for (int i = 0; i < scores.length; i++) {
+      scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
+    }
+  }
+*/
   @FXML
   public void handleBackToMenu() {
-    // TODO
+    if (gameThread != null && gameThread.isAlive()) {
+      gameThread.interrupt();
+    }
+  
+    // Swap back to the Menu scene
+    javafx.stage.Stage stage = (javafx.stage.Stage) root.getScene().getWindow();
+    javafx.util.Pair<javafx.scene.layout.BorderPane, app.GUI.Menu> loaded = app.Utils.loadFXML("Menu");
+    stage.setTitle("Hearts Game - Menu");
+    stage.setScene(new javafx.scene.Scene(loaded.getKey(), 900, 700));
   }
 }
