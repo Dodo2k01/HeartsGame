@@ -51,6 +51,13 @@ public class Playfield {
       players[i] = new DemoPlayer(i < numHumans ? PlayerType.HUMAN : PlayerType.AI);
     }
     this.game = new Game(players);
+    this.game.events().subscribe(ev -> {
+      if(ev instanceof GameEvent.TrickEnded) {
+        Thread.sleep(1000);
+      } else if(ev instanceof GameEvent.RoundEnded) {
+        Thread.sleep(1000);
+      }
+    });
     this.game.events().subscribe(ev -> Platform.runLater(() -> rerender(ev)));
     // this.game.distributeDeck();
 
@@ -105,10 +112,25 @@ public class Playfield {
                       }
                     }
 
-                    String playerInfo = (cardPlayer != null) ? ", Player: " + cardPlayer.getPlayerName() + " (Type: " + cardPlayer.getType().name() + ")" : "";
-                    String handSize = (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
+                    String playerInfo =
+                        (cardPlayer != null)
+                            ? ", Player: "
+                                + cardPlayer.getPlayerName()
+                                + " (Type: "
+                                + cardPlayer.getType().name()
+                                + ")"
+                            : "";
+                    String handSize =
+                        (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
 
-                    System.out.println("[DEBUG] Card clicked: " + card.toString() + " (Location: " + location + ")" + playerInfo + handSize);
+                    System.out.println(
+                        "[DEBUG] Card clicked: "
+                            + card.toString()
+                            + " (Location: "
+                            + location
+                            + ")"
+                            + playerInfo
+                            + handSize);
                   });
         }
       }
@@ -128,7 +150,7 @@ public class Playfield {
                   / game.getPlayers().length
                   * Math.PI
                   * 2
-              - Math.PI / 2;
+              + Math.PI / 2;
       Player player = game.getPlayers()[playerIndex];
       List<Card> hand = player.getHand();
 
@@ -184,7 +206,7 @@ public class Playfield {
             new Point2D(0.5, 0.5).add(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(1.1);
         CardView cardView = cardViews.get(card);
         if (cardView == null) continue;
-        double delay = new Random().nextInt(0, 1000);
+        double delay = new Random().nextInt(0, 250);
         double duration = 750;
         TweenService.moveTo(
             cardView.getImage(),
