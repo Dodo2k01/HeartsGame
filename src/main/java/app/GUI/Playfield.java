@@ -68,7 +68,6 @@ public class Playfield {
     root.widthProperty().addListener((obs, oldVal, newVal) -> updateHeights());
     root.heightProperty().addListener((obs, oldVal, newVal) -> updateHeights());
 
-    System.out.println("[DEBUG] Starting game thread...");
     gameThread = new Thread(() -> game.playGame());
     gameThread.setDaemon(true); // won’t keep the app alive after switching scenes
     gameThread.start();
@@ -111,11 +110,20 @@ public class Playfield {
       else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent)
         player = discardingStartedEvent.player();
       if (player.getType() == PlayerType.HUMAN) {
-        this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
         for (Player p : game.getPlayers())
-          for (Card card : p.getHand()) cardViews.get(card).setCard(null);
+          for (Card card : p.getHand())
+            if (cardViews.get(card) != null)
+              cardViews.get(card).setCard(null);
+        this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
         for (Card card : player.getHand()) cardViews.get(card).setCard(card);
       }
+    } else if(ev instanceof GameEvent.DiscardingEnded) {
+      for(Player p : game.getPlayers())
+        if(p.getType() == PlayerType.AI)
+          for(Card card : p.getHand())
+            cardViews.get(card).setCard(null);
+      for(Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
+        cardViews.get(card).setCard(card);
     }
     // #endregion
 
