@@ -80,6 +80,36 @@ public class Playfield {
         for (Card card : player.getHand()) {
           CardView cardView = cardViews.computeIfAbsent(card, c -> CardView.get(c));
           root.getChildren().add(cardView.getImage());
+          cardView
+              .getImage()
+              .setOnMouseClicked(
+                  event -> {
+                    String location = "";
+                    Player cardPlayer = null;
+
+                    // Check if card is in pile
+                    if (game.getPile().contains(card)) {
+                      location = "Pile";
+                    } else {
+                      // Check which player's hand or collected cards
+                      for (Player p : game.getPlayers()) {
+                        if (p.getHand().contains(card)) {
+                          location = "Hand";
+                          cardPlayer = p;
+                          break;
+                        } else if (p.getCollectedCards().contains(card)) {
+                          location = "Collected";
+                          cardPlayer = p;
+                          break;
+                        }
+                      }
+                    }
+
+                    String playerInfo = (cardPlayer != null) ? ", Player: " + cardPlayer.getPlayerName() + " (Type: " + cardPlayer.getType().name() + ")" : "";
+                    String handSize = (cardPlayer != null) ? ", Hand size: " + cardPlayer.getHand().size() : "";
+
+                    System.out.println("[DEBUG] Card clicked: " + card.toString() + " (Location: " + location + ")" + playerInfo + handSize);
+                  });
         }
       }
       updateHeights();
