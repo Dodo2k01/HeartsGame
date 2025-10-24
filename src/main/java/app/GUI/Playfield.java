@@ -299,14 +299,28 @@ public class Playfield {
   @FXML
   public void handleRevealCardsButton(ActionEvent e) {
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
+    boolean isPassing = game.isDiscardPhase(); // or your phase check logic
     for (Card card : currentPlayer.getHand()) {
-      if (cardViews.get(card) != null) {
-        cardViews.get(card).setCard(card);
+      CardView cardView = cardViews.get(card);
+      if (cardView != null) {
+        cardViews.get(card).setCard(card); //Reveal card
+        if (isPassing) {
+          // Passing phase: all cards selectable, none dimmed
+          cardView.setSelectable(true);
+          cardView.setDisabled(false);
+        } else {
+          // Regular play: only eligible ones selectable
+          boolean canPlay = game.getRuleSet().canPlayCard(game, currentPlayer, card);
+          cardView.setSelectable(canPlay);
+          cardView.setDisabled(!canPlay);
+        }
+        }
       }
-    }
     // Disable/hide the button after use:
     revealCardsButton.setVisible(false);
     revealCardsButton.setDisable(true);
+    }
+
   }
 
-}
+
