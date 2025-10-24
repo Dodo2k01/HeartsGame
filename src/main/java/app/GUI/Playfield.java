@@ -185,7 +185,7 @@ public class Playfield {
               });
 
       // Set text
-      String name = "Player " + playerIndex + (player.getType() == PlayerType.AI ? " [AI]" : "");
+      String name = "Player " + (playerIndex + 1) + (player.getType() == PlayerType.AI ? " [AI]" : "");
       label.setText(name);
 
       // Apply highlight if current player
