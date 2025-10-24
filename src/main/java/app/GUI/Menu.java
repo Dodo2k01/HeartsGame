@@ -29,7 +29,9 @@ public class Menu {
     Pair<BorderPane, Playfield> loaded = Utils.loadFXML("Playfield");
     stage.setTitle(
         String.format("Hearts Game - %d Human(s) and %d AI Player(s)", numHumans, numAI));
-    stage.setScene(new Scene(loaded.getKey(), 900, 700));
+    Scene scene = new Scene(loaded.getKey(), 900, 700);
+    scene.getStylesheets().add(getClass().getResource("/css/playfield.css").toExternalForm());
+    stage.setScene(scene);
     // stage.setFullScreen(true);
     loaded.getValue().launchGame(numHumans, numAI);
   }

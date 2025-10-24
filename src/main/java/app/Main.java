@@ -31,7 +31,9 @@ public class Main extends Application {
     Pair<Pane, app.GUI.Menu> root = Utils.loadFXML("Menu");
 
     // Create and configure the scene with the loaded layout
-    stage.setScene(new Scene(root.getKey()));
+    Scene scene = new Scene(root.getKey());
+    scene.getStylesheets().add(getClass().getResource("/css/menu.css").toExternalForm());
+    stage.setScene(scene);
 
     // Set window size constraints for better user experience
     stage.setMinWidth(800); // Minimum width to prevent content cutoff

@@ -20,10 +20,13 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
 
 public class Playfield {
   @FXML private BorderPane root;
+  @FXML private Pane gamePane;
   @FXML private Button revealCardsButton;
 
   // Scoreboard labels (matches the fx:id in FXML)
@@ -33,6 +36,8 @@ public class Playfield {
   private int lastPlayerTurnIndex = 0;
   private Game game;
   private Map<Card, CardView> cardViews = new HashMap<>();
+  private Map<Player, Label> playerLabels = new HashMap<>();
+  private Player currentPlayer;
 
   private Thread gameThread;
 
@@ -92,7 +97,7 @@ public class Playfield {
         for (Card card : player.getHand()) {
           CardView cardView = cardViews.computeIfAbsent(card, c -> CardView.get(c));
           cardView.setCard(null);
-          root.getChildren().add(cardView.getImage());
+          gamePane.getChildren().add(cardView.getImage());
         }
       }
       updateHeights();
@@ -112,23 +117,24 @@ public class Playfield {
         player = playerTurnEvent.player();
       else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent)
         player = discardingStartedEvent.player();
+      currentPlayer = player;
       if (player.getType() == PlayerType.HUMAN) {
         for (Player p : game.getPlayers())
           for (Card card : p.getHand())
-            if (cardViews.get(card) != null)
-              cardViews.get(card).setCard(null);
+            if (cardViews.get(card) != null) cardViews.get(card).setCard(null);
         this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
         for (Card card : player.getHand()) cardViews.get(card).setCard(null);
-        //reveal the button "Reveal Cards"
+        // reveal the button "Reveal Cards"
         revealCardsButton.setVisible(true);
         revealCardsButton.setDisable(false);
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded) {
-      for(Player p : game.getPlayers())
-        if(p.getType() == PlayerType.AI)
-          for(Card card : p.getHand())
-            cardViews.get(card).setCard(null);
-      for(Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
+    } else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
+      currentPlayer = discardingStartedEvent.player();
+    } else if (ev instanceof GameEvent.DiscardingEnded) {
+      for (Player p : game.getPlayers())
+        if (p.getType() == PlayerType.AI)
+          for (Card card : p.getHand()) cardViews.get(card).setCard(null);
+      for (Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
         cardViews.get(card).setCard(card);
     }
     // #endregion
@@ -145,6 +151,8 @@ public class Playfield {
               Math.abs(Math.cos(playerAngle)) * 0.3 + 0.2,
               Math.cos(playerAngle) * 0.6 + 0.5,
               Math.sin(playerAngle) * 0.6 + 0.5);
+
+      // Position cards
       for (int cardIndex = 0; cardIndex < hand.size(); cardIndex++) {
         double fanAngle =
             hand.size() > 1
@@ -158,6 +166,50 @@ public class Playfield {
         TweenService.rotateTo(
             cardView.getImage(), Math.toDegrees(playerAngle + fanAngle) - 90, delay, delay);
       }
+
+      // Position player label
+      Point2D labelPos = cardEllipse.pointAt(playerAngle + Math.PI);
+      // Offset towards the edge of the screen
+      double offsetX = -Math.sin(playerAngle) * 0.3;
+      double offsetY = -Math.cos(playerAngle) * 0.3;
+      labelPos = labelPos.add(offsetX, offsetY);
+
+      Label label =
+          playerLabels.computeIfAbsent(
+              player,
+              p -> {
+                Label newLabel = new Label();
+                newLabel.getStyleClass().add("player-name");
+                newLabel.setMouseTransparent(true); // Allow mouse events to pass through
+                gamePane.getChildren().add(newLabel);
+                return newLabel;
+              });
+
+      // Set text
+      String name = "Player " + playerIndex + (player.getType() == PlayerType.AI ? " [AI]" : "");
+      label.setText(name);
+
+      // Apply highlight if current player
+      label.getStyleClass().remove("current-player");
+      if (player == currentPlayer) {
+        label.getStyleClass().add("current-player");
+      }
+
+      // Set rotation for left and right players
+      double rotation = 0;
+      if (Math.abs(playerAngle - Math.PI) < 0.5) { // Left player
+        rotation = 90;
+      } else if (Math.abs(playerAngle) < 0.5
+          || Math.abs(playerAngle - 2 * Math.PI) < 0.5) { // Right player
+        rotation = -90;
+      }
+      label.setRotate(rotation);
+
+      // Move label
+      TweenService.moveTo(label, labelPos, 250, 0);
+
+      // Ensure label is on top of cards
+      label.toFront();
     }
     // #endregion
 
@@ -166,8 +218,8 @@ public class Playfield {
       Card card = cardPlayedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        root.getChildren().remove(cardView.getImage());
-        root.getChildren().add(cardView.getImage());
+        gamePane.getChildren().remove(cardView.getImage());
+        gamePane.getChildren().add(cardView.getImage());
         cardView.setCard(card);
         TweenService.moveTo(cardView.getImage(), new Point2D(0.5, 0.5), 250, 0);
         TweenService.rotateTo(cardView.getImage(), Math.random() * 45 - 22.5, 250, 0);
@@ -205,8 +257,8 @@ public class Playfield {
       Card card = cardDiscardedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        root.getChildren().remove(cardView.getImage());
-        root.getChildren().add(cardView.getImage());
+        gamePane.getChildren().remove(cardView.getImage());
+        gamePane.getChildren().add(cardView.getImage());
         double playerAngle = assignPlayerAngle(cardDiscardedEvent.player());
         Point2D cardPos =
             new Point2D(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(0.6).add(0.5, 0.5);
@@ -226,6 +278,7 @@ public class Playfield {
 
     // #region Card interaction
     if (ev instanceof GameEvent.PlayerTurnStarted playerTurnStartedEvent) {
+      currentPlayer = playerTurnStartedEvent.player();
       for (Card card : playerTurnStartedEvent.player().getHand()) {
         boolean canPlay =
             game.getRuleSet().canPlayCard(game, playerTurnStartedEvent.player(), card);
@@ -239,48 +292,47 @@ public class Playfield {
         cardViews.get(card).setDisabled(false);
         cardViews.get(card).setSelectable(false);
       }
-    } else if(ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
+    } else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
       for (Card card : discardingStartedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(true);
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
-      for(Card card : discardingEndedEvent.player().getHand()) {
+    } else if (ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
+      for (Card card : discardingEndedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(false);
       }
     }
     // #endregion
   }
 
-
-//   private void initScoreboard() {
-//      Player[] ps = game.getPlayers();
-//      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
-//      for (int i = 0; i < names.length; i++) {
-//        String label;
-//        if (i < ps.length) {
-//          String n = ps[i].getPlayerName();
-//          if (n == null || n.isBlank()) {
-//            // fallback naming based on type if no name set
-//            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
-//          } else {
-//            label = n;
-//          }
-//        } else {
-//          label = "—";
-//        }
-//        names[i].setText(label);
-//      }
-//      updateScoreboard(); // initial scores
-//    }
-//
-//    private void updateScoreboard() {
-//      if (game == null) return;
-//      Player[] ps = game.getPlayers();
-//      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
-//      for (int i = 0; i < scores.length; i++) {
-//        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
-//      }
-//    }
+  //   private void initScoreboard() {
+  //      Player[] ps = game.getPlayers();
+  //      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
+  //      for (int i = 0; i < names.length; i++) {
+  //        String label;
+  //        if (i < ps.length) {
+  //          String n = ps[i].getPlayerName();
+  //          if (n == null || n.isBlank()) {
+  //            // fallback naming based on type if no name set
+  //            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
+  //          } else {
+  //            label = n;
+  //          }
+  //        } else {
+  //          label = "—";
+  //        }
+  //        names[i].setText(label);
+  //      }
+  //      updateScoreboard(); // initial scores
+  //    }
+  //
+  //    private void updateScoreboard() {
+  //      if (game == null) return;
+  //      Player[] ps = game.getPlayers();
+  //      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
+  //      for (int i = 0; i < scores.length; i++) {
+  //        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
+  //      }
+  //    }
 
   @FXML
   public void handleBackToMenu() {
@@ -294,8 +346,11 @@ public class Playfield {
     javafx.util.Pair<javafx.scene.layout.BorderPane, app.GUI.Menu> loaded =
         app.Utils.loadFXML("Menu");
     stage.setTitle("Hearts Game - Menu");
-    stage.setScene(new javafx.scene.Scene(loaded.getKey(), 900, 700));
+    javafx.scene.Scene scene = new javafx.scene.Scene(loaded.getKey(), 900, 700);
+    scene.getStylesheets().add(getClass().getResource("/css/menu.css").toExternalForm());
+    stage.setScene(scene);
   }
+
   @FXML
   public void handleRevealCardsButton(ActionEvent e) {
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
@@ -303,7 +358,7 @@ public class Playfield {
     for (Card card : currentPlayer.getHand()) {
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        cardViews.get(card).setCard(card); //Reveal card
+        cardViews.get(card).setCard(card); // Reveal card
         if (isPassing) {
           // Passing phase: all cards selectable, none dimmed
           cardView.setSelectable(true);
@@ -314,13 +369,10 @@ public class Playfield {
           cardView.setSelectable(canPlay);
           cardView.setDisabled(!canPlay);
         }
-        }
       }
+    }
     // Disable/hide the button after use:
     revealCardsButton.setVisible(false);
     revealCardsButton.setDisable(true);
-    }
-
   }
-
-
+}
