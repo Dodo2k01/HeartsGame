@@ -170,8 +170,8 @@ public class Playfield {
       // Position player label
       Point2D labelPos = cardEllipse.pointAt(playerAngle + Math.PI);
       // Offset towards the edge of the screen
-      double offsetX = -Math.sin(playerAngle) * 0.3;
-      double offsetY = -Math.cos(playerAngle) * 0.3;
+      double offsetX = -Math.sin(playerAngle)* 0.4;
+      double offsetY = -Math.cos(playerAngle)* 0.4;
       labelPos = labelPos.add(offsetX, offsetY);
 
       Label label =
@@ -195,14 +195,16 @@ public class Playfield {
         label.getStyleClass().add("current-player");
       }
 
-      // Set rotation for left and right players
+      // Set rotation and adjust position for all separate players
       double rotation = 0;
       if (Math.abs(playerAngle - Math.PI) < 0.5) { // Left player
         rotation = 90;
+        labelPos = labelPos.add(0.15, -0.4);
       } else if (Math.abs(playerAngle) < 0.5
           || Math.abs(playerAngle - 2 * Math.PI) < 0.5) { // Right player
         rotation = -90;
-      }
+        labelPos = labelPos.add(-0.175, 0.4);
+      } 
       label.setRotate(rotation);
 
       // Move label
