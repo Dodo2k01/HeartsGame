@@ -321,7 +321,7 @@ public class Playfield {
     for (int i = 0; i < names.length; i++) {
       String name;
       if (i < ps.length) {
-        name = "Player " + (i + 1) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
+        name = "Player " + (i) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
       } else {
         name = "—";
       }

@@ -49,7 +49,7 @@
 
                 <!-- Player 0 row -->
                 <Label fx:id="sbName0"
-                       text="Player 1"
+                       text="Player 0"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                 <Label fx:id="sbScore0"
@@ -59,7 +59,7 @@
 
                 <!-- Player 1 row -->
                 <Label fx:id="sbName1"
-                       text="Player 2"
+                       text="Player 1"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                 <Label fx:id="sbScore1"
@@ -69,7 +69,7 @@
 
                 <!-- Player 2 row -->
                 <Label fx:id="sbName2"
-                       text="Player 3"
+                       text="Player 2"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
                 <Label fx:id="sbScore2"
@@ -79,7 +79,7 @@
 
                 <!-- Player 3 row -->
                 <Label fx:id="sbName3"
-                       text="Player 4"
+                       text="Player 3"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                 <Label fx:id="sbScore3"
