@@ -16,12 +16,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
+import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 
 public class Playfield {
   @FXML private BorderPane root;
+  @FXML private Button revealCardsButton;
 
   // Scoreboard labels (matches the fx:id in FXML)
   // @FXML private javafx.scene.control.Label p0Name, p1Name, p2Name, p3Name;
@@ -115,7 +118,10 @@ public class Playfield {
             if (cardViews.get(card) != null)
               cardViews.get(card).setCard(null);
         this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
-        for (Card card : player.getHand()) cardViews.get(card).setCard(card);
+        for (Card card : player.getHand()) cardViews.get(card).setCard(null);
+        //reveal the button "Reveal Cards"
+        revealCardsButton.setVisible(true);
+        revealCardsButton.setDisable(false);
       }
     } else if(ev instanceof GameEvent.DiscardingEnded) {
       for(Player p : game.getPlayers())
@@ -245,37 +251,37 @@ public class Playfield {
     // #endregion
   }
 
-  /*
-   private void initScoreboard() {
-      Player[] ps = game.getPlayers();
-      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
-      for (int i = 0; i < names.length; i++) {
-        String label;
-        if (i < ps.length) {
-          String n = ps[i].getPlayerName();
-          if (n == null || n.isBlank()) {
-            // fallback naming based on type if no name set
-            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
-          } else {
-            label = n;
-          }
-        } else {
-          label = "—";
-        }
-        names[i].setText(label);
-      }
-      updateScoreboard(); // initial scores
-    }
 
-    private void updateScoreboard() {
-      if (game == null) return;
-      Player[] ps = game.getPlayers();
-      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
-      for (int i = 0; i < scores.length; i++) {
-        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
-      }
-    }
-  */
+//   private void initScoreboard() {
+//      Player[] ps = game.getPlayers();
+//      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
+//      for (int i = 0; i < names.length; i++) {
+//        String label;
+//        if (i < ps.length) {
+//          String n = ps[i].getPlayerName();
+//          if (n == null || n.isBlank()) {
+//            // fallback naming based on type if no name set
+//            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
+//          } else {
+//            label = n;
+//          }
+//        } else {
+//          label = "—";
+//        }
+//        names[i].setText(label);
+//      }
+//      updateScoreboard(); // initial scores
+//    }
+//
+//    private void updateScoreboard() {
+//      if (game == null) return;
+//      Player[] ps = game.getPlayers();
+//      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
+//      for (int i = 0; i < scores.length; i++) {
+//        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
+//      }
+//    }
+
   @FXML
   public void handleBackToMenu() {
     if (gameThread != null && gameThread.isAlive()) {
@@ -290,4 +296,17 @@ public class Playfield {
     stage.setTitle("Hearts Game - Menu");
     stage.setScene(new javafx.scene.Scene(loaded.getKey(), 900, 700));
   }
+  @FXML
+  public void handleRevealCardsButton(ActionEvent e) {
+    Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
+    for (Card card : currentPlayer.getHand()) {
+      if (cardViews.get(card) != null) {
+        cardViews.get(card).setCard(card);
+      }
+    }
+    // Disable/hide the button after use:
+    revealCardsButton.setVisible(false);
+    revealCardsButton.setDisable(true);
+  }
+
 }

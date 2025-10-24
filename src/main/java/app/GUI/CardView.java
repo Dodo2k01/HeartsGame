@@ -2,6 +2,7 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
+import app.utils.TweenObject;
 import app.utils.TweenService;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class CardView {
     cardView.setOnMouseEntered(
         ev -> {
           if (this.selectable) {
-            var tween = TweenService.getTween(cardView);
+            TweenObject tween = TweenService.getTween(cardView);
             double angle = Math.toRadians(tween.rotate);
             TweenService.moveTo(
                 this.cardView,
