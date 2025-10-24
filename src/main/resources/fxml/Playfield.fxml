@@ -1,37 +1,118 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Hearts Game Playfield Layout
-     Main game screen with circular card layout
--->
-
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.geometry.Insets?>
-
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<BorderPane xmlns="http://javafx.com/javafx/21.0.3-internal"
+
+<BorderPane fx:id="root"
+            xmlns="http://javafx.com/javafx/21.0.3-internal"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="app.GUI.Playfield"
-            style="-fx-background-color: #2d5016;" fx:id="root">
-    
-    <!-- Main game area where cards will be rendered -->
+            style="-fx-background-color: #2d5016;">
+
+    <!-- CENTER: game area + overlayed scoreboard -->
     <center>
-        <Pane fx:id="gamePane" />
+        <StackPane fx:id="gameStack">
+
+            <!-- This Pane is where cards and animations get added in code -->
+            <Pane fx:id="gamePane"
+                  style="-fx-background-color: transparent;" />
+
+            <!-- SCOREBOARD OVERLAY sitting on top-left of the stack -->
+            <GridPane fx:id="scoreboardPane"
+          StackPane.alignment="TOP_LEFT"
+          pickOnBounds="false"
+          style="-fx-background-color: rgba(0,0,0,0.6);
+                 -fx-background-radius: 6;
+                 -fx-border-color: white;
+                 -fx-border-width: 1;
+                 -fx-border-radius: 6;
+                 -fx-padding: 3;
+                 -fx-hgap: 6;
+                 -fx-vgap: 3;
+                 -fx-max-height: 110px;
+                 -fx-max-width: 120px;">
+            <StackPane.margin>
+                <Insets top="10" left="10"/>
+            </StackPane.margin>
+
+
+                <!-- Title -->
+                <Label text="Scoreboard"
+                       style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
+                       GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+
+                <!-- Player 0 row -->
+                <Label fx:id="sbName0"
+                       text="Player 1"
+                       style="-fx-text-fill: white; -fx-font-weight: bold;"
+                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label fx:id="sbScore0"
+                       text="0"
+                       style="-fx-text-fill: white;"
+                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <!-- Player 1 row -->
+                <Label fx:id="sbName1"
+                       text="Player 2"
+                       style="-fx-text-fill: white; -fx-font-weight: bold;"
+                       GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <Label fx:id="sbScore1"
+                       text="0"
+                       style="-fx-text-fill: white;"
+                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <!-- Player 2 row -->
+                <Label fx:id="sbName2"
+                       text="Player 3"
+                       style="-fx-text-fill: white; -fx-font-weight: bold;"
+                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <Label fx:id="sbScore2"
+                       text="0"
+                       style="-fx-text-fill: white;"
+                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <!-- Player 3 row -->
+                <Label fx:id="sbName3"
+                       text="Player 4"
+                       style="-fx-text-fill: white; -fx-font-weight: bold;"
+                       GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <Label fx:id="sbScore3"
+                       text="0"
+                       style="-fx-text-fill: white;"
+                       GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </GridPane>
+
+        </StackPane>
     </center>
-    
-    <!-- Bottom control panel -->
+
+    <!-- BOTTOM: controls -->
     <bottom>
         <VBox alignment="CENTER_RIGHT" spacing="10" style="-fx-padding: 10;">
-            <Button fx:id="backButton" text="Back to Menu" onAction="#handleBackToMenu"
-                style="-fx-background-color: #4a7c2e; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20 10 20; -fx-background-radius: 5;" />
+            <Button fx:id="backButton"
+                    text="Back to Menu"
+                    onAction="#handleBackToMenu"
+                    style="-fx-background-color: #4a7c2e;
+                           -fx-text-fill: white;
+                           -fx-font-size: 14px;
+                           -fx-padding: 10 20 10 20;
+                           -fx-background-radius: 5;" />
+
             <Button fx:id="revealCardsButton"
                     text="Reveal cards"
                     onAction="#handleRevealCardsButton"
-                    style="-fx-background-color: #7c4a2e; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20 10 20; -fx-background-radius: 5;"
-                    visible="false" disable="true"/>
+                    style="-fx-background-color: #7c4a2e;
+                           -fx-text-fill: white;
+                           -fx-font-size: 14px;
+                           -fx-padding: 10 20 10 20;
+                           -fx-background-radius: 5;"
+                    visible="false"
+                    disable="true"/>
         </VBox>
     </bottom>
 </BorderPane>
-
