@@ -14,12 +14,12 @@
             styleClass="menu-container">
             <children>
                 <Label styleClass="title-label" text="Game Over!" />
-                <Label fx:id="winnerLabel" styleClass="subtitle-label" text="Winner: Player 1" />
-                <Label styleClass="subtitle-label" text="Final Scores:" />
-                <Label fx:id="score1" styleClass="subtitle-label" text="Player 1: 0" />
-                <Label fx:id="score2" styleClass="subtitle-label" text="Player 2: 0" />
-                <Label fx:id="score3" styleClass="subtitle-label" text="Player 3: 0" />
-                <Label fx:id="score4" styleClass="subtitle-label" text="Player 4: 0" />
+                <Label fx:id="winnerLabel" style="-fx-text-fill: #e9c110ff;" styleClass="title-label" text="Winner: Player 1" />
+                <Label styleClass="subtitle-label" style="-fx-font-size: 20px; -fx-text-fill: #000000ff;" text="Final Scores:" />
+                <Label fx:id="score1" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 1: 0" />
+                <Label fx:id="score2" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 2: 0" />
+                <Label fx:id="score3" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 3: 0" />
+                <Label fx:id="score4" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 4: 0" />
                 <Button fx:id="backToMenuButton" onAction="#handleBackToMenu"
                     styleClass="menu-button" text="Back to Menu" />
             </children>
