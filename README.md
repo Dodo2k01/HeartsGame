@@ -20,7 +20,7 @@ Welcome to the GitLab repository for Project 2-1!
 
 ##### From VSCode
 
-Ensure the [Java Extension Pack](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack) is installed. Open the folder containing the project using VSCode, and wait for the Maven integration plugin to load. A tab called `Maven` will appear. Expand it, and navigate to `app > Plugins > javafx > run` and click on the Play button next to it.
+Ensure the [Java Extension Pack](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack) is installed. Open the folder containing the project using VSCode, and wait for the Maven integration plugin to load. A tab called `Maven` will appear. Expand it, and navigate to `java > app > main > run` and click on the Play button next to it.
 
 ##### From Intellij Idea
 
