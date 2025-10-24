@@ -36,7 +36,7 @@
                  -fx-hgap: 6;
                  -fx-vgap: 3;
                  -fx-max-height: 110px;
-                 -fx-max-width: 120px;">
+                 -fx-max-width: 140px;">
             <StackPane.margin>
                 <Insets top="10" left="10"/>
             </StackPane.margin>
