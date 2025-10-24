@@ -31,6 +31,7 @@ public class Playfield {
   // @FXML private javafx.scene.control.Label p0Score, p1Score, p2Score, p3Score;
 
   private int lastPlayerTurnIndex = 0;
+  private boolean enableCardReveal = false;
   private Game game;
   private Map<Card, CardView> cardViews = new HashMap<>();
 
@@ -47,6 +48,7 @@ public class Playfield {
   }
 
   public void launchGame(int numHumans, int numAI) {
+    this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
       players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
@@ -115,20 +117,21 @@ public class Playfield {
       if (player.getType() == PlayerType.HUMAN) {
         for (Player p : game.getPlayers())
           for (Card card : p.getHand())
-            if (cardViews.get(card) != null)
-              cardViews.get(card).setCard(null);
+            if (cardViews.get(card) != null) cardViews.get(card).setCard(null);
         this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
-        for (Card card : player.getHand()) cardViews.get(card).setCard(null);
-        //reveal the button "Reveal Cards"
-        revealCardsButton.setVisible(true);
-        revealCardsButton.setDisable(false);
+        for (Card card : player.getHand())
+          cardViews.get(card).setCard(enableCardReveal ? null : card);
+        // reveal the button "Reveal Cards"
+        if (enableCardReveal) {
+          revealCardsButton.setVisible(true);
+          revealCardsButton.setDisable(false);
+        }
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded) {
-      for(Player p : game.getPlayers())
-        if(p.getType() == PlayerType.AI)
-          for(Card card : p.getHand())
-            cardViews.get(card).setCard(null);
-      for(Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
+    } else if (ev instanceof GameEvent.DiscardingEnded) {
+      for (Player p : game.getPlayers())
+        if (p.getType() == PlayerType.AI)
+          for (Card card : p.getHand()) cardViews.get(card).setCard(null);
+      for (Card card : game.getPlayers()[this.lastPlayerTurnIndex].getHand())
         cardViews.get(card).setCard(card);
     }
     // #endregion
@@ -239,48 +242,47 @@ public class Playfield {
         cardViews.get(card).setDisabled(false);
         cardViews.get(card).setSelectable(false);
       }
-    } else if(ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
+    } else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
       for (Card card : discardingStartedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(true);
       }
-    } else if(ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
-      for(Card card : discardingEndedEvent.player().getHand()) {
+    } else if (ev instanceof GameEvent.DiscardingEnded discardingEndedEvent) {
+      for (Card card : discardingEndedEvent.player().getHand()) {
         cardViews.get(card).setSelectable(false);
       }
     }
     // #endregion
   }
 
-
-//   private void initScoreboard() {
-//      Player[] ps = game.getPlayers();
-//      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
-//      for (int i = 0; i < names.length; i++) {
-//        String label;
-//        if (i < ps.length) {
-//          String n = ps[i].getPlayerName();
-//          if (n == null || n.isBlank()) {
-//            // fallback naming based on type if no name set
-//            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
-//          } else {
-//            label = n;
-//          }
-//        } else {
-//          label = "—";
-//        }
-//        names[i].setText(label);
-//      }
-//      updateScoreboard(); // initial scores
-//    }
-//
-//    private void updateScoreboard() {
-//      if (game == null) return;
-//      Player[] ps = game.getPlayers();
-//      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
-//      for (int i = 0; i < scores.length; i++) {
-//        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
-//      }
-//    }
+  //   private void initScoreboard() {
+  //      Player[] ps = game.getPlayers();
+  //      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
+  //      for (int i = 0; i < names.length; i++) {
+  //        String label;
+  //        if (i < ps.length) {
+  //          String n = ps[i].getPlayerName();
+  //          if (n == null || n.isBlank()) {
+  //            // fallback naming based on type if no name set
+  //            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
+  //          } else {
+  //            label = n;
+  //          }
+  //        } else {
+  //          label = "—";
+  //        }
+  //        names[i].setText(label);
+  //      }
+  //      updateScoreboard(); // initial scores
+  //    }
+  //
+  //    private void updateScoreboard() {
+  //      if (game == null) return;
+  //      Player[] ps = game.getPlayers();
+  //      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
+  //      for (int i = 0; i < scores.length; i++) {
+  //        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
+  //      }
+  //    }
 
   @FXML
   public void handleBackToMenu() {
@@ -296,14 +298,16 @@ public class Playfield {
     stage.setTitle("Hearts Game - Menu");
     stage.setScene(new javafx.scene.Scene(loaded.getKey(), 900, 700));
   }
+
   @FXML
   public void handleRevealCardsButton(ActionEvent e) {
+    if (!enableCardReveal) return;
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
     boolean isPassing = game.isDiscardPhase(); // or your phase check logic
     for (Card card : currentPlayer.getHand()) {
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        cardViews.get(card).setCard(card); //Reveal card
+        cardViews.get(card).setCard(card); // Reveal card
         if (isPassing) {
           // Passing phase: all cards selectable, none dimmed
           cardView.setSelectable(true);
@@ -314,13 +318,10 @@ public class Playfield {
           cardView.setSelectable(canPlay);
           cardView.setDisabled(!canPlay);
         }
-        }
       }
+    }
     // Disable/hide the button after use:
     revealCardsButton.setVisible(false);
     revealCardsButton.setDisable(true);
-    }
-
   }
-
-
+}
