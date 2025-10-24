@@ -1,5 +1,4 @@
 {
-  description = "Python project flake template";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
@@ -18,24 +17,9 @@
       {
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
-            jdk
+            (pkgs.jdk.override { enableJavaFX = true; })
             scenebuilder
           ];
-          shellHook = ''
-            export LD_LIBRARY_PATH=${
-              pkgs.lib.makeLibraryPath (
-                with pkgs;
-                [
-                  xorg.libX11
-                  xorg.libXxf86vm
-                  xorg.libXtst
-                  libGL
-                  glib
-                  gcc
-                ]
-              )
-            }:$LD_LIBRARY_PATH
-          '';
         };
       }
     );

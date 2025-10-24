@@ -34,6 +34,7 @@ public class Playfield {
   // @FXML private javafx.scene.control.Label p0Score, p1Score, p2Score, p3Score;
 
   private int lastPlayerTurnIndex = 0;
+  private boolean enableCardReveal = false;
   private Game game;
   private Map<Card, CardView> cardViews = new HashMap<>();
   private Map<Player, Label> playerLabels = new HashMap<>();
@@ -52,6 +53,7 @@ public class Playfield {
   }
 
   public void launchGame(int numHumans, int numAI) {
+    this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
       players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
@@ -123,10 +125,13 @@ public class Playfield {
           for (Card card : p.getHand())
             if (cardViews.get(card) != null) cardViews.get(card).setCard(null);
         this.lastPlayerTurnIndex = Arrays.asList(game.getPlayers()).indexOf(player);
-        for (Card card : player.getHand()) cardViews.get(card).setCard(null);
+        for (Card card : player.getHand())
+          cardViews.get(card).setCard(enableCardReveal ? null : card);
         // reveal the button "Reveal Cards"
-        revealCardsButton.setVisible(true);
-        revealCardsButton.setDisable(false);
+        if (enableCardReveal) {
+          revealCardsButton.setVisible(true);
+          revealCardsButton.setDisable(false);
+        }
       }
     } else if (ev instanceof GameEvent.DiscardingStarted discardingStartedEvent) {
       currentPlayer = discardingStartedEvent.player();
@@ -170,8 +175,8 @@ public class Playfield {
       // Position player label
       Point2D labelPos = cardEllipse.pointAt(playerAngle + Math.PI);
       // Offset towards the edge of the screen
-      double offsetX = -Math.sin(playerAngle)* 0.4;
-      double offsetY = -Math.cos(playerAngle)* 0.4;
+      double offsetX = -Math.sin(playerAngle) * 0.4;
+      double offsetY = -Math.cos(playerAngle) * 0.4;
       labelPos = labelPos.add(offsetX, offsetY);
 
       Label label =
@@ -204,7 +209,7 @@ public class Playfield {
           || Math.abs(playerAngle - 2 * Math.PI) < 0.5) { // Right player
         rotation = -90;
         labelPos = labelPos.add(-0.175, 0.4);
-      } 
+      }
       label.setRotate(rotation);
 
       // Move label
@@ -355,6 +360,7 @@ public class Playfield {
 
   @FXML
   public void handleRevealCardsButton(ActionEvent e) {
+    if (!enableCardReveal) return;
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
     boolean isPassing = game.isDiscardPhase(); // or your phase check logic
     for (Card card : currentPlayer.getHand()) {
