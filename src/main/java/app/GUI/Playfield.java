@@ -30,8 +30,7 @@ public class Playfield {
   @FXML private Button revealCardsButton;
 
   // Scoreboard labels (matches the fx:id in FXML)
-  // @FXML private javafx.scene.control.Label p0Name, p1Name, p2Name, p3Name;
-  // @FXML private javafx.scene.control.Label p0Score, p1Score, p2Score, p3Score;
+  @FXML private Label sbName0, sbScore0, sbName1, sbScore1, sbName2, sbScore2, sbName3, sbScore3;
 
   private int lastPlayerTurnIndex = 0;
   private boolean enableCardReveal = false;
@@ -59,6 +58,7 @@ public class Playfield {
       players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
     }
     this.game = new Game(players);
+    initScoreboard();
     this.game
         .events()
         .subscribe(
@@ -103,12 +103,6 @@ public class Playfield {
         }
       }
       updateHeights();
-      /* // Update scoreboard on events that can affect points
-      if (ev instanceof GameEvent.TrickEnded
-          || ev instanceof GameEvent.RoundEnded
-          || ev instanceof GameEvent.GameEnded) {
-        updateScoreboard();
-      } */
     }
 
     // #region Card hiding and showing
@@ -309,37 +303,39 @@ public class Playfield {
       }
     }
     // #endregion
+
+    // Update scoreboard on events that can affect points
+    if (ev instanceof GameEvent.TrickEnded
+        || ev instanceof GameEvent.RoundEnded
+        || ev instanceof GameEvent.GameEnded) {
+      updateScoreboard();
+    }
   }
 
-  //   private void initScoreboard() {
-  //      Player[] ps = game.getPlayers();
-  //      javafx.scene.control.Label[] names = {p0Name, p1Name, p2Name, p3Name};
-  //      for (int i = 0; i < names.length; i++) {
-  //        String label;
-  //        if (i < ps.length) {
-  //          String n = ps[i].getPlayerName();
-  //          if (n == null || n.isBlank()) {
-  //            // fallback naming based on type if no name set
-  //            label = (ps[i].getType() == PlayerType.AI) ? "CPU " + (i + 1) : "Player " + (i + 1);
-  //          } else {
-  //            label = n;
-  //          }
-  //        } else {
-  //          label = "—";
-  //        }
-  //        names[i].setText(label);
-  //      }
-  //      updateScoreboard(); // initial scores
-  //    }
-  //
-  //    private void updateScoreboard() {
-  //      if (game == null) return;
-  //      Player[] ps = game.getPlayers();
-  //      javafx.scene.control.Label[] scores = {p0Score, p1Score, p2Score, p3Score};
-  //      for (int i = 0; i < scores.length; i++) {
-  //        scores[i].setText((i < ps.length) ? String.valueOf(ps[i].getScore()) : "—");
-  //      }
-  //    }
+  private void initScoreboard() {
+    if (game == null) return;
+    Player[] ps = game.getPlayers();
+    Label[] names = {sbName0, sbName1, sbName2, sbName3};
+    for (int i = 0; i < names.length; i++) {
+      String name;
+      if (i < ps.length) {
+        name = "Player " + (i + 1) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
+      } else {
+        name = "—";
+      }
+      names[i].setText(name);
+    }
+    updateScoreboard(); // initial scores
+  }
+
+  private void updateScoreboard() {
+    if (game == null) return;
+    Player[] ps = game.getPlayers();
+    Label[] scores = {sbScore0, sbScore1, sbScore2, sbScore3};
+    for (int i = 0; i < scores.length; i++) {
+      scores[i].setText((i < ps.length) ? "  " + String.valueOf(ps[i].getScore()) : "  —");
+    }
+  }
 
   @FXML
   public void handleBackToMenu() {
