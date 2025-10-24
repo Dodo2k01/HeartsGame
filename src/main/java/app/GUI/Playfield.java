@@ -97,7 +97,7 @@ public class Playfield {
         for (Card card : player.getHand()) {
           CardView cardView = cardViews.computeIfAbsent(card, c -> CardView.get(c));
           cardView.setCard(null);
-          gamePane.getChildren().add(cardView.getImage());
+          root.getChildren().add(cardView.getImage());
         }
       }
       updateHeights();
@@ -218,8 +218,8 @@ public class Playfield {
       Card card = cardPlayedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        gamePane.getChildren().remove(cardView.getImage());
-        gamePane.getChildren().add(cardView.getImage());
+        root.getChildren().remove(cardView.getImage());
+        root.getChildren().add(cardView.getImage());
         cardView.setCard(card);
         TweenService.moveTo(cardView.getImage(), new Point2D(0.5, 0.5), 250, 0);
         TweenService.rotateTo(cardView.getImage(), Math.random() * 45 - 22.5, 250, 0);
@@ -257,8 +257,8 @@ public class Playfield {
       Card card = cardDiscardedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        gamePane.getChildren().remove(cardView.getImage());
-        gamePane.getChildren().add(cardView.getImage());
+        root.getChildren().remove(cardView.getImage());
+        root.getChildren().add(cardView.getImage());
         double playerAngle = assignPlayerAngle(cardDiscardedEvent.player());
         Point2D cardPos =
             new Point2D(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(0.6).add(0.5, 0.5);
