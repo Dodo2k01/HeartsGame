@@ -305,10 +305,12 @@ public class Playfield {
     // #endregion
 
     // Update scoreboard on events that can affect points
-    if (ev instanceof GameEvent.TrickEnded
-        || ev instanceof GameEvent.RoundEnded
-        || ev instanceof GameEvent.GameEnded) {
+    if (ev instanceof GameEvent.TrickEnded || ev instanceof GameEvent.RoundEnded) {
       updateScoreboard();
+    } else if (ev instanceof GameEvent.GameEnded) {
+      updateScoreboard();
+      // Switch to end game screen
+      handleGameEnded();
     }
   }
 
@@ -378,5 +380,24 @@ public class Playfield {
     // Disable/hide the button after use:
     revealCardsButton.setVisible(false);
     revealCardsButton.setDisable(true);
+  }
+
+  private void handleGameEnded() {
+    if (gameThread != null && gameThread.isAlive()) {
+      game.stop();
+      gameThread.interrupt();
+    }
+
+    // Swap to the EndGame scene
+    javafx.stage.Stage stage = (javafx.stage.Stage) root.getScene().getWindow();
+    javafx.util.Pair<javafx.scene.layout.BorderPane, app.GUI.EndGame> loaded =
+        app.Utils.loadFXML("EndGame");
+    stage.setTitle("Hearts Game - Game Over");
+    javafx.scene.Scene scene = new javafx.scene.Scene(loaded.getKey(), 900, 700);
+    scene.getStylesheets().add(getClass().getResource("/css/menu.css").toExternalForm());
+    stage.setScene(scene);
+
+    // Set the game results in the EndGame controller
+    loaded.getValue().setGameResults(game.getPlayers());
   }
 }
