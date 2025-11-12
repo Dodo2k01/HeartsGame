@@ -185,7 +185,8 @@ public class Playfield {
               });
 
       // Set text
-      String name = "Player " + playerIndex + (player.getType() == PlayerType.AI ? " [AI]" : "");
+      String name =
+          "Player " + (playerIndex + 1) + (player.getType() == PlayerType.AI ? " [AI]" : "");
       label.setText(name);
 
       // Apply highlight if current player
@@ -219,8 +220,7 @@ public class Playfield {
       Card card = cardPlayedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        root.getChildren().remove(cardView.getImage());
-        root.getChildren().add(cardView.getImage());
+        cardView.getImage().toFront();
         cardView.setCard(card);
         TweenService.moveTo(cardView.getImage(), new Point2D(0.5, 0.5), 250, 0);
         TweenService.rotateTo(cardView.getImage(), Math.random() * 45 - 22.5, 250, 0);
@@ -258,8 +258,7 @@ public class Playfield {
       Card card = cardDiscardedEvent.card();
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
-        root.getChildren().remove(cardView.getImage());
-        root.getChildren().add(cardView.getImage());
+        cardView.getImage().toFront();
         double playerAngle = assignPlayerAngle(cardDiscardedEvent.player());
         Point2D cardPos =
             new Point2D(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(0.6).add(0.5, 0.5);
