@@ -2,9 +2,8 @@ package app.game;
 
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+
+import java.util.*;
 
 public class Game {
   private int roundNumber = 0;
@@ -15,6 +14,10 @@ public class Game {
   private boolean stop = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
+
+  private Map<Player, List<Card>> playedCards = new HashMap<>();
+  private Map<Player, Set<CardSuit>> voidSuits = new HashMap<>();
+
   private RuleSet ruleSet = new RuleSet();
   private final PublishSubject<GameEvent> eventsSubject = PublishSubject.create();
 
@@ -169,6 +172,7 @@ public class Game {
 
       player.removeCard(playedCard);
       this.pile.add(playedCard);
+      playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
@@ -216,6 +220,8 @@ public class Game {
   public void playRound() {
     this.trickNumber = 0;
     this.heartsBroken = false;
+    this.voidSuits.clear();
+    this.playedCards.clear();
     this.distributeDeck();
 
     this.discardPhase = true;

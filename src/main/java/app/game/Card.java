@@ -39,6 +39,7 @@ public class Card implements Comparable<Card>, Cloneable {
           case JACK -> "J";
           case QUEEN -> "Q";
           case KING -> "K";
+          case ACE -> "A";
           default -> Byte.toString(this.rank.getValue());
         };
     return this.suit.getSymbol() + name;
@@ -86,4 +87,12 @@ public class Card implements Comparable<Card>, Cloneable {
   public String toString() {
     return String.format("%s of %s", this.rank.getName(), this.suit.getName());
   }
+
+  public static void main(String[] args) {
+    Card ace = new Card(CardSuit.SPADES, CardRank.ACE);
+    Card jack = new Card(CardSuit.SPADES, CardRank.JACK);
+    System.out.println(ace.getRank().getValue());
+    System.out.printf("I'm comparing ace to jack %d%n", ace.compareTo(jack));
+  }
 }
+

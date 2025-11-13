@@ -359,7 +359,7 @@ public class Playfield {
   public void handleRevealCardsButton(ActionEvent e) {
     if (!enableCardReveal) return;
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
-    boolean isPassing = game.isDiscardPhase(); // or your phase check logic
+    boolean isPassing = game.isDiscardPhase();
     for (Card card : currentPlayer.getHand()) {
       CardView cardView = cardViews.get(card);
       if (cardView != null) {
