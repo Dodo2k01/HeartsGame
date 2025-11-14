@@ -14,7 +14,7 @@ public class Game {
   private boolean stop = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
-
+  //TODO
   private Map<Player, List<Card>> playedCards = new HashMap<>();
   private Map<Player, Set<CardSuit>> voidSuits = new HashMap<>();
 
@@ -79,6 +79,17 @@ public class Game {
    */
   public boolean isDiscardPhase() {
     return this.discardPhase;
+  }
+
+  /**
+   * Gets what's the first player offset.
+   *
+   * @return the offset of the player that is supposed to lead the trick.
+   * To access the first player to lead call:
+   * Player playerLeading = this.players[this.firstPlayerOffset % this.players.length]
+   */
+  public int getFirstPlayerOffset() {
+    return this.firstPlayerOffset;
   }
 
   /**
@@ -172,7 +183,8 @@ public class Game {
 
       player.removeCard(playedCard);
       this.pile.add(playedCard);
-      playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
+      //TODO
+      //playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
@@ -220,8 +232,8 @@ public class Game {
   public void playRound() {
     this.trickNumber = 0;
     this.heartsBroken = false;
-    this.voidSuits.clear();
-    this.playedCards.clear();
+    this.voidSuits.clear(); //TODO
+    this.playedCards.clear(); //TODO
     this.distributeDeck();
 
     this.discardPhase = true;

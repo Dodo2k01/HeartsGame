@@ -25,48 +25,61 @@ public class HeuristicPlayer extends Player {
         //Discarding phase
         Map<CardSuit, List<Card>> cardSuits = sortedCardSuits();
         if (game.isDiscardPhase()) {
-            shootMoonStrategy = shootingMoon(true);
+            shootingMoon(true);
             if(shootMoonStrategy) {
+                //decided to go with shoot moon strategy thus discarding based on shoot moon strategy
                 Card lowestHeart = cardSuits.get(CardSuit.HEARTS).get(0);
                 if (lowestHeart.getRank().getValue() <= 7) return lowestHeart;
-                CardSuit minSuit = null;
-                int minSize = Integer.MAX_VALUE;
-                for (var cards : cardSuits.values()) {
-                    if (cards.size() < minSize) {
-                        minSize = cards.size();
-                        minSuit = cards.get(0).getSuit();
-                    } else if (cards.size() == minSize && minSuit != null) {
-                        int lowestRank = cardSuits.get(minSuit).get(0).getRank().getValue();
-                        minSuit = cards.get(0).getRank().getValue() < lowestRank ? cards.get(0).getSuit() : minSuit;
-                    }
-                }
+                CardSuit minSuit = determineMinSuit(cardSuits);
                 return cardSuits.get(minSuit).get(0);
             }
             else {
+                //decided not to shoot the moon thus im discarding the cards normally
                 for (Card c : getHand()){
                     if (c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) return c;
                 }
                 if (cardSuits.get(CardSuit.HEARTS) != null) {
                     Card highestHeart = cardSuits.get(CardSuit.HEARTS).getLast();
                     CardRank rank = highestHeart.getRank();
-                    if (rank == CardRank.ACE || rank == CardRank.KING || rank == CardRank.QUEEN) return highestHeart;
+                    if (rank == CardRank.ACE
+                            || rank == CardRank.KING
+                            || rank == CardRank.QUEEN
+                            || rank == CardRank.TEN
+                            || rank == CardRank.NINE) return highestHeart;
                 }
                 else {
-
+                    CardSuit minSuit = determineMinSuit(cardSuits);
+                    return cardSuits.get(minSuit).get(0);
                 }
-
             }
-
-
-
         }
         if (shootMoonStrategy) {
+            long heartsCount = getHand().stream().filter(c -> c.getSuit()==CardSuit.HEARTS).count();
 
+            if (this.equals(game.getPlayers()[game.getFirstPlayerOffset()%(game.getPlayers().length)])) {
+
+            }
+            if (game.getTrickNumber() < 4) return cardSuits.get(CardSuit.HEARTS).get(0);
         }
         else {
-
+        shootingMoon(false);
         }
         return null;
+    }
+
+    private CardSuit determineMinSuit(Map<CardSuit, List<Card>> cardSuits){
+        CardSuit minSuit = null;
+        int minSize = Integer.MAX_VALUE;
+        for (var cards : cardSuits.values()) {
+            if (cards.size() < minSize) {
+                minSize = cards.size();
+                minSuit = cards.get(0).getSuit();
+            } else if (cards.size() == minSize && minSuit != null) {
+                int lowestRank = cardSuits.get(minSuit).get(0).getRank().getValue();
+                minSuit = cards.get(0).getRank().getValue() < lowestRank ? cards.get(0).getSuit() : minSuit;
+            }
+        }
+        return minSuit;
     }
 
     private Map<CardSuit, List<Card>> sortedCardSuits() {
@@ -82,60 +95,63 @@ public class HeuristicPlayer extends Player {
         return cardSuits;
     }
 
-    private boolean shootingMoon (boolean isDiscardPhase) {
-        if (isDiscardPhase == false) {
-            if (playerHasLostHeartOrQSpade()) return false;
+    //TODO the plan is to create a class MoonShootDecider to be able to fine tune the params
+    private void shootingMoon (boolean isDiscardPhase) {
+        if (!isDiscardPhase) {
+            if (playerHasLostHeartOrQSpade()) shootMoonStrategy = false;
         }
-        int moonScore = 0;
-        var cardSuits = sortedCardSuits();
-        for (var cards : cardSuits.values()) {
-            for (var c : cards) {
-                if (c.getSuit() == CardSuit.HEARTS) {
-                    if (cards.size() >= 8) moonScore += 5;
-                    switch (c.getRank()) {
-                        case ACE:
-                            moonScore += 10;
-                        case KING:
-                            moonScore += 8;
-                        case QUEEN:
-                            moonScore += 6;
-                        case JACK:
-                            moonScore += 3;
-                        case TEN:
-                            moonScore += 2;
+        else {
+            int moonScore = 0;
+            var cardSuits = sortedCardSuits();
+            for (var cards : cardSuits.values()) {
+                for (var c : cards) {
+                    if (c.getSuit() == CardSuit.HEARTS) {
+                        if (cards.size() >= 8) moonScore += 5;
+                        switch (c.getRank()) {
+                            case ACE:
+                                moonScore += 10;
+                            case KING:
+                                moonScore += 8;
+                            case QUEEN:
+                                moonScore += 6;
+                            case JACK:
+                                moonScore += 3;
+                            case TEN:
+                                moonScore += 2;
+                        }
+                    } else if (c.getSuit() == CardSuit.SPADES) {
+                        boolean hasQSpades = cards.stream().anyMatch(ca -> ca.getRank() == CardRank.QUEEN);
+                        boolean hasASpade = cards.stream().anyMatch(ca -> (ca.getRank() == CardRank.ACE));
+                        boolean hasKSpade = cards.stream().anyMatch(ca -> ca.getRank() == CardRank.KING);
+                        if (hasQSpades) moonScore += 15;
+                        if (hasASpade) moonScore += 10;
+                        if (hasKSpade) moonScore += 8;
+                        if (cards.size() >= 2 && hasQSpades && hasASpade) moonScore += 5;
+                        if (cards.size() >= 7) moonScore += 5;
+                    } else {
+                        if (cards.size() >= 7) moonScore += 10;
+                        if (cards.size() == 1) moonScore += 5;
+                        switch (c.getRank()) {
+                            case ACE:
+                                moonScore += 5;
+                            case KING:
+                                moonScore += 4;
+                            case QUEEN:
+                                moonScore += 3;
+                        }
                     }
-                } else if (c.getSuit() == CardSuit.SPADES) {
-                    boolean hasQSpades = cards.stream().anyMatch(ca -> ca.getRank() == CardRank.QUEEN);
-                    boolean hasASpade = cards.stream().anyMatch(ca -> (ca.getRank() == CardRank.ACE));
-                    boolean hasKSpade = cards.stream().anyMatch(ca -> ca.getRank() == CardRank.KING);
-                    if (hasQSpades) moonScore += 15;
-                    if (hasASpade) moonScore += 10;
-                    if (hasKSpade) moonScore += 8;
-                    if (cards.size() >= 2 && hasQSpades && hasASpade) moonScore += 5;
-                    if (cards.size() >= 7) moonScore += 5;
-                } else {
-                    if (cards.size() >= 7) moonScore += 10;
-                    if (cards.size() == 1) moonScore += 5;
-                    switch (c.getRank()) {
-                        case ACE:
-                            moonScore += 5;
-                        case KING:
-                            moonScore += 4;
-                        case QUEEN:
-                            moonScore += 3;
-                    }
+                    if (cardSuits.size() % 4 != 0) moonScore += (cardSuits.size() % 4) * 5;
                 }
-                if (cardSuits.size() % 4 != 0) moonScore += (cardSuits.size() % 4) * 5;
             }
+            int aggressive = 40;
+            int moderate = 60;
+            int highChance = 90;
+            double threshold = Math.random();
+            if (threshold < 0.33333) threshold = aggressive;
+            else if (threshold < 0.666666) threshold = moderate;
+            else threshold = highChance;
+            shootMoonStrategy = threshold <= moonScore;
         }
-        int aggressive = 40;
-        int moderate = 60;
-        int highChance = 90;
-        double threshold = Math.random();
-        if (threshold < 0.33333) threshold = aggressive;
-        else if (threshold < 0.666666) threshold = moderate;
-        else threshold = highChance;
-        return threshold <= moonScore;
     }
 
     private boolean playerHasLostHeartOrQSpade() {
