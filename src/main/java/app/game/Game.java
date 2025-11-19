@@ -183,8 +183,8 @@ public class Game {
 
       player.removeCard(playedCard);
       this.pile.add(playedCard);
-      //TODO
-      //playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
+      //Here i add all the played cards of a player to a playedCards Map
+      playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
@@ -195,6 +195,25 @@ public class Game {
 
     // First card determines the suit of the trick
     CardSuit suit = this.pile.get(0).getSuit();
+
+    //Determine if any player has a void suit
+    //I store all the suits that players are void in the voidSuits Map
+    for (int i = 1; i < this.pile.size() ; i++) {
+      CardSuit currentSuit = this.pile.get(i).getSuit();
+      if(currentSuit != suit) {
+        Player voidSuitPlayer = this.players[(this.firstPlayerOffset + i) % this.players.length];
+        voidSuits.computeIfAbsent(voidSuitPlayer, s -> new HashSet<>()).add(suit);
+      }
+    }
+    //Check if the methods work
+    for (Player p : this.players) {
+      System.out.println(p.getPlayerName() + " has played these cards: ");
+      if (this.playedCards.containsKey(p) && !this.playedCards.get(p).isEmpty()) {
+        for (int i = 0; i < this.playedCards.get(p).size(); i++) {System.out.println(this.playedCards.get(p).get(i) + ", ");}
+      }
+      System.out.println(p.getPlayerName() + " is void in these suits : ");
+      if(this.voidSuits.containsKey(p) && !voidSuits.get(p).isEmpty()) {System.out.print(this.voidSuits.get(p));}
+    }
 
     // Gets the player who played the highest card of that suit
     int highestValue = 0;
@@ -232,8 +251,9 @@ public class Game {
   public void playRound() {
     this.trickNumber = 0;
     this.heartsBroken = false;
-    this.voidSuits.clear(); //TODO
-    this.playedCards.clear(); //TODO
+    //I clear the played cards and voids suits after each round
+    this.voidSuits.clear();
+    this.playedCards.clear();
     this.distributeDeck();
 
     this.discardPhase = true;

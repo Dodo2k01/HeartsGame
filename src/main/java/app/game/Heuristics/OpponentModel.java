@@ -1,4 +1,8 @@
-package app.game;
+package app.game.Heuristics;
+
+import app.game.Card;
+import app.game.CardSuit;
+import app.game.Player;
 
 import java.util.*;
 

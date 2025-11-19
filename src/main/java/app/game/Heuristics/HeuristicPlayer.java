@@ -1,4 +1,6 @@
-package app.game;
+package app.game.Heuristics;
+
+import app.game.*;
 
 import java.util.Map;
 import java.util.*;

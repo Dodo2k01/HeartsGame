@@ -14,7 +14,7 @@ public abstract class Player {
     this.type = type;
     this.hand = new ArrayList<>();
     this.collectedCards = new ArrayList<>();
-    this.playerName = "Player " + type.name() + "#" + ID++;
+    this.playerName = "Player " + type.name() + "#" + ++ID;
   }
 
   /**

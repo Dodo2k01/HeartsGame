@@ -48,41 +48,41 @@
                        GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
 
                 <!-- Player 0 row -->
-                <Label fx:id="sbName0"
-                       text="Player 0"
+                <Label fx:id="sbName1"
+                       text="Player 1"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                <Label fx:id="sbScore0"
+                <Label fx:id="sbScore1"
                        text="0"
                        style="-fx-text-fill: white;"
                        GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
                 <!-- Player 1 row -->
-                <Label fx:id="sbName1"
-                       text="Player 1"
+                <Label fx:id="sbName2"
+                       text="Player 2"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                <Label fx:id="sbScore1"
+                <Label fx:id="sbScore2"
                        text="0"
                        style="-fx-text-fill: white;"
                        GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
                 <!-- Player 2 row -->
-                <Label fx:id="sbName2"
-                       text="Player 2"
+                <Label fx:id="sbName3"
+                       text="Player 3"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                <Label fx:id="sbScore2"
+                <Label fx:id="sbScore3"
                        text="0"
                        style="-fx-text-fill: white;"
                        GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
                 <!-- Player 3 row -->
-                <Label fx:id="sbName3"
-                       text="Player 3"
+                <Label fx:id="sbName4"
+                       text="Player 4"
                        style="-fx-text-fill: white; -fx-font-weight: bold;"
                        GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                <Label fx:id="sbScore3"
+                <Label fx:id="sbScore4"
                        text="0"
                        style="-fx-text-fill: white;"
                        GridPane.rowIndex="4" GridPane.columnIndex="1"/>

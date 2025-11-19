@@ -30,7 +30,7 @@ public class Playfield {
   @FXML private Button revealCardsButton;
 
   // Scoreboard labels (matches the fx:id in FXML)
-  @FXML private Label sbName0, sbScore0, sbName1, sbScore1, sbName2, sbScore2, sbName3, sbScore3;
+  @FXML private Label sbName1, sbScore1, sbName2, sbScore2, sbName3, sbScore3, sbName4, sbScore4;
 
   private int lastPlayerTurnIndex = 0;
   private boolean enableCardReveal = false;
@@ -316,11 +316,11 @@ public class Playfield {
   private void initScoreboard() {
     if (game == null) return;
     Player[] ps = game.getPlayers();
-    Label[] names = {sbName0, sbName1, sbName2, sbName3};
+    Label[] names = {sbName1, sbName2, sbName3, sbName4};
     for (int i = 0; i < names.length; i++) {
       String name;
       if (i < ps.length) {
-        name = "Player " + (i) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
+        name = "Player " + (i+1) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
       } else {
         name = "—";
       }
@@ -332,7 +332,7 @@ public class Playfield {
   private void updateScoreboard() {
     if (game == null) return;
     Player[] ps = game.getPlayers();
-    Label[] scores = {sbScore0, sbScore1, sbScore2, sbScore3};
+    Label[] scores = {sbScore1, sbScore2, sbScore3, sbScore4};
     for (int i = 0; i < scores.length; i++) {
       scores[i].setText((i < ps.length) ? "  " + String.valueOf(ps[i].getScore()) : "  —");
     }
