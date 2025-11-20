@@ -211,7 +211,7 @@ public class Game implements Cloneable {
           new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
     }
 
-    this.cardTracker.print(this.players);
+//    this.cardTracker.print(this.players);
 
     // Gets the player who played the highest card of that suit
     int highestValue = 0;
