@@ -55,6 +55,14 @@ public abstract class Player implements Cloneable {
     return this.hand;
   }
 
+  public void setHand(ArrayList<Card> hand) {
+    this.hand = hand;
+  }
+
+  public void clearHand(){
+    this.hand.clear();
+  }
+
   /**
    * Gets the hand of the player (the cards in the player's hand).
    *

@@ -13,5 +13,5 @@ module app {
   exports app;
   exports app.GUI;
   exports app.game;
-  exports app.game.Heuristics;
+  exports app.game.ComputerPlayer;
 }

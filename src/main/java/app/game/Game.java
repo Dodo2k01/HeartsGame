@@ -1,11 +1,10 @@
 package app.game;
 
+import app.game.ComputerPlayer.CardTracker;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class Game implements Cloneable {
   private int roundNumber = 0;
@@ -16,10 +15,7 @@ public class Game implements Cloneable {
   private boolean stop = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
-
-  private Map<Player, List<Card>> playedCards = new HashMap<>();
-  private Map<Player, Set<CardSuit>> voidSuits = new HashMap<>();
-
+  private CardTracker cardTracker = new CardTracker();
   private RuleSet ruleSet = new RuleSet();
   private final PublishSubject<GameEvent> eventsSubject = PublishSubject.create();
 
@@ -33,24 +29,7 @@ public class Game implements Cloneable {
   @Override
   public Game clone() throws CloneNotSupportedException {
     Game copy = (Game) super.clone();
-    copy.playedCards = this.playedCards.entrySet()
-                      .stream()
-                      .collect(Collectors.toMap(
-                              e -> {
-                                  try { return e.getKey().clone();}
-                                  catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
-                              }, // player
-                              e -> new ArrayList<>(e.getValue()) // deep copy of cards list
-                      ));
-    copy.voidSuits = this.voidSuits.entrySet()
-                      .stream()
-                      .collect(Collectors.toMap(
-                              e -> {
-                                try { return e.getKey().clone();}
-                                catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
-                              }, //player
-                              e -> new HashSet<>(e.getValue()) //deep copy of hashmap
-                      ));
+    copy.cardTracker = this.cardTracker.clone();
     copy.pile = new ArrayList<>(this.pile);
     return copy;
   }
@@ -62,6 +41,13 @@ public class Game implements Cloneable {
   public Observable<GameEvent> events() {
     return eventsSubject.hide();
   }
+
+  /**
+   * Get the playedCards and voidSuits of each player
+   *
+   * @return Card Tracker
+   */
+  public CardTracker getCardTracker() {return this.cardTracker;}
 
   /**
    * Get the list of players playing the game.
@@ -137,20 +123,6 @@ public class Game implements Cloneable {
     return this.ruleSet;
   }
 
-  /**
-   * Gets void suits of players.
-   *
-   * @return Map of void suits of each player
-   */
-  public Map<Player, Set<CardSuit>> getVoidSuits() {return this.voidSuits;}
-
-  /**
-   * Gets played cards of players.
-   *
-   * @return Map of played cards of each player.
-   */
-  public Map<Player, List<Card>> getPlayedCards() {return this.playedCards;}
-
   /** Distributes a deck of cards to the players. */
   public void distributeDeck() {
     ArrayList<Card> deck = new ArrayList<>();
@@ -212,7 +184,7 @@ public class Game implements Cloneable {
 
     eventsSubject.onNext(
         new GameEvent.TrickStarted(this.roundNumber, this.trickNumber, this.firstPlayerOffset));
-
+    CardSuit suit = null;
     // Play the trick
     for (int i = 0; i < this.players.length; i++) {
       int currentPlayerIdx = (this.firstPlayerOffset + i) % this.players.length;
@@ -226,11 +198,11 @@ public class Game implements Cloneable {
         throw new IllegalStateException(
             "The player tried to play a card that they do not have or that they cannot play.");
       }
-
       player.removeCard(playedCard);
       this.pile.add(playedCard);
-      //Here i add all the played cards of a player to a playedCards Map
-      playedCards.computeIfAbsent(player, p -> new ArrayList<>()).add(playedCard);
+      if (this.pile.size() == 1) suit = this.pile.get(0).getSuit();
+      this.cardTracker.updateCard(player, playedCard);
+      this.cardTracker.updateVoidSuit(player, this.players, playedCard, suit);
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
@@ -239,27 +211,7 @@ public class Game implements Cloneable {
           new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
     }
 
-    // First card determines the suit of the trick
-    CardSuit suit = this.pile.get(0).getSuit();
-
-    //Determine if any player has a void suit
-    //I store all the suits that players are void in the voidSuits Map
-    for (int i = 1; i < this.pile.size() ; i++) {
-      CardSuit currentSuit = this.pile.get(i).getSuit();
-      if(currentSuit != suit) {
-        Player voidSuitPlayer = this.players[(this.firstPlayerOffset + i) % this.players.length];
-        voidSuits.computeIfAbsent(voidSuitPlayer, s -> new HashSet<>()).add(suit);
-      }
-    }
-    //Check if the methods work
-    for (Player p : this.players) {
-      System.out.println(p.getPlayerName() + " has played these cards: ");
-      if (this.playedCards.containsKey(p) && !this.playedCards.get(p).isEmpty()) {
-        for (int i = 0; i < this.playedCards.get(p).size(); i++) {System.out.println(this.playedCards.get(p).get(i) + ", ");}
-      }
-      System.out.println(p.getPlayerName() + " is void in these suits : ");
-      if(this.voidSuits.containsKey(p) && !voidSuits.get(p).isEmpty()) {System.out.print(this.voidSuits.get(p));}
-    }
+    this.cardTracker.print(this.players);
 
     // Gets the player who played the highest card of that suit
     int highestValue = 0;
@@ -297,9 +249,7 @@ public class Game implements Cloneable {
   public void playRound() {
     this.trickNumber = 0;
     this.heartsBroken = false;
-    //I clear the played cards and voids suits after each round
-    this.voidSuits.clear();
-    this.playedCards.clear();
+    this.cardTracker.clear();
     this.distributeDeck();
 
     this.discardPhase = true;

@@ -1,4 +1,4 @@
-package app.game.Heuristics;
+package app.game.ComputerPlayer;
 
 import app.game.Card;
 import app.game.CardSuit;

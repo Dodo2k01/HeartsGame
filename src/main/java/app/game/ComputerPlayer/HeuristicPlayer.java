@@ -1,6 +1,7 @@
-package app.game.Heuristics;
+package app.game.ComputerPlayer;
 
 import app.game.*;
+import app.game.ComputerPlayer.Utils;
 
 import java.util.Map;
 import java.util.*;
@@ -8,8 +9,8 @@ import java.util.stream.Collectors;
 
 public class HeuristicPlayer extends Player {
 
-    private Game game;
-    private boolean shootMoonStrategy = false; //player strategy
+//    private Game game;
+    private boolean shootMoonStrategy = false; //player strategy false by default
     private final int worlds = 10;
 
     public HeuristicPlayer() {
@@ -20,17 +21,21 @@ public class HeuristicPlayer extends Player {
     public Card playTurn(Game game) {
         //Discarding phase
         Map<CardSuit, List<Card>> cardSuits = sortedCardSuits();
+        shootingMoon(game);
         if (game.isDiscardPhase()) {
-            shootingMoon(true);
+            //TODO evaluate discarding logic
             if(shootMoonStrategy) {
+                //TODO to rethink discarding strategy when shooting the moon
                 //decided to go with shoot moon strategy thus discarding based on shoot moon strategy
+                //I get rid of low hearts to take them later with my high cards
                 Card lowestHeart = cardSuits.get(CardSuit.HEARTS).get(0);
                 if (lowestHeart.getRank().getValue() <= 7) return lowestHeart;
+                //I get rid of one suit completely if possible
                 CardSuit minSuit = determineMinSuit(cardSuits);
                 return cardSuits.get(minSuit).get(0);
             }
             else {
-                //decided not to shoot the moon thus im discarding the cards normally
+                //TODO to rethink discarding strategy when playing normally
                 for (Card c : getHand()){
                     if (c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) return c;
                 }
@@ -49,74 +54,33 @@ public class HeuristicPlayer extends Player {
                 }
             }
         }
-        else if (shootMoonStrategy) {
-            //TODO
-        }
-        else {
-            Map<Card, Double> cardScore = new HashMap<>();
-            List<Card> legalMoves = new ArrayList<>();
-            for (Card c : getHand()) {
-                if (game.getRuleSet().canPlayCard(game, this, c)) legalMoves.add(c);
+        else { //standard trick playing
+            if (shootMoonStrategy) {
+
             }
-            for (int i = 0; i<worlds; i++) {
-                try{Game state = determinize(game);}
-                catch(Exception e){System.out.println(e);}
+            else {
+                Map<Card, Double> cardScore = new HashMap<>();
+                List<Card> legalMoves = new ArrayList<>();
+                for (Card c : getHand()) {
+                    if (game.getRuleSet().canPlayCard(game, this, c)) legalMoves.add(c);
+                }
+                for (Card c : legalMoves) {
+                    for (int i = 0; i < worlds; i++) {
+
+                    }
+                }
+                for (int i = 0; i < worlds; i++) {
+                    try {
+                        Game state = Utils.determinize(game, this);
+                        Card card = evaluateHand(legalMoves);
+                        return card;
+                    } catch (Exception e) {
+                        System.out.println(e);
+                    }
+                }
             }
         }
         return null;
-    }
-
-    private Game determinize(Game game) throws CloneNotSupportedException {
-        ArrayList<Card> deck = new ArrayList<>();
-        for (CardSuit suit : CardSuit.values()) {
-            for (CardRank rank : CardRank.values()) {
-                deck.add(new Card(suit, rank));
-            }
-        }
-        ArrayList<Card> knownCards = new ArrayList<>(getHand());
-        for (var l : game.getPlayedCards().values()){knownCards.addAll(l);}
-        deck.removeIf(c -> knownCards.stream().anyMatch(card -> card.equals(c)));
-        Collections.shuffle(deck);
-
-        Game determinized = game.clone();
-        //clear player cards but store hand sizes
-        Map<Player, Integer> targetSize = new HashMap<>();
-        for (Player p : determinized.getPlayers()) {
-            if(p.equals(this)) continue;
-            targetSize.computeIfAbsent(p, k -> p.getHand().size());
-            for (Card c : p.getHand()) {
-                p.removeCard(c);
-            }
-        }
-        Map<Player, List<Card>> assignedCards = new HashMap<>();
-        Map<Player, List<Card>> possibilities = new HashMap<>();
-        //determines the domain of the possible cards
-        for (Card c : deck) {
-            for (Player p : determinized.getPlayers()) {
-                if(determinized.getVoidSuits().get(p).contains(c.getSuit())) continue;
-                possibilities.computeIfAbsent(p, k -> new ArrayList<>()).add(c);
-            }
-        }
-        List<Player> players = new ArrayList<>(Arrays.stream(determinized.getPlayers()).toList());
-        players.removeIf(p -> p.equals(this));
-
-
-    return game;
-    }
-
-    //If the code runs slow we can add heuristics to this backtracking distribution but for now I leave it like it is
-    private boolean distributeCards(List<Card> remaining, Map<Player,List<Card>> assignment, Map<Player,List<Card>> possibilities, List<Player> players, Map<Player, Integer> targetSize) {
-        if (remaining.isEmpty()) return true;
-        Card c = remaining.removeFirst();
-        for (Player p : players) {
-            if(!possibilities.get(p).contains(c)) continue;
-            if(assignment.get(p).size() >= targetSize.get(p)) continue;
-            assignment.computeIfAbsent(p, k -> new ArrayList<>()).add(c);
-            if(distributeCards(remaining, assignment, possibilities, players, targetSize)) return true;
-            assignment.get(p).remove(c);
-        }
-        remaining.addFirst(c);
-        return false;
     }
 
     /**
@@ -153,15 +117,15 @@ public class HeuristicPlayer extends Player {
         return cardSuits;
     }
 
-    private void shootingMoon (boolean isDiscardPhase) {
-        if (!isDiscardPhase) {
-            boolean notCollectedQSpades = game.getPlayedCards().values().stream().flatMap(List::stream)
+    private void shootingMoon (Game game) {
+        if (!game.isDiscardPhase()) {
+            boolean notCollectedQSpades = game.getCardTracker().getPlayedCards().values().stream().flatMap(List::stream)
                             .anyMatch(c -> c.getSuit()==CardSuit.SPADES
                             && c.getRank()==CardRank.QUEEN
                             && !this.getCollectedCards().contains(c));
             if (notCollectedQSpades) {this.shootMoonStrategy = false;}
             if (!notCollectedQSpades && game.hasHeartsBroken()){
-                boolean notCollectedHeart = game.getPlayedCards().values().stream().flatMap(List::stream)
+                boolean notCollectedHeart = game.getCardTracker().getPlayedCards().values().stream().flatMap(List::stream)
                             .anyMatch(c -> (c.getSuit() == CardSuit.HEARTS
                             && !this.getCollectedCards().contains(c)));
                 if (notCollectedHeart) {this.shootMoonStrategy = false;}
