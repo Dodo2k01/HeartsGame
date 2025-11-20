@@ -21,8 +21,9 @@ public class PlayerState implements Cloneable{//represent mini_player used only 
         catch (CloneNotSupportedException e) {throw new RuntimeException(e);}
     }
 
-    //METHODS TO BE IMPLEMENTED:
-    void removeCard(Card c){} //removes chosen card from hand
-    void giveCard(Card c){} //adds card to hand
+    public List<Card> getHand(){return hand;}
+    public List<Card> getTakenCards(){return takenCards;}
+    void removeCard(Card c){hand.remove(c);} //removes chosen card from hand
+    void giveCard(Card c){hand.add(c);} //adds card to hand
 
 }
