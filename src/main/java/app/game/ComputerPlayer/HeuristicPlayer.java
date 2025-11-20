@@ -83,6 +83,10 @@ public class HeuristicPlayer extends Player {
         return null;
     }
 
+    private Card evaluateHand(List<Card> legalMoves) {
+        return null;
+    }
+
     /**
     * Computes the suit that is the least present in the this.hand to determine which suit to void
     *
