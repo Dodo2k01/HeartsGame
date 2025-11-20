@@ -4,8 +4,10 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
-public class Game {
+public class Game implements Cloneable {
   private int roundNumber = 0;
   private int trickNumber = 0;
   private int firstPlayerOffset = 0;
@@ -14,7 +16,7 @@ public class Game {
   private boolean stop = false;
   private Player[] players;
   private ArrayList<Card> pile = new ArrayList<>();
-  //TODO
+
   private Map<Player, List<Card>> playedCards = new HashMap<>();
   private Map<Player, Set<CardSuit>> voidSuits = new HashMap<>();
 
@@ -26,6 +28,31 @@ public class Game {
       throw new IllegalArgumentException("There must be at least 2 players to play the game.");
     }
     this.players = players;
+  }
+
+  @Override
+  public Game clone() throws CloneNotSupportedException {
+    Game copy = (Game) super.clone();
+    copy.playedCards = this.playedCards.entrySet()
+                      .stream()
+                      .collect(Collectors.toMap(
+                              e -> {
+                                  try { return e.getKey().clone();}
+                                  catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
+                              }, // player
+                              e -> new ArrayList<>(e.getValue()) // deep copy of cards list
+                      ));
+    copy.voidSuits = this.voidSuits.entrySet()
+                      .stream()
+                      .collect(Collectors.toMap(
+                              e -> {
+                                try { return e.getKey().clone();}
+                                catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
+                              }, //player
+                              e -> new HashSet<>(e.getValue()) //deep copy of hashmap
+                      ));
+    copy.pile = new ArrayList<>(this.pile);
+    return copy;
   }
 
   /**
@@ -110,6 +137,20 @@ public class Game {
     return this.ruleSet;
   }
 
+  /**
+   * Gets void suits of players.
+   *
+   * @return Map of void suits of each player
+   */
+  public Map<Player, Set<CardSuit>> getVoidSuits() {return this.voidSuits;}
+
+  /**
+   * Gets played cards of players.
+   *
+   * @return Map of played cards of each player.
+   */
+  public Map<Player, List<Card>> getPlayedCards() {return this.playedCards;}
+
   /** Distributes a deck of cards to the players. */
   public void distributeDeck() {
     ArrayList<Card> deck = new ArrayList<>();
@@ -150,8 +191,12 @@ public class Game {
     eventsSubject.onNext(new GameEvent.DeckDistributed(cardsPerPlayer));
   }
 
+  public void playTrick(){
+    playTrick(false);
+  }
+
   /** Plays a trick of hearts. */
-  public void playTrick() {
+  public void playTrick(boolean middleTrick) {
     this.pile.clear();
 
     if (this.trickNumber == 0) {
@@ -170,7 +215,8 @@ public class Game {
 
     // Play the trick
     for (int i = 0; i < this.players.length; i++) {
-      Player player = this.players[(this.firstPlayerOffset + i) % this.players.length];
+      int currentPlayerIdx = (this.firstPlayerOffset + i) % this.players.length;
+      Player player = this.players[currentPlayerIdx];
       eventsSubject.onNext(
           new GameEvent.PlayerTurnStarted(
               player, (this.firstPlayerOffset + i) % this.players.length));
@@ -184,7 +230,7 @@ public class Game {
       player.removeCard(playedCard);
       this.pile.add(playedCard);
       //Here i add all the played cards of a player to a playedCards Map
-      playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
+      playedCards.computeIfAbsent(player, p -> new ArrayList<>()).add(playedCard);
       if (playedCard.getSuit() == CardSuit.HEARTS) {
         this.heartsBroken = true;
       }
@@ -258,7 +304,6 @@ public class Game {
 
     this.discardPhase = true;
     eventsSubject.onNext(new GameEvent.DiscardStarted(this.roundNumber));
-
     // Get the discards
     ArrayList<ArrayList<Card>> discards = new ArrayList<>();
     for (Player player : this.players) {

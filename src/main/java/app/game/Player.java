@@ -1,8 +1,12 @@
 package app.game;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-public abstract class Player {
+public abstract class Player implements Cloneable {
   private PlayerType type;
   private ArrayList<Card> hand;
   private ArrayList<Card> collectedCards;
@@ -15,6 +19,13 @@ public abstract class Player {
     this.hand = new ArrayList<>();
     this.collectedCards = new ArrayList<>();
     this.playerName = "Player " + type.name() + "#" + ++ID;
+  }
+
+  public Player clone() throws CloneNotSupportedException {
+    Player copy = (Player) super.clone();
+    copy.hand = new ArrayList<>(this.hand);
+    copy.collectedCards = new ArrayList<>(this.collectedCards);
+    return copy;
   }
 
   /**
@@ -42,6 +53,20 @@ public abstract class Player {
    */
   public ArrayList<Card> getHand() {
     return this.hand;
+  }
+
+  /**
+   * Gets the hand of the player (the cards in the player's hand).
+   *
+   * @return The sorted hand of the player.
+   */
+  public ArrayList<Card> getSortedHand() {
+    if (this.hand.isEmpty()) return new ArrayList<>();
+    return this.hand.stream()
+            .sorted(Comparator
+                    .comparingInt((Card card) -> card.getSuit().ordinal())  // Uses enum declaration order
+                    .thenComparingInt((Card card) -> card.getRank().getValue()))
+            .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**
