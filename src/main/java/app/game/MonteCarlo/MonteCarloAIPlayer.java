@@ -2,7 +2,7 @@ package app.game.MonteCarlo;
 
 import app.game.Card;
 import app.game.Game;
-import app.game.Heuristics.OpponentModel;
+import app.game.ComputerPlayer.OpponentModel;
 import app.game.Player;
 import app.game.PlayerType;
 
