@@ -9,12 +9,9 @@ import javafx.stage.Stage;
 import javafx.util.Pair;
 
 public class EndGame {
-  @FXML private Label winnerLabel;
-  @FXML private Label score1;
-  @FXML private Label score2;
-  @FXML private Label score3;
-  @FXML private Label score4;
-  @FXML private Button backToMenuButton;
+   @FXML private Label winnerLabel;
+   @FXML private Label scores;
+   @FXML private Button backToMenuButton;
 
   public void setGameResults(Player[] players) {
     // Find the winner (lowest score)
@@ -30,16 +27,17 @@ public class EndGame {
     winnerLabel.setText("Winner: " + winnerName);
 
     // Set scores
-    Label[] scoreLabels = {score1, score2, score3, score4};
-    for (int i = 0; i < scoreLabels.length; i++) {
-      if (i < players.length) {
-        String name =
-            "Player " + (i + 1) + (players[i].getType().name().equals("AI") ? " [AI]" : "");
-        scoreLabels[i].setText(name + ": " + players[i].getScore());
-      } else {
-        scoreLabels[i].setText("—");
+    StringBuilder scoresText = new StringBuilder();
+    for (int i = 0; i < players.length; i++) {
+      String nameBase = "Player " + (i + 1);
+      String aiTag = players[i].getType().name().equals("AI") ? " [AI]" : "";
+      String fullName = nameBase + aiTag;
+      scoresText.append(fullName).append(": ").append(players[i].getScore());
+      if (i < players.length - 1) {
+        scoresText.append("\n");
       }
     }
+    scores.setText(scoresText.toString());
   }
 
   @FXML

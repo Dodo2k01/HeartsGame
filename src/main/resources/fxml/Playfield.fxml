@@ -27,16 +27,17 @@
             <GridPane fx:id="scoreboardPane"
           StackPane.alignment="TOP_LEFT"
           pickOnBounds="false"
-          style="-fx-background-color: rgba(0,0,0,0.6);
+          style="-fx-background-color: rgba(45, 80, 22, 0.9);
                  -fx-background-radius: 6;
                  -fx-border-color: white;
-                 -fx-border-width: 1;
+                 -fx-border-width: 2;
                  -fx-border-radius: 6;
                  -fx-padding: 3;
                  -fx-hgap: 6;
                  -fx-vgap: 3;
                  -fx-max-height: 110px;
-                 -fx-max-width: 140px;">
+                 -fx-max-width: 140px;
+                 -fx-effect: dropshadow(gaussian, black, 5, 0.5, 0, 0);">
             <StackPane.margin>
                 <Insets top="10" left="10"/>
             </StackPane.margin>
@@ -88,6 +89,13 @@
                        GridPane.rowIndex="4" GridPane.columnIndex="1"/>
             </GridPane>
 
+            <Label fx:id="roundMessageLabel"
+                   text=""
+                   style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-color: rgba(45, 80, 22, 0.9); -fx-padding: 20 30 20 30; -fx-background-radius: 15; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 15; -fx-effect: dropshadow(gaussian, black, 5, 0.5, 0, 0);"
+                   visible="false"
+                   wrapText="true"
+                   StackPane.alignment="CENTER" />
+
         </StackPane>
     </center>
 
@@ -116,3 +124,4 @@
         </VBox>
     </bottom>
 </BorderPane>
+

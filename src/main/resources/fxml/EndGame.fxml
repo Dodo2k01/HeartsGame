@@ -15,11 +15,8 @@
             <children>
                 <Label styleClass="title-label" text="Game Over!" />
                 <Label fx:id="winnerLabel" style="-fx-text-fill: #e9c110ff;" styleClass="title-label" text="Winner: Player 1" />
-                <Label styleClass="subtitle-label" style="-fx-font-size: 20px; -fx-text-fill: #000000ff;" text="Final Scores:" />
-                <Label fx:id="score1" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 1: 0" />
-                <Label fx:id="score2" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 2: 0" />
-                <Label fx:id="score3" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 3: 0" />
-                <Label fx:id="score4" styleClass="subtitle-label" style="-fx-text-fill: #000000ff;" text="Player 4: 0" />
+                <Label styleClass="score-header" text="Final Scores:" />
+                <Label fx:id="scores" styleClass="score-block" text="Player 1: 0&#10;Player 2: 0&#10;Player 3: 0&#10;Player 4: 0" />
                 <Button fx:id="backToMenuButton" onAction="#handleBackToMenu"
                     styleClass="menu-button" text="Back to Menu" />
             </children>
