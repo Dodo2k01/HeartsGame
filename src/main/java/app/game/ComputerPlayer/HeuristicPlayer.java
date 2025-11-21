@@ -11,7 +11,10 @@ public class HeuristicPlayer extends Player {
 
 //    private Game game;
     private boolean shootMoonStrategy = false; //player strategy false by default
-    private final int worlds = 10;
+    private final int worlds = 5;
+    private int depth = 0;
+    private int maxDepth = 2;
+
 
     public HeuristicPlayer() {
         super(PlayerType.AI);
@@ -19,71 +22,37 @@ public class HeuristicPlayer extends Player {
 
     @Override
     public Card playTurn(Game game) {
-        //Discarding phase
-        Map<CardSuit, List<Card>> cardSuits = sortedCardSuits();
         shootingMoon(game);
-        if (game.isDiscardPhase()) {
+        if (game.isDiscardPhase()) { //Discarding phase
             //TODO evaluate discarding logic
             if(shootMoonStrategy) {
                 //TODO to rethink discarding strategy when shooting the moon
-                //decided to go with shoot moon strategy thus discarding based on shoot moon strategy
-                //I get rid of low hearts to take them later with my high cards
-                Card lowestHeart = cardSuits.get(CardSuit.HEARTS).get(0);
-                if (lowestHeart.getRank().getValue() <= 7) return lowestHeart;
-                //I get rid of one suit completely if possible
-                CardSuit minSuit = determineMinSuit(cardSuits);
-                return cardSuits.get(minSuit).get(0);
             }
             else {
                 //TODO to rethink discarding strategy when playing normally
-                for (Card c : getHand()){
-                    if (c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) return c;
-                }
-                if (cardSuits.get(CardSuit.HEARTS) != null) {
-                    Card highestHeart = cardSuits.get(CardSuit.HEARTS).getLast();
-                    CardRank rank = highestHeart.getRank();
-                    if (rank == CardRank.ACE
-                            || rank == CardRank.KING
-                            || rank == CardRank.QUEEN
-                            || rank == CardRank.TEN
-                            || rank == CardRank.NINE) return highestHeart;
-                }
-                else {
-                    CardSuit minSuit = determineMinSuit(cardSuits);
-                    return cardSuits.get(minSuit).get(0);
-                }
             }
         }
         else { //standard trick playing
             if (shootMoonStrategy) {
-
+                //TODO evaluate scores differently -> more the better
             }
             else {
                 Map<Card, Double> cardScore = new HashMap<>();
-                List<Card> legalMoves = new ArrayList<>();
-                for (Card c : getHand()) {
-                    if (game.getRuleSet().canPlayCard(game, this, c)) legalMoves.add(c);
-                }
-                for (Card c : legalMoves) {
-                    for (int i = 0; i < worlds; i++) {
-
-                    }
-                }
-                for (int i = 0; i < worlds; i++) {
-                    try {
-                        Game state = Utils.determinize(game, this);
-                        Card card = evaluateHand(legalMoves);
-                        return card;
-                    } catch (Exception e) {
-                        System.out.println(e);
-                    }
+                for (Card c : this.getHand()) {
+                    if(!game.getRuleSet().canPlayCard(game, this, c)) continue;
+                    try{cardScore.put(c, evaluateCard(c, game));}
+                    catch(Exception e){System.out.println(e.getMessage());}
                 }
             }
         }
         return null;
     }
 
-    private Card evaluateHand(List<Card> legalMoves) {
+    private Double evaluateCard(Card card, Game state) throws CloneNotSupportedException {
+        for (int i = 0 ; i < worlds ; i++) {
+            Game possibleState = Utils.determinize(state, this);
+        }
+
         return null;
     }
 
@@ -190,7 +159,36 @@ public class HeuristicPlayer extends Player {
     }
 }
 
+
+//if(shootMoonStrategy) {
+////TODO to rethink discarding strategy when shooting the moon
+////decided to go with shoot moon strategy thus discarding based on shoot moon strategy
+////I get rid of low hearts to take them later with my high cards
+//Card lowestHeart = cardSuits.get(CardSuit.HEARTS).get(0);
+//                if (lowestHeart.getRank().getValue() <= 7) return lowestHeart;
+////I get rid of one suit completely if possible
+//CardSuit minSuit = determineMinSuit(cardSuits);
+//                return cardSuits.get(minSuit).get(0);
+//            }
+//                for (Card c : getHand()){
+//        if (c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) return c;
+//                }
+//                        if (cardSuits.get(CardSuit.HEARTS) != null) {
+//Card highestHeart = cardSuits.get(CardSuit.HEARTS).getLast();
+//CardRank rank = highestHeart.getRank();
+//                    if (rank == CardRank.ACE
+//                            || rank == CardRank.KING
+//                            || rank == CardRank.QUEEN
+//                            || rank == CardRank.TEN
+//                            || rank == CardRank.NINE) return highestHeart;
+//                }
+//                        else {
+//CardSuit minSuit = determineMinSuit(cardSuits);
+//                    return cardSuits.get(minSuit).get(0);
+//                }
+
 /*   //separate lists for each suit
+
         Map<CardSuit, List<Card>> cardSuits = getHand().stream().collect(Collectors.groupingBy(Card::getSuit, Collectors.toList()));
 
         // 1st requirement for successful moon shoot - long suit in any suit

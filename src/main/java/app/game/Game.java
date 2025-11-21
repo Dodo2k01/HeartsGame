@@ -30,8 +30,21 @@ public class Game implements Cloneable {
   public Game clone() throws CloneNotSupportedException {
     Game copy = (Game) super.clone();
     copy.cardTracker = this.cardTracker.clone();
+    for (int i = 0; i < this.players.length; i++) {
+      copy.players[i] = this.players[i].clone();
+    }
     copy.pile = new ArrayList<>(this.pile);
     return copy;
+  }
+
+  /**
+   * For simulation set-up purposes. Replaces the human players with Computer players
+   * to simulate possible moves
+   * @param idx index of a human player
+   * @param player Computer player I want to replace the human player with
+   */
+  public void setPlayer(int idx, Player player) {
+    this.players[idx] = player;
   }
 
   /**
