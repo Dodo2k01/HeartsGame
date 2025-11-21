@@ -72,7 +72,7 @@ public class Playfield {
               } else if (ev instanceof GameEvent.RoundEnded) {
                 Thread.sleep(1000);
               } else if (ev instanceof GameEvent.DiscardStarted) {
-                System.out.println("DiscardStarted event triggered - showing round message: " + "Start of round, please select 3 cards to give to another player.");
+                // [debug] System.out.println("DiscardStarted event triggered - showing round message: " + "Start of round, please select 3 cards to give to another player.");
                 Platform.runLater(() -> {
                   roundMessageLabel.setText("Start of round, please select 3 cards to give to another player.");
                   FadeTransition fadeIn = new FadeTransition(Duration.seconds(1), roundMessageLabel);
@@ -105,6 +105,9 @@ public class Playfield {
     gameThread = new Thread(() -> game.playGame());
     gameThread.setDaemon(true); // won’t keep the app alive after switching scenes
     gameThread.start();
+
+    // [TEMPORARY DEBUG] Immediately show end game screen for testing
+    //handleGameEnded();
   }
 
   private void updateHeights() {
