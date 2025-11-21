@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -23,11 +25,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
+import javafx.util.Duration;
 
 public class Playfield {
   @FXML private BorderPane root;
   @FXML private Pane gamePane;
   @FXML private Button revealCardsButton;
+  @FXML private Label roundMessageLabel;
 
   // Scoreboard labels (matches the fx:id in FXML)
   @FXML private Label sbName1, sbScore1, sbName2, sbScore2, sbName3, sbScore3, sbName4, sbScore4;
@@ -68,6 +72,26 @@ public class Playfield {
               } else if (ev instanceof GameEvent.RoundEnded) {
                 Thread.sleep(1000);
               } else if (ev instanceof GameEvent.DiscardStarted) {
+                System.out.println("DiscardStarted event triggered - showing round message: " + "Start of round, please select 3 cards to give to another player.");
+                Platform.runLater(() -> {
+                  roundMessageLabel.setText("Start of round, please select 3 cards to give to another player.");
+                  FadeTransition fadeIn = new FadeTransition(Duration.seconds(1), roundMessageLabel);
+                  fadeIn.setFromValue(0.0);
+                  fadeIn.setToValue(1.0);
+                  fadeIn.setOnFinished(e -> {
+                    PauseTransition pause = new PauseTransition(Duration.seconds(5));
+                    pause.setOnFinished(p -> {
+                      FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), roundMessageLabel);
+                      fadeOut.setFromValue(1.0);
+                      fadeOut.setToValue(0.0);
+                      fadeOut.setOnFinished(f -> roundMessageLabel.setVisible(false));
+                      fadeOut.play();
+                    });
+                    pause.play();
+                  });
+                  roundMessageLabel.setVisible(true);
+                  fadeIn.play();
+                });
                 Thread.sleep(2000);
               } else if (ev instanceof GameEvent.DiscardEnded) {
                 Thread.sleep(1500);
