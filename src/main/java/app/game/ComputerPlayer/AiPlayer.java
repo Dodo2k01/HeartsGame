@@ -1,13 +1,12 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
-import app.game.ComputerPlayer.Utils;
 
 import java.util.Map;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class HeuristicPlayer extends Player {
+public class AiPlayer extends Player {
 
 //    private Game game;
     private boolean shootMoonStrategy = false; //player strategy false by default
@@ -16,7 +15,7 @@ public class HeuristicPlayer extends Player {
     private int maxDepth = 2;
 
 
-    public HeuristicPlayer() {
+    public AiPlayer() {
         super(PlayerType.AI);
     }
 
