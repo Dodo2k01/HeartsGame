@@ -56,27 +56,8 @@ public class HeuristicPlayer extends Player {
         return null;
     }
 
-    /**
-    * Computes the suit that is the least present in the this.hand to determine which suit to void
-    *
-    * @return the least present suit in hand
-    *
-    */
-    private CardSuit determineMinSuit(Map<CardSuit, List<Card>> cardSuits){
-        CardSuit minSuit = null;
-        int minSize = Integer.MAX_VALUE;
-        for (var cards : cardSuits.values()) {
-            if (cards.size() < minSize) {
-                minSize = cards.size();
-                minSuit = cards.get(0).getSuit();
-            } else if (cards.size() == minSize && minSuit != null) {
-                int lowestRank = cardSuits.get(minSuit).get(0).getRank().getValue();
-                minSuit = cards.get(0).getRank().getValue() < lowestRank ? cards.get(0).getSuit() : minSuit;
-            }
-        }
-        return minSuit;
-    }
-
+    //TODO i think it's good to replace this method.
+    // I already have a sort helper in Utils and i use it just once.
     private Map<CardSuit, List<Card>> sortedCardSuits() {
         Map<CardSuit, List<Card>> cardSuits = this.getHand().stream().collect(Collectors.groupingBy(Card::getSuit, Collectors.toList()));
         for (List<Card> suitList : cardSuits.values()) {

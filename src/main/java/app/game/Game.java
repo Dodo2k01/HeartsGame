@@ -26,6 +26,9 @@ public class Game implements Cloneable {
     this.players = players;
   }
 
+  //TODO there is a critical but with player access in card tracker. I clone the card tracker
+  // with the old players but then query them with the old ones. To solve this it's good to
+  // use playerID in the Maps instead
   @Override
   public Game clone() throws CloneNotSupportedException {
     Game copy = (Game) super.clone();
@@ -175,6 +178,10 @@ public class Game implements Cloneable {
 
     eventsSubject.onNext(new GameEvent.DeckDistributed(cardsPerPlayer));
   }
+
+  //TODO I need to write a finish trick and play N(for now 1 maybe 2) rounds method for my simulation.
+  // I can't use the current one because it interacts with the gui which would be changing
+  // during the simulation as well.
 
   public void playTrick(){
     playTrick(false);
