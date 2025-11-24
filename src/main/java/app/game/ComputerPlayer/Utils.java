@@ -1,6 +1,7 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
+import app.game.Game.Game;
 
 import java.util.*;
 
@@ -103,5 +104,17 @@ public class Utils {
             int c2Val = c2.getRank()==CardRank.ACE ? 14 : c2.getRank().getValue();
             return Integer.compare(c2Val, c1Val);
         });
+    }
+    public static void sortCardsSuits(List<Card> cards){
+        for (CardSuit cs : CardSuit.values()) {
+            List<Card> suit = new ArrayList<>();
+            for (Card c : cards) {
+                if(c.getSuit().equals(cs)){
+                    suit.add(c);
+
+                }
+            }
+
+        }
     }
 }

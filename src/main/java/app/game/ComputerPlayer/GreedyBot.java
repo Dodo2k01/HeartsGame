@@ -1,12 +1,11 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
+import app.game.Game.Game;
 
 import java.util.*;
 
 public class GreedyBot extends Player {
-
-    Random random = new Random();
 
     public GreedyBot() {
         super(PlayerType.AI);
@@ -14,18 +13,62 @@ public class GreedyBot extends Player {
 
     @Override
     public Card playTurn(Game game) {
+//        try {
+//            Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
+        Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
+        Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
+        Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
+        boolean unseenQofS = remainingCardsSuit(game, CardSuit.SPADES).stream().anyMatch(QofS::equals);
         List<Card> legalMoves = new ArrayList<>();
+//        System.out.println(this.getHand());
         for (Card c : this.getHand()) {
             if (!game.getRuleSet().canPlayCard(game, this, c)) continue;
             legalMoves.add(c);
         }
+//        System.out.println(legalMoves);
         Utils.sortCards(legalMoves);
+//        System.out.println(legalMoves);
+        if(game.isDiscardPhase()){
+            //Get rid of the possibility of taking QofS, therefore discard QofS or higher Spades if exist
+            for (Card c : this.getHand()) {
+                if (c.equals(QofS)) return c;
+            }
+            for (Card c : this.getHand()) {
+                if (c.equals(AofS)) return c;
+            }
+            for (Card c : this.getHand()) {
+                if (c.equals(KofS)) return c;
+            }
+
+            //If few cards (<=3) of one suit discard suit,
+            // so then bot can not follow the suit and discard penalty cards
+            Map<CardSuit, Integer> suitCounts = suitCounts(this.getHand());
+            int min = Collections.min(suitCounts.values());
+            if(min<=3) {
+                for (var c : this.getHand()) {
+                    if (suitCounts.get(c.getSuit()) == min) {return c;}
+                }
+            }
+
+            //Discard high hearts
+            for (Card c : this.getHand()) {
+                if (c.getSuit().equals(CardSuit.HEARTS)) return c;
+            }
+            //if no hearts just discard high cards
+            for (Card c : this.getHand()) {
+                return c;
+            }
+        }
+        //If just one legal move return the card
         if (legalMoves.size() == 1) {
-            return legalMoves.get(0);
+            return legalMoves.getFirst();
         }
         //logic for when I'm not the first player
         if (!game.getPile().isEmpty()) {
-            CardSuit leadingSuit = game.getPile().get(0).getSuit();
+            CardSuit leadingSuit = game.getPile().getFirst().getSuit();
             boolean followingSuit = false;
             for (Card c : legalMoves) {
                 if (c.getSuit().equals(leadingSuit)) {
@@ -33,12 +76,8 @@ public class GreedyBot extends Player {
                     break;
                 }
             }
-            Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
-            Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
-            Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
-            boolean QofS_used = findHighestUnusedCards(game, leadingSuit).stream().noneMatch(QofS::equals);
             if (followingSuit) {
-                if (leadingSuit == CardSuit.SPADES && !QofS_used) { //Case 1 - Queen of spades danger
+                if (unseenQofS && leadingSuit == CardSuit.SPADES) { //Case 1 - Queen of spades danger
                     //If I have Queen and someone played AofS or KofS I discard the QofS
                     for (Card h : legalMoves) {
                         if (h.equals(QofS)) {
@@ -57,49 +96,50 @@ public class GreedyBot extends Player {
                             }
                         }
                     }
-                    //I return King first because someone might have AofS and take QofS instead
+                    //if no low spade bot returns the KofS
                     for (Card c : legalMoves) {
                         if (c.equals(new Card(CardSuit.SPADES, CardRank.KING))) return c;
                     }
-                    //I can only return AofS, and it's the only card i can play
-                    return legalMoves.get(0);
                 }
                 //CASE 2 HEARTS
                 if (leadingSuit == CardSuit.HEARTS) {
                     List<Player> playersToMove = getPlayersToMove(game);
                     if (playersToMove.isEmpty()) { //this means I'm the last player to move
-                        Card highestHeartPile = findHighestHeartPile(game, legalMoves);
-                        for (byte i = highestHeartPile.getRank().getValue(); i > 1; i--) {
-                            for (Card c : legalMoves) {
-                                if (c.getRank().getValue() == i) {
-                                    return c;
-                                }
+                        var pile = game.getPile();
+                        Utils.sortCards(pile);
+                        byte highestRank = 0;
+                        for (Card c : pile){
+                            if(c.getSuit().equals(CardSuit.HEARTS)){
+                                highestRank = c.getRank() == CardRank.ACE ? 14 : c.getRank().getValue();
+                                break;
                             }
                         }
-                        return legalMoves.get(0);
+                        for (Card c : legalMoves) {
+                            byte rank = c.getRank() == CardRank.ACE ? 14 : c.getRank().getValue();
+                            if(rank < highestRank){return c;}
+                        }
                     }
-                    int dangerThreshold = findHighestUnusedCards(game, leadingSuit).get(0).getRank().getValue();
-                    if (dangerThreshold == 1) dangerThreshold = 14;
+
+                    int dangerThreshold = computeDangerThreshold(game, leadingSuit);
                     for (Card c : legalMoves) {
-                        int myVal = c.getRank().getValue() == 1 ? 14 : c.getRank().getValue(); // Handle Ace=14 logic here
+                        int myVal = c.getRank()==CardRank.ACE ? 14 : c.getRank().getValue(); // Handle Ace=14 logic here
                         if (myVal < dangerThreshold) {
                             return c; // This is your highest card that is strictly lower than the danger
                         }
                     }
-                    return legalMoves.getLast(); //I return the lowest card of the leading suit
                 }
                 //QofS gone and leadingSuit == Spades or Diamonds or Clubs
-                var remCards = findHighestUnusedCards(game, leadingSuit);
-                int dangerThreshold = remCards.get(0).getRank().getValue();
-                if (dangerThreshold == 1) dangerThreshold = 14;
+                int dangerThreshold = computeDangerThreshold(game, leadingSuit);
                 for (Card c : legalMoves) {
                     int myVal = c.getRank().getValue() == 1 ? 14 : c.getRank().getValue();
                     if (myVal < dangerThreshold) {
                         return c;
                     }
                 }
+                //else return the lowest card of the leading suit - no better moves available
                 return legalMoves.getLast();
             }
+            /// Rest of the logic for NOT following the suit
             //get rid of QofS if possible
             for (Card c : legalMoves) {
                 if(c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) {return c;}
@@ -109,31 +149,70 @@ public class GreedyBot extends Player {
                 if(c.getSuit().equals(CardSuit.HEARTS)) {return c;}
             }
             //void a suit. im computing which suit is the least cards
-            Map<Integer, CardSuit> suitCounts = new HashMap<>();
-            for(CardSuit s : CardSuit.values()) {
-                int count = 0;
-                for(Card c : legalMoves) {
-                    if(c.getSuit().equals(s)) {count++;}
-                }
-                if(count == 0) {continue;}
-                suitCounts.put(count, s);
+            Map<CardSuit, Integer> suitCounts = suitCounts(legalMoves);
+            int min = Collections.min(suitCounts.values());
+            for(var c : legalMoves){
+                if(suitCounts.get(c.getSuit()) == min) {return c;}
             }
-            //Since legal moves is sorted A->K->Q->...->2 i can
-            // return the first card of desired suit I encounter
-            for(int i = 1; i <= 13; i++){
-                if(suitCounts.containsKey(i)) {
-                    CardSuit s = suitCounts.get(i);
-                    for(Card c : legalMoves) {
-                        if(c.getSuit().equals(s)) {
-                            return c;
-                        }
-                    }
+        }
+        /// I'm the first one to move
+        if(unseenQofS) {
+            if(!this.getHand().contains(QofS)
+                    &&!this.getHand().contains(AofS)
+                    &&!this.getHand().contains(KofS)) {
+                for (int i = legalMoves.size()-1; i >= 0; i--) {
+                    var c = legalMoves.get(i);
+                    if(c.getSuit().equals(CardSuit.SPADES)) {return c;}
                 }
             }
         }
-        return legalMoves.get(0);
+        //void suit if hearts are not broken
+        Map<CardSuit, Integer> cardSuits = suitCounts(legalMoves);
+        int min = Collections.min(cardSuits.values());
+        for(int i = legalMoves.size()-1; i >= 0; i--) {
+            var c = legalMoves.get(i);
+            if(cardSuits.get(c.getSuit()) == min) {return c;}
+        }
+
+        return null;
     }
 
+    private int computeDangerThreshold(Game game, CardSuit suit) {
+        List<Card> remCards = remainingCardsSuit(game, suit);
+        int dangerThreshold = remCards.isEmpty() ? Integer.MAX_VALUE : remCards.getFirst().getRank().getValue();
+        if (dangerThreshold == 1) dangerThreshold = 14; //ACE case
+        for (Card c : game.getPile()) {
+            if(c.getSuit() != suit) continue;
+            int value = c.getRank() == CardRank.ACE ? 14 : c.getRank().getValue();
+            if (value > dangerThreshold) {
+                dangerThreshold = value;
+            }
+        }
+        return dangerThreshold;
+    }
+    /**
+     * Returns the counts of a suits given a list of cards
+     *
+     * @return Map key = count, value = CardSuit
+     */
+    private Map<CardSuit, Integer> suitCounts(List<Card> cards) {
+        Map<CardSuit, Integer> suitCounts = new HashMap<>();
+        for(CardSuit s : CardSuit.values()) {
+            int count = 0;
+            for(Card c : cards) {
+                if(c.getSuit().equals(s)) {count++;}
+            }
+            if (count == 0) continue;
+            suitCounts.put(s, count);
+        }
+        return suitCounts;
+    }
+
+    /**
+     * Gets all the players that will play a card after me in a trick
+     * @param game current game state
+     * @return List of Player to move after me
+     */
     private List<Player> getPlayersToMove(Game game) {
         List<Player> playersToMove = new ArrayList<>();
         Player[] players = game.getPlayers();
@@ -145,55 +224,7 @@ public class GreedyBot extends Player {
         }
         return playersToMove;
     }
-    /**
-     * Gets legalMoves and current highest card of the leading suit in the pile .
-     * Returns the card that won't take the trick with penalty points if possible.
-     * If there is a high "sequence" it randomly selects a card from it.
-     *
-     * @param highest highest card in the leading suit
-     * @param leadingSuit leading suit
-     * @param legalMoves possibilities
-     * @return highest card that won't take the trick
-     */
-//    private Card highestLowerThan(Card highest, CardSuit leadingSuit, List<Card> legalMoves) {
-//        List<Card> possibilities = new ArrayList<>();
-//        if(highest.equals(new Card(leadingSuit, CardRank.ACE))){
-//            for(byte i = CardRank.KING.getValue(); i > 1; i--) {
-//                for (Card c : legalMoves) {
-//                    if(c.getRank().getValue() == i) {
-//                        possibilities.add(c);
-//                    }
-//                }
-//            }
-//        }
-//        else{
-//            for(byte i = highest.getRank().getValue(); i > 1; i--) {
-//                for (Card c : legalMoves) {
-//                    if(c.getRank().getValue() == i) {
-//                        possibilities.add(c);
-//                    }
-//                }
-//            }
-//        }
-//        if (possibilities.size() == 1) {
-//            return possibilities.getFirst();
-//        }
-//        if(possibilities.isEmpty()){
-//            return null;
-//        }
-//        List<Card> sequence = new ArrayList<>();
-//        Card prev = possibilities.getLast();
-//        for(int i = possibilities.size() - 1; i > 0; i--) {
-//            if(prev.getRank().getValue() - 1 == possibilities.get(i-1).getRank().getValue()) {
-//                sequence.add(possibilities.get(i));
-//                prev = possibilities.get(i-1);
-//            }
-//            else break;
-//        }
-//        if(sequence.size() == 1) {return sequence.get(0);}
-//        Random rand = new Random();
-//        return sequence.get(rand.nextInt(sequence.size()));
-//    }
+
 
     /**
      * Gets all the unused cards of a specified suit and returns them sorted from highest to lowest
@@ -202,7 +233,7 @@ public class GreedyBot extends Player {
      * @return List<Cards> of desired suit from highest to lowest remaining in the game
      * (this.hand cards are excluded)
      */
-    private List<Card> findHighestUnusedCards(Game game, CardSuit desiredSuit) {
+    private List<Card> remainingCardsSuit(Game game, CardSuit desiredSuit) {
         ArrayList<Card> remainingCards = new ArrayList<>();
         for (CardSuit suit : CardSuit.values()) {
             for (CardRank rank : CardRank.values()) {
@@ -211,31 +242,28 @@ public class GreedyBot extends Player {
         }
         ArrayList<Card> knownCards = new ArrayList<>(this.getHand());
         for (var l : game.getCardTracker().getPlayedCards().values()){knownCards.addAll(l);}
-        remainingCards.removeIf(c -> knownCards.stream().anyMatch(card -> card.equals(c)));
-        remainingCards.removeIf(c -> !c.getSuit().equals(desiredSuit));
+//        System.out.println(knownCards);
+        remainingCards.removeIf(c -> knownCards.contains(c));
+        remainingCards.removeIf(c -> c.getSuit() != desiredSuit);
+//        System.out.println(remainingCards);
         Utils.sortCards(remainingCards);
         return remainingCards;
     }
 
-
-    private Card findHighestHeartPile(Game game, List<Card> legalMoves) {
-        Card highestHeart = game.getPile().getFirst();
-        for(Card c : game.getPile()) {if(c.equals(new Card(CardSuit.HEARTS, CardRank.ACE))) {return c;}}
-        if (highestHeart.equals(new Card(CardSuit.HEARTS, CardRank.ACE))) {
-            for (byte i = CardRank.KING.getValue(); i > 1; i--) {
-                for (Card c : legalMoves) {
-                    if (c.getRank().getValue() == i) {
-                        highestHeart = c;
-                        break;
-                    }
-                }
-            }
-        }
-        for (Card c : game.getPile()) {
-            if (c.getRank().getValue() > highestHeart.getRank().getValue() && c.getSuit() == CardSuit.HEARTS) {
-                highestHeart = c;
-            }
-        }
-        return highestHeart;
+    public static void main(String[] args) {
+        Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
+        Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
+        Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
+        Card nineOfH = new Card(CardSuit.HEARTS, CardRank.NINE);
+        Card threeOfH = new Card(CardSuit.HEARTS, CardRank.THREE);
+        Card sevenOfD = new Card(CardSuit.DIAMONDS, CardRank.SEVEN);
+        var var = new GreedyBot();
+        List<Card> cards = Arrays.asList(QofS, AofS, KofS, nineOfH, threeOfH, sevenOfD);
+        System.out.println(cards);
+        Utils.sortCards(cards);
+        System.out.println(cards);
+        var suitCounts = var.suitCounts(cards);
+        System.out.println(suitCounts.values());
+        System.out.println(Collections.min(suitCounts.values()));
     }
 }

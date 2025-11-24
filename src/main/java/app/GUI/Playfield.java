@@ -2,8 +2,8 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
-import app.game.DemoPlayer;
-import app.game.Game;
+import app.game.ComputerPlayer.GreedyBot;
+import app.game.Game.Game;
 import app.game.GameEvent;
 import app.game.Player;
 import app.game.PlayerType;
@@ -55,7 +55,7 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new GreedyBot();
     }
     this.game = new Game(players);
     initScoreboard();

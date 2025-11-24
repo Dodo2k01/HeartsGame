@@ -1,5 +1,6 @@
-package app.game;
+package app.game.Game;
 
+import app.game.*;
 import app.game.ComputerPlayer.CardTracker;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
@@ -7,17 +8,17 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 import java.util.*;
 
 public class Game implements Cloneable {
-  private int roundNumber = 0;
-  private int trickNumber = 0;
-  private int firstPlayerOffset = 0;
-  private boolean discardPhase = false;
-  private boolean heartsBroken = false;
-  private boolean stop = false;
-  private Player[] players;
-  private ArrayList<Card> pile = new ArrayList<>();
-  private CardTracker cardTracker = new CardTracker();
-  private RuleSet ruleSet = new RuleSet();
-  private final PublishSubject<GameEvent> eventsSubject = PublishSubject.create();
+  protected int roundNumber = 0;
+  protected int trickNumber = 0;
+  protected int firstPlayerOffset = 0;
+  protected boolean discardPhase = false;
+  protected boolean heartsBroken = false;
+  protected boolean stop = false;
+  protected Player[] players;
+  protected ArrayList<Card> pile = new ArrayList<>();
+  protected CardTracker cardTracker = new CardTracker();
+  protected RuleSet ruleSet = new RuleSet();
+  protected final PublishSubject<GameEvent> eventsSubject = PublishSubject.create();
 
   public Game(Player[] players) {
     if (players.length < 2) {
@@ -40,6 +41,7 @@ public class Game implements Cloneable {
     return copy;
   }
 
+  public boolean isStop(){return this.stop;}
   /**
    * For simulation set-up purposes. Replaces the human players with Computer players
    * to simulate possible moves
@@ -49,6 +51,8 @@ public class Game implements Cloneable {
   public void setPlayer(int idx, Player player) {
     this.players[idx] = player;
   }
+
+  public boolean getHeartsBroken() {return this.heartsBroken;}
 
   /**
    * Returns an Observable stream of {@link GameEvent} representing state changes in the game.
@@ -183,12 +187,9 @@ public class Game implements Cloneable {
   // I can't use the current one because it interacts with the gui which would be changing
   // during the simulation as well.
 
-  public void playTrick(){
-    playTrick(false);
-  }
 
   /** Plays a trick of hearts. */
-  public void playTrick(boolean middleTrick) {
+  public void playTrick() {
     this.pile.clear();
 
     if (this.trickNumber == 0) {
