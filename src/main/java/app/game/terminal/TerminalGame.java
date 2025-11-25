@@ -1,6 +1,7 @@
 package app.game.terminal;
 
 import app.game.*;
+import app.game.players.TerminalPlayer;
 
 public class TerminalGame {
   Game game;
@@ -11,7 +12,7 @@ public class TerminalGame {
     }
     Player[] players = new Player[numPlayers];
     for (int i = 0; i < numPlayers; i++) {
-      players[i] = new HumanPlayer();
+      players[i] = new TerminalPlayer();
     }
     game = new Game(players);
   }

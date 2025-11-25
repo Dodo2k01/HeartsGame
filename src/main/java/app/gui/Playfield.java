@@ -2,12 +2,12 @@ package app.gui;
 
 import app.Utils;
 import app.game.Card;
-import app.game.DemoPlayer;
 import app.game.Game;
 import app.game.GameEvent;
 import app.game.Player;
 import app.game.PlayerType;
-import app.game.UIPlayer;
+import app.game.players.GreedyPlayer;
+import app.game.players.UIPlayer;
 import app.utils.Ellipse;
 import app.utils.TweenService;
 import java.util.Arrays;
@@ -55,7 +55,7 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new DemoPlayer();
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new GreedyPlayer();
     }
     this.game = new Game(players);
     initScoreboard();
@@ -359,7 +359,7 @@ public class Playfield {
   public void handleRevealCardsButton(ActionEvent e) {
     if (!enableCardReveal) return;
     Player currentPlayer = game.getPlayers()[lastPlayerTurnIndex];
-    boolean isPassing = game.isDiscardPhase(); // or your phase check logic
+    boolean isPassing = game.isDiscardPhase();
     for (Card card : currentPlayer.getHand()) {
       CardView cardView = cardViews.get(card);
       if (cardView != null) {

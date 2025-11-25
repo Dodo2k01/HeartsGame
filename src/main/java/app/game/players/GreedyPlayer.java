@@ -1,9 +1,13 @@
-package app.game;
+package app.game.players;
 
+import app.game.Card;
+import app.game.Game;
+import app.game.Player;
+import app.game.PlayerType;
 import java.util.Random;
 
-public class DemoPlayer extends Player {
-  public DemoPlayer() {
+public class GreedyPlayer extends Player {
+  public GreedyPlayer() {
     super(PlayerType.AI);
   }
 
