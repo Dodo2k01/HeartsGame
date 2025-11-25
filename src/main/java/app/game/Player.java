@@ -2,7 +2,7 @@ package app.game;
 
 import java.util.ArrayList;
 
-public abstract class Player {
+public abstract class Player implements Cloneable {
   private PlayerType type;
   private ArrayList<Card> hand;
   private ArrayList<Card> collectedCards;
@@ -126,4 +126,24 @@ public abstract class Player {
    * @return The card played.
    */
   public abstract Card playTurn(Game game);
+
+  @Override
+  public Player clone() {
+    try {
+      Player cloned = (Player) super.clone();
+
+      cloned.hand = new ArrayList<>();
+      for (Card card : this.hand) {
+        cloned.hand.add(card.clone());
+      }
+
+      cloned.collectedCards = new ArrayList<>();
+      for (Card card : this.collectedCards) {
+        cloned.collectedCards.add(card.clone());
+      }
+      return cloned;
+    } catch (CloneNotSupportedException e) {
+      throw new RuntimeException(e);
+    }
+  }
 }

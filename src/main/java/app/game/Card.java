@@ -39,6 +39,7 @@ public class Card implements Comparable<Card>, Cloneable {
           case JACK -> "J";
           case QUEEN -> "Q";
           case KING -> "K";
+          case ACE -> "A";
           default -> Byte.toString(this.rank.getValue());
         };
     return this.suit.getSymbol() + name;
