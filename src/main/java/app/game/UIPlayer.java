@@ -1,6 +1,6 @@
 package app.game;
 
-import app.GUI.CardView;
+import app.gui.CardView;
 import java.util.Map;
 
 public class UIPlayer extends Player {

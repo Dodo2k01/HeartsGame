@@ -1,4 +1,4 @@
-package app.game.TerminalPlayable;
+package app.game.terminal;
 
 import app.game.*;
 import java.util.List;

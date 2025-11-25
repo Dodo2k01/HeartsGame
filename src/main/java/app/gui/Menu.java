@@ -1,4 +1,4 @@
-package app.GUI;
+package app.gui;
 
 import app.Utils;
 import javafx.event.ActionEvent;

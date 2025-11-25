@@ -7,10 +7,10 @@ module app {
 
   opens app to
       javafx.fxml;
-  opens app.GUI to
+  opens app.gui to
       javafx.fxml;
 
   exports app;
-  exports app.GUI;
+  exports app.gui;
   exports app.game;
 }

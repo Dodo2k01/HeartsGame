@@ -123,7 +123,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>app.game.TerminalPlayable.TerminalGame</mainClass>
+                            <mainClass>app.game.terminalplayable.TerminalGame</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
