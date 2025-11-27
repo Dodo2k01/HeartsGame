@@ -15,26 +15,26 @@ public class GreedyBotTest {
     public static void main(String[] args) {
         Player[] players = new Player[4];
         for (int j = 0; j < players.length; j++) {
-            Player p = new DemoPlayer();
+            Player p;
+            if (j < 4) {p = new GreedyBot();}
+            else {p = new DemoPlayer();}
             players[j] = p;
         }
-        Map<Integer, Double> playerScore = new HashMap<>();
-        for (int i = 0; i < 100; i++) {
+        Map<Player, Double> playerScore = new HashMap<>();
+        for (int i = 1; i <= 100; i++) {
             GameSimulation game = new GameSimulation(players);
             game.playGame();
             if(game.getRuleSet().isGameOver(game)){
                 for (Player p : players) {
-                    playerScore.merge(p.getID(), (double) p.getScore(), Double :: sum);
+                    playerScore.merge(p, (double) p.getScore(), Double :: sum);
                     p.resetScore();
                 }
             }
-            System.out.printf("Iteration %d\n", i+1);
+            System.out.printf("Iteration %d\n", i);
         }
-        var values = new ArrayList<>(playerScore.keySet());
-        Collections.sort(values);
-        for (int i : values) {
-            double score = playerScore.get(i);
-            System.out.printf("Player #%d score: %.3f\n", i, score);
+        for (var p : playerScore.keySet()) {
+            double score = playerScore.get(p);
+            System.out.printf("%s score: %.3f\n", p.getPlayerName(), score);
         }
     }
 }

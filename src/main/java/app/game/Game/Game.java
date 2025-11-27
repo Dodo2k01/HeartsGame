@@ -52,7 +52,6 @@ public class Game implements Cloneable {
     this.players[idx] = player;
   }
 
-  public boolean getHeartsBroken() {return this.heartsBroken;}
 
   /**
    * Returns an Observable stream of {@link GameEvent} representing state changes in the game.

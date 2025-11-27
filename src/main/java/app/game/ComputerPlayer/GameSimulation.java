@@ -4,6 +4,7 @@ import app.game.*;
 import app.game.Game.Game;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class GameSimulation extends Game {
 
@@ -36,6 +37,16 @@ public class GameSimulation extends Game {
             Card playedCard = player.playTurn(this);
 
             if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
+                System.out.println("Played card " + playedCard);
+                System.out.println("Pile :" + this.pile.toString());
+                System.out.println(this.trickNumber);
+                System.out.println(player.getPlayerName() +" hand: "+player.getHand().toString());
+                List<Card> legalMoves = new ArrayList<>();
+                for (Card c : player.getHand()) {
+                    boolean canPlayC = this.getRuleSet().canPlayCard(this, player, c);
+                    if (canPlayC) legalMoves.add(c);
+                }
+                System.out.println("Legal moves: " + legalMoves.toString());
                 throw new IllegalStateException(
                         "The player tried to play a card that they do not have or that they cannot play.");
             }
@@ -63,10 +74,10 @@ public class GameSimulation extends Game {
         // Give penalty to the winner of the trick
         this.players[winnerIndex].getCollectedCards().addAll(this.pile);
 
-        int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
-        if (penaltyPoints != 0) {
-            this.players[winnerIndex].givePenalty(penaltyPoints);
-        }
+//        int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
+//        if (penaltyPoints != 0) {
+//            this.players[winnerIndex].givePenalty(penaltyPoints);
+//        }
 
         // The winner of the trick is the one to begin in the next trick
         this.firstPlayerOffset = winnerIndex;
@@ -133,6 +144,7 @@ public class GameSimulation extends Game {
                 for (int i = 0; i < this.players.length; i++) {
                     scores[i] = this.players[i].getScore();
                 }
+                this.stop = true;
             }
             this.roundNumber++;
             System.out.printf("Round %d scores: \n", this.roundNumber);
