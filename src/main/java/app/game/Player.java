@@ -1,10 +1,8 @@
 package app.game;
 
+import app.game.Game.Game;
+
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public abstract class Player implements Cloneable {
   private PlayerType type;
@@ -21,6 +19,7 @@ public abstract class Player implements Cloneable {
     this.playerName = "Player " + type.name() + "#" + ++ID;
   }
 
+  @Override
   public Player clone() throws CloneNotSupportedException {
     Player copy = (Player) super.clone();
     copy.hand = new ArrayList<>(this.hand);
@@ -28,6 +27,26 @@ public abstract class Player implements Cloneable {
     return copy;
   }
 
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    Player player = (Player) o;
+    return this.playerName.equals(player.getPlayerName());
+  }
+
+  /**
+   * Get player ID.
+   *
+   * @return ID
+   */
+  public int getID(){
+    return ID;
+  }
   /**
    * Gets the type of player.
    *
@@ -57,24 +76,6 @@ public abstract class Player implements Cloneable {
 
   public void setHand(ArrayList<Card> hand) {
     this.hand = hand;
-  }
-
-  public void clearHand(){
-    this.hand.clear();
-  }
-
-  /**
-   * Gets the hand of the player (the cards in the player's hand).
-   *
-   * @return The sorted hand of the player.
-   */
-  public ArrayList<Card> getSortedHand() {
-    if (this.hand.isEmpty()) return new ArrayList<>();
-    return this.hand.stream()
-            .sorted(Comparator
-                    .comparingInt((Card card) -> card.getSuit().ordinal())  // Uses enum declaration order
-                    .thenComparingInt((Card card) -> card.getRank().getValue()))
-            .collect(Collectors.toCollection(ArrayList::new));
   }
 
   /**

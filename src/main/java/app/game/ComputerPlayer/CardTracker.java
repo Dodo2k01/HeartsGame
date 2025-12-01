@@ -76,7 +76,28 @@ public class CardTracker implements Cloneable {
                 }
             }
         }
+    }
 
+    /**
+     * List of all played cards in a round.
+     *
+     * @return List of all played cards
+     */
+    public List<Card> getAllPlayedCards() {
+        return playedCards.values().stream().flatMap(List::stream).collect(Collectors.toList());
+    }
+
+    /**
+     * Says if a card has already been played in a round.
+     * In other words if anyone can still have the card.
+     *
+     * @return true if it was, else false
+     */
+    public boolean playedCardsContain(Card card) {
+        for(Card c : getAllPlayedCards()) {
+            if(c.equals(card)) return true;
+        }
+        return false;
     }
 
     public void print(Player[] players) {
