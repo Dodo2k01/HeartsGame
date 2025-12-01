@@ -4,6 +4,7 @@ module app {
   requires transitive javafx.fxml;
   requires transitive javafx.media;
   requires io.reactivex.rxjava3;
+  requires jdk.jshell;
 
   opens app to
       javafx.fxml;

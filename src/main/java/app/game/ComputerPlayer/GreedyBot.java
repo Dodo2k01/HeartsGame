@@ -156,16 +156,6 @@ public class GreedyBot extends Player {
             }
         }
         /// I'm the first one to move
-//        if(unseenQofS) {
-//            if(!this.getHand().contains(QofS)
-//                    &&!this.getHand().contains(AofS)
-//                    &&!this.getHand().contains(KofS)) {
-//                for (int i = legalMoves.size()-1; i >= 0; i--) {
-//                    var c = legalMoves.get(i);
-//                    if(c.getSuit().equals(CardSuit.SPADES)) {return c;}
-//                }
-//            }
-//        }
         //void suit if hearts are not broken
         if(!game.hasHeartsBroken()){
             Map<CardSuit, Integer> cardSuits = suitCounts(legalMoves);

@@ -147,8 +147,6 @@ public class GameSimulation extends Game {
                 this.stop = true;
             }
             this.roundNumber++;
-            System.out.printf("Round %d scores: \n", this.roundNumber);
-            for (Player player : this.players) {System.out.printf("Player %s score: %d\n", player.getPlayerName(), player.getScore());}
             if(this.roundNumber == 13) this.stop = true;
         }
     }
