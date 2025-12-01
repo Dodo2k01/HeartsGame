@@ -12,6 +12,11 @@ public class GreedyBot extends Player {
 
     @Override
     public Card playTurn(Game game) {
+        try {
+            Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
         Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
         Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
