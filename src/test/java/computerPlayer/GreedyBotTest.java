@@ -15,7 +15,7 @@ public class GreedyBotTest {
         for (int j = 0; j < players.length; j++) {
             Player p;
             if (j < 1) {p = new DemoPlayer();}
-            else {p = new RandomPlayer();}
+            else {p = new GreedyBot();}
             players[j] = p;
         }
         Map<Player, Double> playerScore = new HashMap<>();

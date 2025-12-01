@@ -1,6 +1,5 @@
-package app.game.Game;
+package app.game;
 
-import app.game.*;
 import app.game.ComputerPlayer.CardTracker;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;

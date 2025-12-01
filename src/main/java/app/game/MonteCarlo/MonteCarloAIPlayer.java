@@ -2,7 +2,6 @@ package app.game.MonteCarlo;
 
 import app.game.Card;
 import app.game.Game;
-import app.game.ComputerPlayer.OpponentModel;
 import app.game.Player;
 import app.game.PlayerType;
 
@@ -12,7 +11,7 @@ import java.util.Random;
 
 public class MonteCarloAIPlayer extends Player {//AI that participates in the game; picks the best card to play by running monte-carlo simulations
     private MonteCarloConfig config; //stores turnable parameters; loaded from config file
-    private OpponentModel opponentModel; //tracks void suits and played cards to estimate opponents' likely hands; used during rollouts
+//    private OpponentModel opponentModel; //tracks void suits and played cards to estimate opponents' likely hands; used during rollouts
     private Random rng; //random number generator for sampling determinized game states and random moves
     //METHODS TO BE IMPLEMENTED:
     public MonteCarloAIPlayer() {super(PlayerType.AI);}

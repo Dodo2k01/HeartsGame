@@ -1,7 +1,5 @@
 package app.game;
 
-import app.game.Game.Game;
-
 import java.util.ArrayList;
 
 public abstract class Player implements Cloneable {

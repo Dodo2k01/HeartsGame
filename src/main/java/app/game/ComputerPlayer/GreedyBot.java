@@ -1,7 +1,6 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
-import app.game.Game.Game;
 
 import java.util.*;
 
@@ -162,7 +161,7 @@ public class GreedyBot extends Player {
             int min = Collections.min(cardSuits.values());
             if(cardSuits.containsKey(CardSuit.HEARTS)
                     && cardSuits.get(CardSuit.HEARTS) == min
-                    && cardSuits.keySet().size() != 1) {
+                    && cardSuits.size() != 1) {
                 cardSuits.remove(CardSuit.HEARTS);
                 min = Collections.min(cardSuits.values());
             }
@@ -266,21 +265,4 @@ public class GreedyBot extends Player {
         Utils.sortCards(remainingCards);
         return remainingCards;
     }
-
-//    public static void main(String[] args) {
-//        Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
-//        Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
-//        Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
-//        Card nineOfH = new Card(CardSuit.HEARTS, CardRank.NINE);
-//        Card threeOfH = new Card(CardSuit.HEARTS, CardRank.THREE);
-//        Card sevenOfD = new Card(CardSuit.DIAMONDS, CardRank.SEVEN);
-//        var var = new GreedyBot();
-//        List<Card> cards = Arrays.asList(QofS, AofS, KofS, nineOfH, threeOfH, sevenOfD);
-//        System.out.println(cards);
-//        Utils.sortCards(cards);
-//        System.out.println(cards);
-//        var suitCounts = var.suitCounts(cards);
-//        System.out.println(suitCounts.values());
-//        System.out.println(Collections.min(suitCounts.values()));
-//    }
 }

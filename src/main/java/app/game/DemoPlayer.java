@@ -1,8 +1,6 @@
 package app.game;
 
 import app.game.ComputerPlayer.Utils;
-import app.game.Game.Game;
-import jdk.jshell.execution.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,19 +13,16 @@ public class DemoPlayer extends Player {
 
   @Override
   public Card playTurn(Game game) {
-    List<Card> legalMoves = new ArrayList<>();
     for (Card card : getHand()) {
       if (game.getRuleSet().canPlayCard(game, this, card) || game.isDiscardPhase()) {
-//        try {
-//          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
-//        } catch (InterruptedException e) {
-//          throw new RuntimeException(e);
-//        }
-//        System.out.printf("Player %s played card %s\n ", getPlayerName(), card.toString());
-        legalMoves.add(card);
+        try {
+          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
+        } catch (InterruptedException e) {
+          throw new RuntimeException(e);
+        }
+        return card;
       }
     }
-  Utils.sortCards(legalMoves);
-    return legalMoves.getLast();
+    return null;
   }
 }

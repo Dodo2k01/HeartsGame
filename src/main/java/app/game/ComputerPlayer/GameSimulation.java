@@ -1,7 +1,7 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
-import app.game.Game.Game;
+import app.game.Game;
 
 import java.util.ArrayList;
 import java.util.List;

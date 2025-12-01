@@ -1,8 +1,7 @@
 package app.game.TerminalPlayable;
 
 import app.game.Card;
-import app.game.ComputerPlayer.Utils;
-import app.game.Game.Game;
+import app.game.Game;
 import app.game.Player;
 import app.game.PlayerType;
 

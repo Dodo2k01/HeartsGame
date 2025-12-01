@@ -1,7 +1,5 @@
 package app.game;
 
-import app.game.Game.Game;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.function.Predicate;

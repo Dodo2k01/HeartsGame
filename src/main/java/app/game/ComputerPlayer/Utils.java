@@ -1,13 +1,12 @@
 package app.game.ComputerPlayer;
 
 import app.game.*;
-import app.game.Game.Game;
+import app.game.Game;
 
 import java.util.*;
 
 public class Utils {
 
-    //TODO critical bug connected with the TODO in the game. Player misalignment in the CardTracker.
     protected static Game determinize(Game game, Player player) throws CloneNotSupportedException {
         ArrayList<Card> deck = new ArrayList<>();
         for (CardSuit suit : CardSuit.values()) {

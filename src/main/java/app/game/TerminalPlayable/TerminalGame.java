@@ -1,7 +1,7 @@
 package app.game.TerminalPlayable;
 
 import app.game.*;
-import app.game.Game.Game;
+import app.game.Game;
 
 public class TerminalGame {
   Game game;
