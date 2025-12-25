@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 
 public class CardTracker implements Cloneable {
 
-    private Map<Player, List<Card>> playedCards = new HashMap<>();
-    private Map<Player, Set<CardSuit>> voidSuits = new HashMap<>();
+    private Map<Integer, List<Card>> playedCards = new HashMap<>();
+    private Map<Integer, Set<CardSuit>> voidSuits = new HashMap<>();
 
     public CardTracker() {}
 
@@ -19,14 +19,14 @@ public class CardTracker implements Cloneable {
      *
      * @return Map<Player, List<Card>> with played cards
      */
-    public Map<Player, List<Card>> getPlayedCards() {return playedCards;}
+    public Map<Integer, List<Card>> getPlayedCards() {return playedCards;}
 
     /**
      * Get the suits players are void in
      *
      * @return Map<Player, Set<CardSuit>> with played cards
      */
-    public Map<Player, Set<CardSuit>> getVoidSuits() {return voidSuits;}
+    public Map<Integer, Set<CardSuit>> getVoidSuits() {return voidSuits;}
 
     @Override
     public CardTracker clone() throws CloneNotSupportedException {
@@ -34,31 +34,31 @@ public class CardTracker implements Cloneable {
         copy.playedCards = this.playedCards.entrySet()
                 .stream()
                 .collect(Collectors.toMap(
-                        e -> {
-                            try { return e.getKey().clone();}
-                            catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
-                        }, // player
+                        Map.Entry::getKey, // player
                         e -> new ArrayList<>(e.getValue()) // deep copy of cards list
                 ));
         copy.voidSuits = this.voidSuits.entrySet()
                 .stream()
                 .collect(Collectors.toMap(
-                        e -> {
-                            try { return e.getKey().clone();}
-                            catch (CloneNotSupportedException ex) {throw new RuntimeException(ex);}
-                        }, //player
+                        Map.Entry::getKey, //player
                         e -> new HashSet<>(e.getValue()) //deep copy of hashmap
                 ));
         return copy;
     }
+
+    public void update(Player player){
+        this.playedCards.put(player.getID(), new ArrayList<>());
+        this.voidSuits.put(player.getID(), new HashSet<>());
+    }
+
     public void updateCard(Player player, Card playedCard) {
-        this.playedCards.computeIfAbsent(player, k -> new ArrayList<>()).add(playedCard);
+        this.playedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>()).add(playedCard);
     }
 
     //It only works correctly for a full deck of 52 cards
     public void updateVoidSuit(Player player, Player[] players, Card playedCard, CardSuit leadingSuit) {
         if(playedCard.getSuit() != leadingSuit) {
-            this.voidSuits.computeIfAbsent(player, k -> new HashSet<>()).add(leadingSuit);
+            this.voidSuits.computeIfAbsent(player.getID(), k -> new HashSet<>()).add(leadingSuit);
         }
         if(player.getHand().isEmpty()) return;
         for(CardSuit cs : CardSuit.values()) {
@@ -66,13 +66,13 @@ public class CardTracker implements Cloneable {
             long playedSuitCount = this.playedCards.values().stream().flatMap(List::stream).filter( c -> c.getSuit() == cs).count();
             if (playedSuitCount==13) {
                 for(Player p : players) {
-                    this.voidSuits.computeIfAbsent(p, k -> new HashSet<>()).add(cs);
+                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
                 }
             }
             else if((13-playedSuitCount)==playerSuitCount) {
                 for(Player p : players) {
                     if(p.equals(player)) continue;
-                    this.voidSuits.computeIfAbsent(p, k -> new HashSet<>()).add(cs);
+                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
                 }
             }
         }
@@ -100,15 +100,26 @@ public class CardTracker implements Cloneable {
         return false;
     }
 
+    @Override
+    public String toString(){
+        StringBuilder str = new StringBuilder();
+        for(int i : this.playedCards.keySet()){
+            str.append("Player ID#").append(i).append(" played cards:\n");
+            str.append(playedCards.get(i)).append(" void suits:\n");
+            str.append(voidSuits.get(i)).append("\n");
+        }
+        return str.toString();
+    }
+
     public void print(Player[] players) {
         for(Player player : players) {
-            if (playedCards.containsKey(player)) {
+            if (playedCards.containsKey(player.getID())) {
                 System.out.println(player.getPlayerName() + " played cards: ");
-                System.out.println(playedCards.get(player));
+                System.out.println(playedCards.get(player.getID()));
             }
-            if (voidSuits.containsKey(player)) {
+            if (voidSuits.containsKey(player.getID())) {
                 System.out.println(player.getPlayerName() + " void suits: ");
-                System.out.println(voidSuits.get(player));
+                System.out.println(voidSuits.get(player.getID()));
             }
         }
     }

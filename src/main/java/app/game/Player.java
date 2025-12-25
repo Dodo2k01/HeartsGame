@@ -1,6 +1,9 @@
 package app.game;
 
+import app.game.ComputerPlayer.GameSimulation;
+
 import java.util.ArrayList;
+import java.util.Random;
 
 public abstract class Player implements Cloneable {
   private PlayerType type;
@@ -8,13 +11,15 @@ public abstract class Player implements Cloneable {
   private ArrayList<Card> collectedCards;
   private int score = 0;
   private String playerName;
-  private static int ID = 0;
+  private int id;
+  private static int ID_COUNTER = 0;
 
   public Player(PlayerType type) {
     this.type = type;
     this.hand = new ArrayList<>();
     this.collectedCards = new ArrayList<>();
-    this.playerName = "Player " + type.name() + "#" + ++ID;
+    this.id = ++ID_COUNTER;
+    this.playerName = "Player " + type.name() + "#" + this.id;
   }
 
   @Override
@@ -30,11 +35,14 @@ public abstract class Player implements Cloneable {
     if (this == o) {
       return true;
     }
-    if (o == null || getClass() != o.getClass()) {
+    if (o == null) {
+      return false;
+    }
+    if (!(o instanceof Player)) {
       return false;
     }
     Player player = (Player) o;
-    return this.playerName.equals(player.getPlayerName());
+    return player.id == this.id;
   }
 
   /**
@@ -43,7 +51,11 @@ public abstract class Player implements Cloneable {
    * @return ID
    */
   public int getID(){
-    return ID;
+    return id;
+  }
+
+  public void setID(int id){
+    this.id = id;
   }
   /**
    * Gets the type of player.
@@ -62,6 +74,8 @@ public abstract class Player implements Cloneable {
   public String getPlayerName() {
     return this.playerName;
   }
+
+  public void setPlayerName(String playerName) {this.playerName = playerName;}
 
   /**
    * Gets the hand of the player (the cards in the player's hand).
@@ -138,6 +152,13 @@ public abstract class Player implements Cloneable {
   }
 
   /**
+   * Sets the score.
+   *
+   * @param score The score to set.
+   */
+  public void setScore(int score) {this.score = score;}
+
+  /**
    * Gets the score of the player.
    *
    * @return The score of the player.
@@ -158,4 +179,18 @@ public abstract class Player implements Cloneable {
    * @return The card played.
    */
   public abstract Card playTurn(Game game);
+
+  protected void threadDelay(Game game){
+    if(!(game instanceof GameSimulation)) {
+      try {
+        Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
+      } catch (InterruptedException e) {
+        throw new RuntimeException(e);
+      }
+    }
+  }
+
+  public String toString() {
+    return this.playerName;
+  }
 }

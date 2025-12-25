@@ -3,6 +3,7 @@ package app.GUI;
 import app.Utils;
 import app.game.Card;
 import app.game.ComputerPlayer.GreedyBot;
+import app.game.ComputerPlayer.MCTSPlayer;
 import app.game.Game;
 import app.game.GameEvent;
 import app.game.Player;
@@ -59,7 +60,7 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new GreedyBot();
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer();
     }
     this.game = new Game(players);
     initScoreboard();

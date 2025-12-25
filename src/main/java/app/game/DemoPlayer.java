@@ -13,13 +13,9 @@ public class DemoPlayer extends Player {
 
   @Override
   public Card playTurn(Game game) {
+    threadDelay(game);
     for (Card card : getHand()) {
       if (game.getRuleSet().canPlayCard(game, this, card) || game.isDiscardPhase()) {
-        try {
-          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
-        } catch (InterruptedException e) {
-          throw new RuntimeException(e);
-        }
         return card;
       }
     }

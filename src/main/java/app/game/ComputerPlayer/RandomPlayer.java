@@ -1,4 +1,4 @@
-package app.game.TerminalPlayable;
+package app.game.ComputerPlayer;
 
 import app.game.Card;
 import app.game.Game;
@@ -15,15 +15,10 @@ public class RandomPlayer extends Player {
     }
     @Override
     public Card playTurn(Game game) {
+        threadDelay(game);
         List<Card> legalMoves = new ArrayList<>();
         for (Card card : getHand()) {
             if (game.getRuleSet().canPlayCard(game, this, card) || game.isDiscardPhase()) {
-//        try {
-//          Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
-//        } catch (InterruptedException e) {
-//          throw new RuntimeException(e);
-//        }
-//        System.out.printf("Player %s played card %s\n ", getPlayerName(), card.toString());
                 legalMoves.add(card);
             }
         }

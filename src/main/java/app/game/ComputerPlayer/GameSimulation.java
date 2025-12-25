@@ -4,150 +4,124 @@ import app.game.*;
 import app.game.Game;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class GameSimulation extends Game {
+
+
+    public GameSimulation(Game game) throws CloneNotSupportedException {
+        super(game.getPlayers().clone()); // Call parent constructor with cloned players
+
+        // Copy all Game state
+        this.roundNumber = game.getRoundNumber();
+        this.trickNumber = game.getTrickNumber();
+        this.firstPlayerOffset = game.getFirstPlayerOffset();
+        this.discardPhase = game.isDiscardPhase();
+        this.heartsBroken = game.getHeartsBroken();
+        this.stop = game.isStop();
+
+        // Clone mutable objects
+        this.pile = new ArrayList<>(game.getPile());
+        this.cardTracker = game.getCardTracker().clone();
+        this.ruleSet = game.getRuleSet();
+
+        // Players need special handling since they were already cloned above
+        for (int i = 0; i < game.getPlayers().length; i++) {
+            this.players[i] = game.getPlayers()[i].clone();
+        }
+    }
 
     public GameSimulation(Player[] players) {
         super(players);
     }
 
+
+    @Override
+    public GameSimulation clone() throws CloneNotSupportedException {
+        GameSimulation copy = (GameSimulation) super.clone();
+        copy.cardTracker = this.cardTracker.clone();
+        copy.players = new Player[this.players.length];
+        for (int i = 0; i < this.players.length; i++) {
+            copy.players[i] = this.players[i].clone();
+        }
+        copy.pile = new ArrayList<>(this.pile);
+        return copy;
+    }
+
+
+    //TODO implement a middle trick play
+
     /**
-     * Plays a trick of hearts.
+     * Does nothing. We don't want to emit game events to the GUI during a simulation.
+     *
+     * @param event
      */
     @Override
-    public void playTrick() {
-        this.pile.clear();
+    protected void emitEvent(GameEvent event) {}
 
-        if (this.trickNumber == 0) {
-            // For the first trick, the player with a two of clubs
-            Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
-            for (int i = 0; i < this.players.length; i++) {
-                if (this.players[i].hasCard(twoOfClubs)) {
-                    this.firstPlayerOffset = i;
-                    break;
-                }
-            }
+    /**
+     * Get if a trick is already finished.
+     *
+     * @return boolean
+     */
+    public boolean isTrickFinished() {return this.players.length == this.pile.size();}
+
+    public Player getCurrentPlayerToMove() {return this.players[(firstPlayerOffset + pile.size()) % players.length];}
+
+    /** For GameStateBuilder to advance the game to a desired state.
+     *
+     * @param numCards number of cards to play in a trick and freeze the game after.
+     */
+    public void playPartialTrick(int numCards) {
+        this.pile.clear();
+        // Determine leader if it's the very first trick (2 of Clubs logic)
+        if (this.trickNumber == 0) findPlayerWith2ofC();
+        for (int i = 0; i < numCards; i++) {
+            Player player = this.players[(this.firstPlayerOffset + i) % this.players.length];
+            playCard(player);
         }
-        CardSuit suit = null;
-        // Play the trick
-        for (int i = 0; i < this.players.length; i++) {
-            int currentPlayerIdx = (this.firstPlayerOffset + i) % this.players.length;
+    }
+
+    //TODO i need to rewrite this or maybe i dont even need this
+    protected void finishTrick () {
+        if (this.pile.isEmpty()) playTrick();
+        CardSuit leadingSuit = this.pile.get(0).getSuit();
+        int currentPlayerIdx = (this.firstPlayerOffset + this.pile.size()) % this.players.length;
+        while (this.pile.size() < this.players.length) {
             Player player = this.players[currentPlayerIdx];
             Card playedCard = player.playTurn(this);
-
-            if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
-                System.out.println("Played card " + playedCard);
-                System.out.println("Pile :" + this.pile.toString());
-                System.out.println(this.trickNumber);
-                System.out.println(player.getPlayerName() +" hand: "+player.getHand().toString());
-                List<Card> legalMoves = new ArrayList<>();
-                for (Card c : player.getHand()) {
-                    boolean canPlayC = this.getRuleSet().canPlayCard(this, player, c);
-                    if (canPlayC) legalMoves.add(c);
-                }
-                System.out.println("Legal moves: " + legalMoves.toString());
-                throw new IllegalStateException(
-                        "The player tried to play a card that they do not have or that they cannot play.");
-            }
             player.removeCard(playedCard);
             this.pile.add(playedCard);
-            if (this.pile.size() == 1) suit = this.pile.get(0).getSuit();
             this.cardTracker.updateCard(player, playedCard);
-            this.cardTracker.updateVoidSuit(player, this.players, playedCard, suit);
+            this.cardTracker.updateVoidSuit(player, this.players, playedCard, leadingSuit);
             if (playedCard.getSuit() == CardSuit.HEARTS) {
                 this.heartsBroken = true;
             }
+            currentPlayerIdx = (currentPlayerIdx + 1) % this.players.length;
         }
-        // Gets the player who played the highest card of that suit
-        int highestValue = 0;
-        int winnerIndex = 0;
-        for (int i = 0; i < this.pile.size(); i++) {
-            Card card = this.pile.get(i);
-            if (card.getSuit() != suit) continue;
-            byte value = card.getRank() == CardRank.ACE ? 14 : card.getRank().getValue();
-            if (value <= highestValue) continue;
-            highestValue = value;
-            winnerIndex = (firstPlayerOffset + i) % this.players.length;
-        }
-
-        // Give penalty to the winner of the trick
-        this.players[winnerIndex].getCollectedCards().addAll(this.pile);
-
-//        int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
-//        if (penaltyPoints != 0) {
-//            this.players[winnerIndex].givePenalty(penaltyPoints);
-//        }
-
-        // The winner of the trick is the one to begin in the next trick
-        this.firstPlayerOffset = winnerIndex;
+        determineTrickWinner(leadingSuit);
     }
-    /** Plays a round of hearts. */
-    @Override
-    public void playRound() {
-        this.trickNumber = 0;
-        this.heartsBroken = false;
-        this.cardTracker.clear();
-        this.distributeDeck();
 
-        this.discardPhase = true;
-        // Get the discards
-        ArrayList<ArrayList<Card>> discards = new ArrayList<>();
-        for (Player player : this.players) {
-            ArrayList<Card> playerDiscards = new ArrayList<>();
-            for (int x = 0; x < 3; x++) {
-                if (this.stop) return;
-                Card card = player.playTurn(this);
-                if (!player.hasCard(card))
-                    throw new IllegalStateException(
-                            "The player tried to discard a card that they do not have.");
-                player.removeCard(card);
-                playerDiscards.add(card);
-            }
-            discards.add(playerDiscards);
+    /**
+     * Forces the player to play a card the UCB formula for ISMCTS chooses. Updated the state of the trick.
+     *
+     * @param player player to move
+     * @param card card to play
+     */
+    protected void playCard(Player player, Card card){
+        if (card == null || !this.ruleSet.canPlayCard(this, player, card)) {
+            throw new IllegalStateException(
+                    "The player tried to play a card that they do not have or that they cannot play.");
         }
-
-        // Pass the discards to the next player
-        for (int i = 0; i < this.players.length; i++) {
-            this.players[(i + 1) % this.players.length].addCards(discards.get(i));
-        }
-        this.discardPhase = false;
-
-        while (!this.stop) {
-            this.playTrick();
-            if (this.players[0].getHand().isEmpty()) {
-                break;
+        updateTurn(player, card);
+        if(isTrickFinished()) {
+            determineTrickWinner(this.pile.get(0).getSuit());
+            if(this.trickNumber < 13){
+                this.trickNumber++;
+                this.pile.clear();
             }
-            this.trickNumber++;
         }
     }
-    /** Plays a game of cards. */
-    @Override
-    public void playGame() {
-        this.roundNumber = 0;
-        while (!this.stop) {
-            this.playRound();
-            // Apply penalties at the end of the round
-            for (Player player : this.players) {
-                int penalty = this.ruleSet.getPenalty(this, player);
-//                System.out.println(player.getCollectedCards());
-                player.givePenalty(penalty);
-            }
 
-            // Reset collected cards
-            for (Player player : this.players) {
-                player.clearCollectedCards();
-            }
 
-            if (this.ruleSet.isGameOver(this)) {
-                int[] scores = new int[this.players.length];
-                for (int i = 0; i < this.players.length; i++) {
-                    scores[i] = this.players[i].getScore();
-                }
-                this.stop = true;
-            }
-            this.roundNumber++;
-            if(this.roundNumber == 13) this.stop = true;
-        }
-    }
 }
+

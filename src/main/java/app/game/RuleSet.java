@@ -2,6 +2,7 @@ package app.game;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -50,7 +51,7 @@ public class RuleSet {
     if (game.getPile().isEmpty()) {
       if (game.getTrickNumber() == 0) return card.equals(twoOfClubs);
       if (card.getSuit() == CardSuit.HEARTS)
-        return game.hasHeartsBroken()
+        return game.getHeartsBroken()
             || !this.hasCardMatching(player, c -> c.getSuit() != CardSuit.HEARTS);
       return true;
     }
@@ -64,6 +65,15 @@ public class RuleSet {
     // Players must follow suit whenever possible
     return card.getSuit() == pile.get(0).getSuit()
         || !this.hasCardMatching(player, c -> c.getSuit() == pile.get(0).getSuit());
+  }
+
+  public List<Card> getLegalMoves(Game game, Player playerToMove){
+    Player player = null;
+    for (Player p : game.getPlayers()) {if (p.equals(playerToMove)) {player = p;}}
+    if (player == null) {throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");}
+    List<Card> legalMoves = new ArrayList<>(player.getHand());
+    legalMoves.removeIf(card -> !canPlayCard(game, playerToMove, card));
+    return legalMoves;
   }
 
   /** Checks if the game is over */
@@ -99,9 +109,13 @@ public class RuleSet {
       if (shotTheMoonPlayer != player) {
         return 26;
       }
+      //Since we increment during each trick we need to deduct the points if a player successfully shoots the moon
+      return -26;
+    }
+    else {
       return 0;
-    } else {
-      return player.getCollectedCards().stream().mapToInt(this::getPenalty).sum();
+     // return player.getCollectedCards().stream().mapToInt(this::getPenalty).sum();
     }
   }
+
 }

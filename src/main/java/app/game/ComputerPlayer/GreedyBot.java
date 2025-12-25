@@ -12,11 +12,7 @@ public class GreedyBot extends Player {
 
     @Override
     public Card playTurn(Game game) {
-        try {
-            Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        threadDelay(game);
         Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
         Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
         Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
@@ -161,7 +157,7 @@ public class GreedyBot extends Player {
         }
         /// I'm the first one to move
         //void suit if hearts are not broken
-        if(!game.hasHeartsBroken()){
+        if(!game.getHeartsBroken()){
             Map<CardSuit, Integer> cardSuits = suitCounts(legalMoves);
             int min = Collections.min(cardSuits.values());
             if(cardSuits.containsKey(CardSuit.HEARTS)

@@ -1,10 +1,10 @@
-package computerPlayer;
+package DominikGameTests;
 
 import app.game.ComputerPlayer.GameSimulation;
 import app.game.ComputerPlayer.GreedyBot;
-import app.game.DemoPlayer;
+import app.game.ComputerPlayer.MCTSPlayer;
+import app.game.ComputerPlayer.RandomPlayer;
 import app.game.Player;
-import app.game.TerminalPlayable.RandomPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,7 +14,7 @@ public class GreedyBotTest {
         Player[] players = new Player[4];
         for (int j = 0; j < players.length; j++) {
             Player p;
-            if (j < 1) {p = new DemoPlayer();}
+            if (j < 1) {p = new MCTSPlayer();}
             else {p = new GreedyBot();}
             players[j] = p;
         }

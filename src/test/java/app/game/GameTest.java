@@ -147,10 +147,10 @@ class GameTest {
   }
 
   @Test
-  void testHasHeartsBroken() {
+  void testGetHeartsBroken() {
     Player[] players = {new TestPlayer(PlayerType.HUMAN), new TestPlayer(PlayerType.AI)};
     Game game = new Game(players);
-    assertFalse(game.hasHeartsBroken());
+    assertFalse(game.getHeartsBroken());
   }
 
   @Test
