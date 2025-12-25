@@ -1,8 +1,4 @@
-package app.game.ComputerPlayer;
-
-import app.game.Card;
-import app.game.CardSuit;
-import app.game.Player;
+package app.game;
 
 import java.util.*;
 import java.util.stream.Collectors;

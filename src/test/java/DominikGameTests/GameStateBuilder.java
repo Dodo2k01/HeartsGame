@@ -1,8 +1,7 @@
 package DominikGameTests;
 
 import app.game.*;
-import app.game.ComputerPlayer.Determinize;
-import app.game.ComputerPlayer.GameSimulation;
+import app.game.GameSimulation;
 import app.game.ComputerPlayer.RandomPlayer;
 
 public class GameStateBuilder {

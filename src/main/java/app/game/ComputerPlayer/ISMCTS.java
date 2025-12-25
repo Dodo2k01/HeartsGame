@@ -1,8 +1,6 @@
 package app.game.ComputerPlayer;
 
-import app.game.Card;
-import app.game.Game;
-import app.game.Player;
+import app.game.*;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -10,9 +8,10 @@ import java.util.List;
 import java.util.Random;
 
 public class ISMCTS {
-    private int itermax = 100;
+    private int itermax = 5000;
     private double explorationConstant = 0.7;
     private final Random rnd = new Random();
+    private int threadCount = Runtime.getRuntime().availableProcessors();
 
     public ISMCTS() {}
 

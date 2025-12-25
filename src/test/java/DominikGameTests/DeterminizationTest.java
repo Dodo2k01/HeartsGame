@@ -2,9 +2,9 @@ package DominikGameTests;
 
 import app.game.Card;
 import app.game.CardSuit;
-import app.game.ComputerPlayer.CardTracker;
-import app.game.ComputerPlayer.Determinize;
-import app.game.ComputerPlayer.GameSimulation;
+import app.game.CardTracker;
+import app.game.Determinize;
+import app.game.GameSimulation;
 import app.game.ComputerPlayer.RandomPlayer;
 import app.game.Player;
 

@@ -1,7 +1,4 @@
-package app.game.ComputerPlayer;
-
-import app.game.*;
-import app.game.Game;
+package app.game;
 
 import java.util.ArrayList;
 
@@ -107,7 +104,7 @@ public class GameSimulation extends Game {
      * @param player player to move
      * @param card card to play
      */
-    protected void playCard(Player player, Card card){
+    public void playCard(Player player, Card card){
         if (card == null || !this.ruleSet.canPlayCard(this, player, card)) {
             throw new IllegalStateException(
                     "The player tried to play a card that they do not have or that they cannot play.");

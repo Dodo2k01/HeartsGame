@@ -1,6 +1,8 @@
-package app.game.ComputerPlayer;
+package app.game;
 
-import app.game.*;
+import app.game.ComputerPlayer.PlayerFactory;
+import app.game.ComputerPlayer.RandomPlayer;
+import app.game.ComputerPlayer.Utils;
 
 import java.util.*;
 

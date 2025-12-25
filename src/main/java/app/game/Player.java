@@ -1,7 +1,5 @@
 package app.game;
 
-import app.game.ComputerPlayer.GameSimulation;
-
 import java.util.ArrayList;
 import java.util.Random;
 
