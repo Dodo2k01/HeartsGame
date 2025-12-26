@@ -1,7 +1,7 @@
 package app.game.MonteCarlo;
 
 import app.game.Card;
-import app.game.Game;
+import app.game.GameState.Game;
 import app.game.Player;
 import app.game.RuleSet;
 import java.util.Random;

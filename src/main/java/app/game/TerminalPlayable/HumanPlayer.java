@@ -1,7 +1,7 @@
 package app.game.TerminalPlayable;
 
 import app.game.*;
-import app.game.Game;
+import app.game.GameState.Game;
 
 import java.util.List;
 import java.util.Scanner;

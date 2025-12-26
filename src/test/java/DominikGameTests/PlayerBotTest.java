@@ -1,10 +1,9 @@
 package DominikGameTests;
 
-import app.game.ComputerPlayer.PlayerFactory;
-import app.game.ComputerPlayer.RandomPlayer;
-import app.game.GameSimulation;
-import app.game.ComputerPlayer.GreedyBot;
-import app.game.ComputerPlayer.MCTSPlayer;
+import app.game.PlayerFactory;
+import app.game.GameState.GameSimulation;
+import app.game.RuleBasedPlayer;
+import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.Player;
 
 import java.time.LocalDateTime;
@@ -21,12 +20,12 @@ public class PlayerBotTest {
         this.playerFactory = playerFactory;
     }
 
-    public void test(int numberGames, PlayerFactory playerFactory) {
+    public void test(int numberGames, PlayerFactory playerFactoryOpponents) {
         //Comparing vs random player
         Player[] players = new Player[4];
         for (int j = 0; j < players.length; j++) {
             if (j<1) players[j] = this.playerFactory.createPlayer();
-            else players[j] = playerFactory.createPlayer();
+            else players[j] = playerFactoryOpponents.createPlayer();
         }
 
         Map<Player, Integer> playersScoresRandom = new HashMap<>();
@@ -64,6 +63,6 @@ public class PlayerBotTest {
 
     public static void main(String[] args) {
         PlayerBotTest testRandom = new PlayerBotTest(MCTSPlayer::new);
-        testRandom.test(10, GreedyBot::new);
+        testRandom.test(1, RuleBasedPlayer::new);
     }
 }

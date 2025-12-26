@@ -1,7 +1,7 @@
-package app.game.ComputerPlayer;
+package app.game.ISMCTSPlayer;
 
 import app.game.Card;
-import app.game.Game;
+import app.game.GameState.Game;
 import app.game.Player;
 
 import java.util.ArrayList;

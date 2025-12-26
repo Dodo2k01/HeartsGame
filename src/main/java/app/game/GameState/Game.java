@@ -1,5 +1,6 @@
-package app.game;
+package app.game.GameState;
 
+import app.game.*;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
@@ -25,9 +26,6 @@ public class Game implements Cloneable {
     this.players = players;
   }
 
-  //TODO there is a critical but with player access in card tracker. I clone the card tracker
-  // with the old players but then query them with the old ones. To solve this it's good to
-  // use playerID in the Maps instead
   @Override
   public Game clone() throws CloneNotSupportedException {
     Game copy = (Game) super.clone();
@@ -41,28 +39,9 @@ public class Game implements Cloneable {
 
   public boolean isStop(){return this.stop;}
 
-  /**
-   * For simulation set-up purposes. Replaces the human players with Computer players
-   * to simulate possible moves
-   * @param idx index of a human player
-   * @param player Computer player I want to replace the human player with
-   */
-  public void setPlayer(int idx, Player player) {
-    this.players[idx] = player;
-  }
-
-
-  public void setRoundNumber(int roundNumber) {
-    this.roundNumber = roundNumber;
-  }
+  public void setRoundNumber(int roundNumber) {this.roundNumber = roundNumber;}
 
   public void setTrickNumber(int trickNumber) {this.trickNumber = trickNumber;}
-
-  public void setFirstPlayerOffset(int firstPlayerOffset) {this.firstPlayerOffset = firstPlayerOffset;}
-
-  public void setDiscardPhase(boolean discardPhase) {this.discardPhase = discardPhase;}
-
-  public void setHeartsBroken(boolean heartsBroken) {this.heartsBroken = heartsBroken;}
 
   /**
    * Returns an Observable stream of {@link GameEvent} representing state changes in the game.
@@ -90,9 +69,7 @@ public class Game implements Cloneable {
    *
    * @return The list of players playing the game.
    */
-  public Player[] getPlayers() {
-    return this.players;
-  }
+  public Player[] getPlayers() {return this.players;}
 
   /**
    * Get the pile of cards on the table, with the last element being the most recent (top) card.
@@ -215,7 +192,7 @@ public class Game implements Cloneable {
     determineTrickWinner(this.pile.getFirst().getSuit());
   }
 
-  protected void playCard(Player player){
+  public void playCard(Player player){
     Card playedCard = player.playTurn(this);
     if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
       throw new IllegalStateException(
@@ -235,7 +212,7 @@ public class Game implements Cloneable {
     emitEvent(new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
   }
 
-  protected void findPlayerWith2ofC() {
+  public void findPlayerWith2ofC() {
     // For the first trick, the player with a two of clubs
     Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
     for (int i = 0; i < this.players.length; i++) {
@@ -296,8 +273,7 @@ public class Game implements Cloneable {
   public void resetForNewRound() {
     this.trickNumber = 0;
     this.heartsBroken = false;
-    this.cardTracker.clear();
-    for (Player p : this.players) this.cardTracker.update(p);
+    this.cardTracker.resetBeforeRound(this.players);
 
     if(Arrays.stream(this.players).allMatch(player -> player.getHand().isEmpty())) {
       this.distributeDeck();

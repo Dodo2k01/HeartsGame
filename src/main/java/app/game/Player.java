@@ -1,5 +1,8 @@
 package app.game;
 
+import app.game.GameState.Game;
+import app.game.GameState.GameSimulation;
+
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -52,9 +55,15 @@ public abstract class Player implements Cloneable {
     return id;
   }
 
+  /**
+   * ID is used for equals method thus we need to adjust the clone ID to match the original one.
+   *
+   * @param id id of a player
+   */
   public void setID(int id){
     this.id = id;
   }
+
   /**
    * Gets the type of player.
    *
@@ -178,6 +187,11 @@ public abstract class Player implements Cloneable {
    */
   public abstract Card playTurn(Game game);
 
+  /**
+   * For the GUI game a small delay for a smoother experience.
+   *
+   * @param game game instance to check if the game is a simulation or the original game.
+   */
   protected void threadDelay(Game game){
     if(!(game instanceof GameSimulation)) {
       try {

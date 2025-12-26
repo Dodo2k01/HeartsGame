@@ -1,6 +1,7 @@
-package app.game.ComputerPlayer;
+package app.game.ISMCTSPlayer;
 
 import app.game.*;
+import app.game.GameState.Game;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,6 +14,7 @@ public class MCTSPlayer extends Player {
 
     @Override
     public Card playTurn(Game game) {
+        threadDelay(game);
         Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
         Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
         Card KofS = new Card(CardSuit.SPADES, CardRank.KING);

@@ -1,12 +1,12 @@
-package app.game.ComputerPlayer;
+package app.game;
 
-import app.game.*;
+import app.game.GameState.Game;
 
 import java.util.*;
 
-public class GreedyBot extends Player {
+public class RuleBasedPlayer extends Player {
 
-    public GreedyBot() {
+    public RuleBasedPlayer() {
         super(PlayerType.AI);
     }
 
@@ -53,7 +53,7 @@ public class GreedyBot extends Player {
             boolean canPlayC = game.getRuleSet().canPlayCard(game, this, c);
             if (canPlayC) legalMoves.add(c);
         }
-        Utils.sortCards(legalMoves);
+        UtilsCards.sortCards(legalMoves);
         //If just one legal move return the card
         if (legalMoves.size() == 1) {
             return legalMoves.getFirst();
@@ -263,7 +263,7 @@ public class GreedyBot extends Player {
         remainingCards.removeIf(c -> knownCards.contains(c));
         remainingCards.removeIf(c -> c.getSuit() != desiredSuit);
 //        System.out.println(remainingCards);
-        Utils.sortCards(remainingCards);
+        UtilsCards.sortCards(remainingCards);
         return remainingCards;
     }
 }

@@ -1,9 +1,6 @@
-package app.game.ComputerPlayer;
+package app.game;
 
-import app.game.Card;
-import app.game.Game;
-import app.game.Player;
-import app.game.PlayerType;
+import app.game.GameState.Game;
 
 import java.util.ArrayList;
 import java.util.List;

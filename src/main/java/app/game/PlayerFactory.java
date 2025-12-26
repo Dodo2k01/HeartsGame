@@ -1,6 +1,4 @@
-package app.game.ComputerPlayer;
-
-import app.game.Player;
+package app.game;
 
 @FunctionalInterface
 public interface PlayerFactory {

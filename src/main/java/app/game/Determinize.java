@@ -1,8 +1,7 @@
 package app.game;
 
-import app.game.ComputerPlayer.PlayerFactory;
-import app.game.ComputerPlayer.RandomPlayer;
-import app.game.ComputerPlayer.Utils;
+import app.game.GameState.Game;
+import app.game.GameState.GameSimulation;
 
 import java.util.*;
 
@@ -13,11 +12,19 @@ public class Determinize {
         this.game = state;
     }
 
-    public GameSimulation determinize(Player player, PlayerFactory factory) throws CloneNotSupportedException, IllegalStateException {
-        List<Card> deck = Utils.getFullDeck();
+    public GameSimulation determinize(Player player) throws CloneNotSupportedException {
+        return this.determinize(player, null, null);
+    }
+
+    public GameSimulation determinize(Player player, PlayerFactory factoryOthers) throws CloneNotSupportedException {
+        return this.determinize(player, null, factoryOthers);
+    }
+
+    public GameSimulation determinize(Player player,PlayerFactory factoryThis, PlayerFactory factoryOthers) throws CloneNotSupportedException, IllegalStateException {
+        //Get unknown cards to distribute later
+        List<Card> deck = UtilsCards.getFullDeck();
         ArrayList<Card> knownCards = new ArrayList<>(player.getHand());
         for (var l : game.getCardTracker().getPlayedCards().values()){knownCards.addAll(l);}
-
         deck.removeIf(c -> knownCards.stream().anyMatch(card -> card.equals(c)));
 
         GameSimulation determinized = new GameSimulation(game);
@@ -27,35 +34,38 @@ public class Determinize {
 
         for (int i = 0; i < currentPlayers.length; i++) {
             if (currentPlayers[i].equals(player)) {
-                Player playerThis = new RandomPlayer();
-                int id = currentPlayers[i].getID();
-                playerThis.setID(id);
-                String str = currentPlayers[i].getPlayerName();
-                str = str.substring(0, str.length()-1);
-                playerThis.setPlayerName(str + id);
                 if(currentPlayers[i].getHand().isEmpty()) {
-                    throw new IllegalStateException("The player needs cards to determinize");
+                    throw new IllegalStateException(
+                            "There is no point in determinizing the state with this player. Player has no cards.");
                 }
-                playerThis.setHand(new ArrayList<>(currentPlayers[i].getHand()));
-                currentPlayers[i] = playerThis;
+                if (factoryThis != null) {
+                    Player playerTmp = factoryThis.createPlayer();
+                    playerTmp.setID(currentPlayers[i].getID());
+                    String name = currentPlayers[i].getPlayerName();
+                    playerTmp.setPlayerName(name.substring(0, name.length()-1) + currentPlayers[i].getID());
+                    currentPlayers[i] = playerTmp;
+                }
             }
             else {
-                int handSize = currentPlayers[i].getHand().size();
-                Player customPlayer = factory.createPlayer();
-                int id = currentPlayers[i].getID();
-                customPlayer.setID(id);
-                String str = currentPlayers[i].getPlayerName();
-                str = str.substring(0, str.length()-1);
-                customPlayer.setPlayerName(str + id);
-                currentPlayers[i] = customPlayer;
-
-                eligiblePlayers.add(customPlayer);
-                targetSize.put(customPlayer, handSize);
+                Player playerTmp;
+                if (factoryOthers == null) {
+                    playerTmp = currentPlayers[i];
+                }
+                else{
+                    playerTmp = factoryOthers.createPlayer();
+                    playerTmp.setID(currentPlayers[i].getID());
+                    String name = currentPlayers[i].getPlayerName();
+                    playerTmp.setPlayerName(name.substring(0, name.length()-1) + currentPlayers[i].getID());
+                }
+                eligiblePlayers.add(playerTmp);
+                targetSize.put(playerTmp, currentPlayers[i].getHand().size());
+                currentPlayers[i] = playerTmp;
             }
         }
+        //Safe check - theoretically can be removed
         eligiblePlayers.removeIf(p -> p.equals(player));
 
-        //track assignment and domain state
+        //To track assignment and domain state
         Map<Player, List<Card>> assignedCards = new HashMap<>();
         for (Player p : eligiblePlayers) {assignedCards.put(p, new ArrayList<>());}
         Map<Player, List<Card>> possibilities = new HashMap<>();
@@ -73,7 +83,7 @@ public class Determinize {
             Integer count = Math.toIntExact(possibilities.values().stream().flatMap(List::stream).filter(c -> c.equals(c_tmp)).count());
             cardPossibilitiesCounts.put(c_tmp, count);
         }
-//        deck.sort(Comparator.comparingLong(cardDomainCounts::get));
+
         Map<Integer, List<Card>> sameCountCards = new HashMap<>();
         for (var entry : cardPossibilitiesCounts.entrySet()){
             sameCountCards.computeIfAbsent(entry.getValue(), v -> new ArrayList<>()).add(entry.getKey());

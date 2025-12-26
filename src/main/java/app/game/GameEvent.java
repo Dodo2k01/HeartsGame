@@ -1,5 +1,7 @@
 package app.game;
 
+import app.game.GameState.Game;
+
 import java.util.List;
 
 /**

@@ -1,10 +1,6 @@
 package app.game;
 
-import app.game.ComputerPlayer.Utils;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import app.game.GameState.Game;
 
 public class DemoPlayer extends Player {
   public DemoPlayer() {

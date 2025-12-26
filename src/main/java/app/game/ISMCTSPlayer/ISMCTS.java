@@ -1,6 +1,8 @@
-package app.game.ComputerPlayer;
+package app.game.ISMCTSPlayer;
 
 import app.game.*;
+import app.game.GameState.Game;
+import app.game.GameState.GameSimulation;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -11,7 +13,7 @@ public class ISMCTS {
     private int itermax = 5000;
     private double explorationConstant = 0.7;
     private final Random rnd = new Random();
-    private int threadCount = Runtime.getRuntime().availableProcessors();
+//    private int threadCount = Runtime.getRuntime().availableProcessors();
 
     public ISMCTS() {}
 
@@ -30,7 +32,7 @@ public class ISMCTS {
 
         for (int i = 0; i < itermax; i++) {
             Node currentNode = root;
-            GameSimulation state = d.determinize(rootPlayer, RandomPlayer::new);
+            GameSimulation state = d.determinize(rootPlayer);
             Player currentPlayer = state.getCurrentPlayerToMove();
 
             //Node is fully expanded(all children) and not terminal state

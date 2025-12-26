@@ -2,9 +2,8 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
-import app.game.ComputerPlayer.GreedyBot;
-import app.game.ComputerPlayer.MCTSPlayer;
-import app.game.Game;
+import app.game.ISMCTSPlayer.MCTSPlayer;
+import app.game.GameState.Game;
 import app.game.GameEvent;
 import app.game.Player;
 import app.game.PlayerType;

@@ -1,6 +1,6 @@
 package app.game.MonteCarlo;
 
-import app.game.Game;
+import app.game.GameState.Game;
 
 import java.util.ArrayList;
 import java.util.List;

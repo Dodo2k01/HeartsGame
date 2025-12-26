@@ -42,9 +42,13 @@ public class CardTracker implements Cloneable {
         return copy;
     }
 
-    public void update(Player player){
-        this.playedCards.put(player.getID(), new ArrayList<>());
-        this.voidSuits.put(player.getID(), new HashSet<>());
+    public void resetBeforeRound(Player[] players) {
+        this.playedCards.clear();
+        this.voidSuits.clear();
+        for (Player player : players) {
+            this.playedCards.put(player.getID(), new ArrayList<>());
+            this.voidSuits.put(player.getID(), new HashSet<>());
+        }
     }
 
     public void updateCard(Player player, Card playedCard) {
@@ -118,10 +122,5 @@ public class CardTracker implements Cloneable {
                 System.out.println(voidSuits.get(player.getID()));
             }
         }
-    }
-
-    public void clear() {
-        this.playedCards.clear();
-        this.voidSuits.clear();
     }
 }

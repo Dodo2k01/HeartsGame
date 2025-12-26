@@ -4,8 +4,8 @@ import app.game.Card;
 import app.game.CardSuit;
 import app.game.CardTracker;
 import app.game.Determinize;
-import app.game.GameSimulation;
-import app.game.ComputerPlayer.RandomPlayer;
+import app.game.GameState.GameSimulation;
+import app.game.RandomPlayer;
 import app.game.Player;
 
 import org.junit.jupiter.api.Test;

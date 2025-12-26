@@ -2,6 +2,7 @@ package app.game;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import app.game.GameState.Game;
 import org.junit.jupiter.api.Test;
 
 class RuleSetTest {

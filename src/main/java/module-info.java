@@ -14,5 +14,6 @@ module app {
   exports app;
   exports app.GUI;
   exports app.game;
-  exports app.game.ComputerPlayer;
+  exports app.game.ISMCTSPlayer;
+    exports app.game.GameState;
 }

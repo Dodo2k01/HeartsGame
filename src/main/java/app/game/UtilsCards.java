@@ -1,11 +1,8 @@
-package app.game.ComputerPlayer;
-
-import app.game.*;
-import app.game.Game;
+package app.game;
 
 import java.util.*;
 
-public class Utils {
+public class UtilsCards {
     /**
      * Sorts cards from highest to the lowest.
      * (Ace is a special case not following CardRank ordinal)
@@ -20,18 +17,6 @@ public class Utils {
         });
     }
 
-    public static void sortCardsSuits(List<Card> cards){
-        for (CardSuit cs : CardSuit.values()) {
-            List<Card> suit = new ArrayList<>();
-            for (Card c : cards) {
-                if(c.getSuit().equals(cs)){
-                    suit.add(c);
-
-                }
-            }
-
-        }
-    }
     public static List<Card> getFullDeck(){
         ArrayList<Card> deck = new ArrayList<>();
         for (CardSuit suit : CardSuit.values()) {
