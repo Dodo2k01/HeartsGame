@@ -53,7 +53,7 @@ class PlayerTest {
   @Test
   void testGetHandEmpty() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    ArrayList<Card> hand = player.getHand();
+    java.util.List<Card> hand = player.getHand();
     assertNotNull(hand);
     assertTrue(hand.isEmpty());
   }

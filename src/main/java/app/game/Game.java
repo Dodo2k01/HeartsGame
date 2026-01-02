@@ -175,11 +175,18 @@ public class Game implements Cloneable {
         this.trickNumber = 0;
         this.heartsBroken = false;
         distributeDeck();
-        this.discardPhase = true;
-        eventsSubject.onNext(new GameEvent.DiscardStarted(this.roundNumber));
-        this.discards = new ArrayList<>();
-        this.currentPlayerIndex = 0;
-        state = GameState.DISCARDING_INIT_PLAYER;
+
+        if (this.roundNumber % 4 == 3) {
+          this.discardPhase = false;
+          eventsSubject.onNext(new GameEvent.RoundStarted(this.roundNumber));
+          state = GameState.TRICK_START;
+        } else {
+          this.discardPhase = true;
+          eventsSubject.onNext(new GameEvent.DiscardStarted(this.roundNumber));
+          this.discards = new ArrayList<>();
+          this.currentPlayerIndex = 0;
+          state = GameState.DISCARDING_INIT_PLAYER;
+        }
         break;
 
       case DISCARDING_INIT_PLAYER:
@@ -211,8 +218,24 @@ public class Game implements Cloneable {
         break;
 
       case DISCARD_PASSING:
+        int direction = this.roundNumber % 4;
         for (int i = 0; i < this.players.length; i++) {
-          this.players[(i + 1) % this.players.length].addCards(discards.get(i));
+          int targetIndex = 0;
+          switch (direction) {
+            case 0:
+              targetIndex = (i + 1) % this.players.length;
+              break; // Left
+            case 1:
+              targetIndex = (i - 1 + this.players.length) % this.players.length;
+              break; // Right
+            case 2:
+              targetIndex = (i + 2) % this.players.length;
+              break; // Across
+            default:
+              targetIndex = i;
+              break; // Should not happen given ROUND_START logic
+          }
+          this.players[targetIndex].addCards(discards.get(i));
         }
         eventsSubject.onNext(new GameEvent.DiscardEnded(this.roundNumber));
         this.discardPhase = false;
@@ -288,12 +311,12 @@ public class Game implements Cloneable {
         }
 
         // Give penalty to the winner of the trick
-        this.players[winnerIndex].getCollectedCards().addAll(this.pile);
+        this.players[winnerIndex].addCollectedCards(this.pile);
 
+        // Calculate points purely for the event notification, but DO NOT apply them to the player
+        // score yet.
+        // Scores are applied at ROUND_END to allow for Shooting the Moon logic.
         int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
-        if (penaltyPoints != 0) {
-          this.players[winnerIndex].givePenalty(penaltyPoints);
-        }
 
         // The winner of the trick is the one to begin in the next trick
         this.firstPlayerOffset = winnerIndex;

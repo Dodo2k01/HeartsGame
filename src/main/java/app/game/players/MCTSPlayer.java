@@ -19,7 +19,7 @@ public class MCTSPlayer extends Player {
 
   @Override
   public Card playTurn(Game game) {
-    GameTreeSearchable gameTreeSearchable = new GameTreeSearchable(game);
+    GameTreeSearchable gameTreeSearchable = new GameTreeSearchable(game, this);
     return this.mcts.search(gameTreeSearchable);
   }
 }

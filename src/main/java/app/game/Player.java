@@ -1,6 +1,8 @@
 package app.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public abstract class Player implements Cloneable {
   private PlayerType type;
@@ -40,8 +42,8 @@ public abstract class Player implements Cloneable {
    *
    * @return The hand of the player.
    */
-  public ArrayList<Card> getHand() {
-    return this.hand;
+  public List<Card> getHand() {
+    return Collections.unmodifiableList(this.hand);
   }
 
   /**
@@ -49,8 +51,8 @@ public abstract class Player implements Cloneable {
    *
    * @return The collected cards of the player.
    */
-  public ArrayList<Card> getCollectedCards() {
-    return this.collectedCards;
+  public List<Card> getCollectedCards() {
+    return Collections.unmodifiableList(this.collectedCards);
   }
 
   /**
@@ -67,8 +69,17 @@ public abstract class Player implements Cloneable {
    *
    * @param cards The list of cards to add.
    */
-  public void addCards(ArrayList<Card> cards) {
+  public void addCards(List<Card> cards) {
     this.hand.addAll(cards);
+  }
+
+  /**
+   * Adds a list of cards to the player's collected cards.
+   *
+   * @param cards The list of cards to add.
+   */
+  public void addCollectedCards(List<Card> cards) {
+    this.collectedCards.addAll(cards);
   }
 
   /**
@@ -78,6 +89,11 @@ public abstract class Player implements Cloneable {
    */
   public void removeCard(Card card) {
     this.hand.remove(card);
+  }
+
+  /** Clears the player's hand. */
+  public void clearHand() {
+    this.hand.clear();
   }
 
   /**

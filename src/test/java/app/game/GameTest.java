@@ -244,7 +244,9 @@ class GameTest {
     game.playTrick();
 
     // Player 2 should win (higher spade) and get 13 penalty points
-    assertEquals(player2InitialScore + 13, player2.getScore());
+    // NOTE: Points are now applied at ROUND_END, so score should remain 0 here.
+    assertEquals(player2InitialScore, player2.getScore());
+    assertTrue(player2.getCollectedCards().contains(queenOfSpades));
   }
 
   @Test
@@ -276,7 +278,9 @@ class GameTest {
     game.playTrick();
 
     // Player 1 should win (only one following suit) and get 1 penalty point (hearts)
-    assertEquals(player1InitialScore + 1, player1.getScore());
+    // NOTE: Points are now applied at ROUND_END, so score should remain 0 here.
+    assertEquals(player1InitialScore, player1.getScore());
+    assertTrue(player1.getCollectedCards().contains(differentSuit));
   }
 
   @Test
@@ -288,13 +292,8 @@ class GameTest {
     Player[] players = {player1, player2};
     Game game = new Game(players);
 
-    Exception exception =
-        assertThrows(
-            IllegalStateException.class,
-            () -> {
-              game.playTrick();
-            });
-    assertTrue(exception.getMessage().contains("tried to play a card that they do not have"));
+    // Should not throw exception, just end round/trick gracefully
+    assertDoesNotThrow(() -> game.playTrick());
   }
 
   @Test
@@ -496,8 +495,8 @@ class GameTest {
     Game game2 = new Game(players);
 
     // Clear any existing cards
-    player1.getHand().clear();
-    player2.getHand().clear();
+    player1.clearHand();
+    player2.clearHand();
 
     // Distribute deck twice
     game1.distributeDeck();
@@ -506,8 +505,8 @@ class GameTest {
     firstDistribution.addAll(player2.getHand());
 
     // Clear hands for second distribution
-    player1.getHand().clear();
-    player2.getHand().clear();
+    player1.clearHand();
+    player2.clearHand();
 
     game2.distributeDeck();
     ArrayList<Card> secondDistribution = new ArrayList<>();

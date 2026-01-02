@@ -1,6 +1,7 @@
 package app.game;
 
 import app.ml.TreeSearchable;
+import java.util.Collections;
 import java.util.List;
 
 public class GameTreeSearchable implements TreeSearchable<Game, Card> {
@@ -8,7 +9,7 @@ public class GameTreeSearchable implements TreeSearchable<Game, Card> {
   private Game game;
   private String targetPlayer;
 
-  GameTreeSearchable(Game game, Player player) {
+  public GameTreeSearchable(Game game, Player player) {
     this.game = game.clone();
     this.targetPlayer = player.getPlayerName();
   }
@@ -20,17 +21,16 @@ public class GameTreeSearchable implements TreeSearchable<Game, Card> {
 
   @Override
   public List<Card> getChildren(Game node) {
-    
+    return Collections.emptyList();
   }
 
   @Override
   public Game explore(Card card) {
-    
+    return null;
   }
 
   @Override
   public double getScore(Game node) {
     return 0;
   }
-
 }
