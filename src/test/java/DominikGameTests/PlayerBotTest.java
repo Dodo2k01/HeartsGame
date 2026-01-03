@@ -7,6 +7,7 @@ import app.game.PlayerFactory;
 import app.game.GameState.GameSimulation;
 import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.Player;
+import app.game.RuleBased.RuleBasedPlayer;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -62,7 +63,7 @@ public class PlayerBotTest {
     }
 
     public static void main(String[] args) {
-        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(5000, 0.7, Integer.MAX_VALUE, new HeuristicMoveStrategy(0.5)))); //Player 1 vs the rest
-        testRandom.test(1, () -> new MCTSPlayer(new ISMCTS(5000)));
+        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(5000, 0.6))); //Player 1 vs the rest
+        testRandom.test(1, () -> new RuleBasedPlayer());
     }
 }

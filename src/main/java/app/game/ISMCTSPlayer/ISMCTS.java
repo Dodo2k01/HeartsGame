@@ -5,10 +5,8 @@ import app.game.GameState.Game;
 import app.game.GameState.GameSimulation;
 import app.game.ISMCTSPlayer.Strategies.MoveStrategy;
 import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
-import app.game.RuleBased.RuleBasedPlayer;
 
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 //ISMCTS inspired by https://github.com/melvinzhang/ismcts/blob/master/ISMCTS.py#L289
 
