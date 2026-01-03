@@ -9,6 +9,8 @@ import java.util.List;
 
 public class GameSimulation extends Game {
 
+    private boolean ismcts = false;
+
 
     public GameSimulation(Game game) throws CloneNotSupportedException {
         super(game.getPlayers().clone()); // Call parent constructor with cloned players
@@ -45,6 +47,7 @@ public class GameSimulation extends Game {
     @Override
     protected void emitEvent(GameEvent event) {}
 
+
     @Override
     public GameSimulation clone() throws CloneNotSupportedException {
         return (GameSimulation) super.clone();
@@ -60,6 +63,15 @@ public class GameSimulation extends Game {
     public void setRoundNumber(int roundNumber) {this.roundNumber = roundNumber;}
 
     public void setTrickNumber(int trickNumber) {this.trickNumber = trickNumber;}
+
+    public void setIsmcts(boolean ismcts) {this.ismcts = ismcts;}
+
+    @Override
+    protected void updateCardTracker(Player player, Card card) {
+        if (!this.ismcts) {
+            super.updateCardTracker(player, card);
+        }
+    }
 
 
     /**

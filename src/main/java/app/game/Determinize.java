@@ -27,6 +27,7 @@ public class Determinize {
         if (idx == -1) {throw new IllegalStateException("Player not found in the game");}
         else this.myIdx = idx;
         this.game = new GameSimulation(state);
+        this.game.setIsmcts(true);
         this.gameData = this.game.saveState();
         this.player = player;
         long knownCardMaskTmp = 0L;

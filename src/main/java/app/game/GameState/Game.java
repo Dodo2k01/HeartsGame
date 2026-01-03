@@ -225,12 +225,16 @@ public class Game implements Cloneable {
   protected void updateAfterTurn(Player player, Card playedCard){
     player.removeCard(playedCard);
     this.pile.add(playedCard);
-    this.cardTracker.updateCard(player, playedCard);
-    this.cardTracker.updateVoidSuit(player, this.players, playedCard, this.pile.getFirst().getSuit());
+    updateCardTracker(player, playedCard);
     if (playedCard.getSuit() == CardSuit.HEARTS) {
       this.heartsBroken = true;
     }
     emitEvent(new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
+  }
+
+  protected void updateCardTracker(Player player, Card playedCard){
+    this.cardTracker.updateCard(player, playedCard);
+    this.cardTracker.updateVoidSuit(player, this.players, playedCard, this.pile.getFirst().getSuit());
   }
 
   public void findPlayerWith2ofC() {

@@ -32,7 +32,10 @@ public class RuleSet {
   }
 
   private boolean hasCardMatching(Player player, Predicate<Card> predicate) {
-    return player.getHand().stream().anyMatch(predicate);
+    for (Card card : player.getHand()) {
+      if (predicate.test(card)) {return true;}
+    }
+    return false;
   }
 
   /**
@@ -71,10 +74,8 @@ public class RuleSet {
   }
 
   public List<Card> getLegalMoves(Game game, Player playerToMove){
-    Player player = null;
-    for (Player p : game.getPlayers()) {if (p.equals(playerToMove)) {player = p;}}
-    if (player == null) {throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");}
-    List<Card> legalMoves = new ArrayList<>(player.getHand());
+    if (playerToMove == null) {throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");}
+    List<Card> legalMoves = new ArrayList<>(playerToMove.getHand());
     legalMoves.removeIf(card -> !this.canPlayCard(game, playerToMove, card));
     return legalMoves;
   }

@@ -90,45 +90,41 @@ public class ISMCTS {
 
         for (int i = 0; i < itermax; i++) {
             GameSimulation state = d.determinize();
-            for(int j = 0; j<10; j++){
-                Node currentNode = root;
-                GameSimulation rolloutState = state.clone();
-                Player currentPlayer = rolloutState.getCurrentPlayerToMove();
-                //Node is fully expanded(all children) and not terminal state
-                while (currentNode.getUntriedCards(rolloutState.getRuleSet().getLegalMoves(rolloutState, currentPlayer)).isEmpty()
-                        && !currentNode.getChildNodes().isEmpty()) {
-                    var legalMoves = rolloutState.getRuleSet().getLegalMoves(rolloutState, currentPlayer);
-                    Node nextNode = currentNode.selectChildUCB(legalMoves, explorationConstant);
-                    if (nextNode == null) break;
-                    currentNode = nextNode;
-                    Card chosenCard = currentNode.getMove();
-                    rolloutState.playCard(currentPlayer, chosenCard);
-                    currentPlayer = rolloutState.getCurrentPlayerToMove();
-                }
-                //Expand
-                List<Card> untriedMoves = currentNode.getUntriedCards(rolloutState.getRuleSet().getLegalMoves(rolloutState, currentPlayer));
+            Node currentNode = root;
+            Player currentPlayer = state.getCurrentPlayerToMove();
+            //Node is fully expanded(all children) and not terminal state
+            while (currentNode.getUntriedCards(state.getRuleSet().getLegalMoves(state, currentPlayer)).isEmpty()
+                    && !currentNode.getChildNodes().isEmpty()) {
+                var legalMoves = state.getRuleSet().getLegalMoves(state, currentPlayer);
+                Node nextNode = currentNode.selectChildUCB(legalMoves, explorationConstant);
+                if (nextNode == null) break;
+                currentNode = nextNode;
+                Card chosenCard = currentNode.getMove();
+                state.playCard(currentPlayer, chosenCard);
+                currentPlayer = state.getCurrentPlayerToMove();
+            }
+            //Expand
+            List<Card> untriedMoves = currentNode.getUntriedCards(state.getRuleSet().getLegalMoves(state, currentPlayer));
 
-                if (!untriedMoves.isEmpty()) {
-                    Card chosenCard = rolloutStrategy.pickCard(rolloutState, currentPlayer, untriedMoves);
-                    rolloutState.playCard(currentPlayer, chosenCard);
-                    currentNode = currentNode.addChild(chosenCard, currentPlayer);
-                    currentPlayer = rolloutState.getCurrentPlayerToMove();
-                }
-
-                //Simulate randomly the beginning from the last known state
-                while(Arrays.stream(rolloutState.getPlayers()).anyMatch(p -> !p.getHand().isEmpty())) {
-                    var legalMoves = rolloutState.getRuleSet().getLegalMoves(rolloutState, currentPlayer);
-                    var chosenCard = rolloutStrategy.pickCard(rolloutState, currentPlayer, legalMoves);
-                    rolloutState.playCard(currentPlayer, chosenCard);
-                    currentPlayer = rolloutState.getCurrentPlayerToMove();
-                }
-                while (currentNode != null){
-                    currentNode.update(rolloutState);
-                    if (currentNode.getParent() == null) {break;}
-                    currentNode = currentNode.getParent();
-                }
+            if (!untriedMoves.isEmpty()) {
+                Card chosenCard = rolloutStrategy.pickCard(state, currentPlayer, untriedMoves);
+                state.playCard(currentPlayer, chosenCard);
+                currentNode = currentNode.addChild(chosenCard, currentPlayer);
+                currentPlayer = state.getCurrentPlayerToMove();
             }
 
+            //Simulate randomly the beginning from the last known state
+            while(Arrays.stream(state.getPlayers()).anyMatch(p -> !p.getHand().isEmpty())) {
+                var legalMoves = state.getRuleSet().getLegalMoves(state, currentPlayer);
+                var chosenCard = rolloutStrategy.pickCard(state, currentPlayer, legalMoves);
+                state.playCard(currentPlayer, chosenCard);
+                currentPlayer = state.getCurrentPlayerToMove();
+            }
+            while (currentNode != null){
+                currentNode.update(state);
+                if (currentNode.getParent() == null) {break;}
+                currentNode = currentNode.getParent();
+            }
         }
 
         /*

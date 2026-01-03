@@ -135,26 +135,44 @@ public class CardTracker implements Cloneable {
 
     //It only works correctly for a full deck of 52 cards
     public void updateVoidSuit(Player player, Player[] players, Card playedCard, CardSuit leadingSuit) {
-        if(playedCard.getSuit() != leadingSuit) {
+        if (playedCard.getSuit() != leadingSuit) {
             this.voidSuits.computeIfAbsent(player.getID(), k -> new HashSet<>()).add(leadingSuit);
         }
-        if(player.getHand().isEmpty()) return;
-        for(CardSuit cs : CardSuit.values()) {
-            long playerSuitCount = player.getHand().stream().filter( c -> c.getSuit() == cs).count();
-            long playedSuitCount = this.playedCards.values().stream().flatMap(List::stream).filter( c -> c.getSuit() == cs).count();
-            if (playedSuitCount==13) {
-                for(Player p : players) {
-                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
-                }
+        List<Card> knownCards = this.getKnownCards(player);
+        int count = 0;
+        for (Card card : knownCards) {
+            if (card.getSuit() == leadingSuit) {
+                count++;
             }
-            else if((13-playedSuitCount)==playerSuitCount) {
-                for(Player p : players) {
-                    if(p.equals(player)) continue;
-                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
+            if (count == 13) {
+                for (Player p : players) {
+                    if (p.equals(player)) {
+                        continue;
+                    }
+                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(leadingSuit);
                 }
+                break;
             }
         }
     }
+//        if(player.getHand().isEmpty()) return;
+//        for(CardSuit cs : CardSuit.values()) {
+//            long playerSuitCount = player.getHand().stream().filter( c -> c.getSuit() == cs).count();
+//            long playedSuitCount = this.playedCards.values().stream().flatMap(List::stream).filter( c -> c.getSuit() == cs).count();
+//            if (playedSuitCount==13) {
+//                for(Player p : players) {
+//                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
+//                }
+//            }
+//            else if((13-playedSuitCount)==playerSuitCount) {
+//                for(Player p : players) {
+//                    if(p.equals(player)) continue;
+//                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
+//                }
+//            }
+//        }
+
+
 
     /**
      * List of all played cards in a round.
