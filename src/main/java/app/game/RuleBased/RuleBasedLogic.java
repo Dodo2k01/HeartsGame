@@ -1,63 +1,30 @@
-package app.game;
+package app.game.RuleBased;
 
+import app.game.*;
 import app.game.GameState.Game;
 
 import java.util.*;
 
-public class RuleBasedPlayer extends Player {
+public class RuleBasedLogic {
 
-    public RuleBasedPlayer() {
-        super(PlayerType.AI);
-    }
-
-    @Override
-    public Card playTurn(Game game) {
-        threadDelay(game);
-        Card QofS = new Card(CardSuit.SPADES, CardRank.QUEEN);
-        Card AofS = new Card(CardSuit.SPADES, CardRank.ACE);
-        Card KofS = new Card(CardSuit.SPADES, CardRank.KING);
-        boolean unseenQofS = remainingCardsSuit(game, CardSuit.SPADES).stream().anyMatch(QofS::equals);
-        if(game.isDiscardPhase()){
-            //Get rid of the possibility of taking QofS, therefore discard QofS or higher Spades if exist
-            for (Card c : this.getHand()) {
-                if (c.equals(QofS)) return c;
-            }
-            for (Card c : this.getHand()) {
-                if (c.equals(AofS)) return c;
-            }
-            for (Card c : this.getHand()) {
-                if (c.equals(KofS)) return c;
-            }
-
-            //If few cards (<=3) of one suit discard suit,
-            // so then bot can not follow the suit and discard penalty cards
-            Map<CardSuit, Integer> suitCounts = suitCounts(this.getHand());
-            int min = Collections.min(suitCounts.values());
-            if(min<=3) {
-                for (var c : this.getHand()) {
-                    if (suitCounts.get(c.getSuit()) == min) {return c;}
-                }
-            }
-
-            //Discard high hearts
-            for (Card c : this.getHand()) {
-                if (c.getSuit().equals(CardSuit.HEARTS)) return c;
-            }
-            //if no hearts just discard high cards
-            for (Card c : this.getHand()) {
-                return c;
-            }
+    /**
+     * Picks a card to play using heuristic. It pick from a subset of legal moves of a player.
+     *
+     * @param game game state we are in.
+     * @param playerToMove player that needs to pick a card to play.
+     * @param moves moves always needs to contain a subset of legal cards that a player can play. Else throws an exception
+     * @return a card chosen by the heuristics.
+     */
+    public static Card pickCard(Game game, Player playerToMove, List<Card> moves){
+        if(!new HashSet<>(game.getRuleSet().getLegalMoves(game, playerToMove)).containsAll(moves)){
+            throw new IllegalArgumentException("Player " + playerToMove + " passed moves illegal to play!");
         }
-        List<Card> legalMoves = new ArrayList<>();
-        for (Card c : this.getHand()) {
-            boolean canPlayC = game.getRuleSet().canPlayCard(game, this, c);
-            if (canPlayC) legalMoves.add(c);
-        }
+        Card QofS = Card.get(CardSuit.SPADES, CardRank.QUEEN);
+        Card AofS = Card.get(CardSuit.SPADES, CardRank.ACE);
+        Card KofS = Card.get(CardSuit.SPADES, CardRank.KING);
+        boolean unseenQofS = game.getCardTracker().getRemainingCardsSuit(CardSuit.SPADES, playerToMove).contains(QofS);
+        List<Card> legalMoves = new ArrayList<>(moves);
         UtilsCards.sortCards(legalMoves);
-        //If just one legal move return the card
-        if (legalMoves.size() == 1) {
-            return legalMoves.getFirst();
-        }
         //logic for when I'm not the first player
         if (!game.getPile().isEmpty()) {
             CardSuit leadingSuit = game.getPile().getFirst().getSuit();
@@ -100,7 +67,7 @@ public class RuleBasedPlayer extends Player {
                 }
                 //CASE 2 HEARTS
                 if (leadingSuit == CardSuit.HEARTS) {
-                    List<Player> playersToMove = getPlayersToMove(game);
+                    List<Player> playersToMove = game.getPlayersToMove();
                     if (playersToMove.isEmpty()) { //this means I'm the last player to move
                         var pile = game.getPile();
                         int highestRank = 0;
@@ -119,7 +86,7 @@ public class RuleBasedPlayer extends Player {
                         }
                     }
 
-                    int dangerThreshold = computeDangerThreshold(game, leadingSuit);
+                    int dangerThreshold = computeDangerThreshold(game, leadingSuit, playerToMove);
                     for (Card c : legalMoves) {
                         int myVal = c.getRank()==CardRank.ACE ? 14 : c.getRank().getValue(); // Handle Ace=14 logic here
                         if (myVal < dangerThreshold) {
@@ -128,7 +95,7 @@ public class RuleBasedPlayer extends Player {
                     }
                 }
                 //QofS gone and leadingSuit == Spades or Diamonds or Clubs
-                int dangerThreshold = computeDangerThreshold(game, leadingSuit);
+                int dangerThreshold = computeDangerThreshold(game, leadingSuit, playerToMove);
                 for (Card c : legalMoves) {
                     int myVal = c.getRank().getValue() == 1 ? 14 : c.getRank().getValue();
                     if (myVal < dangerThreshold) {
@@ -141,7 +108,7 @@ public class RuleBasedPlayer extends Player {
             /// Rest of the logic for NOT following the suit
             //get rid of QofS if possible
             for (Card c : legalMoves) {
-                if(c.equals(new Card(CardSuit.SPADES, CardRank.QUEEN))) {return c;}
+                if(c.equals(Card.get(CardSuit.SPADES, CardRank.QUEEN))) {return c;}
             }
             //get rid of hearts if possible
             for (Card c : legalMoves) {
@@ -149,7 +116,7 @@ public class RuleBasedPlayer extends Player {
                     return c;}
             }
             //void a suit. im computing which suit is the least cards
-            Map<CardSuit, Integer> suitCounts = suitCounts(legalMoves);
+            Map<CardSuit, Integer> suitCounts = UtilsCards.suitCounts(legalMoves);
             int min = Collections.min(suitCounts.values());
             for(var c : legalMoves){
                 if(suitCounts.get(c.getSuit()) == min) {return c;}
@@ -158,7 +125,7 @@ public class RuleBasedPlayer extends Player {
         /// I'm the first one to move
         //void suit if hearts are not broken
         if(!game.getHeartsBroken()){
-            Map<CardSuit, Integer> cardSuits = suitCounts(legalMoves);
+            Map<CardSuit, Integer> cardSuits = UtilsCards.suitCounts(legalMoves);
             int min = Collections.min(cardSuits.values());
             if(cardSuits.containsKey(CardSuit.HEARTS)
                     && cardSuits.get(CardSuit.HEARTS) == min
@@ -194,8 +161,18 @@ public class RuleBasedPlayer extends Player {
         return legalMoves.getLast();
     }
 
-    private int computeDangerThreshold(Game game, CardSuit suit) {
-        List<Card> remCards = remainingCardsSuit(game, suit);
+    /**
+     * Returns the highest value of a Card that can be played not to take the trick.
+     *
+     * @param game game
+     * @param suit which suit we are interested in
+     * @param playerToMove player to move
+     * @return val of the highest card we can play and not take the trick
+     */
+    private static int computeDangerThreshold(Game game, CardSuit suit, Player playerToMove) {
+        //Remaining cards in a game that I don't see
+        List<Card> remCards = game.getCardTracker().getRemainingCardsSuit(suit, playerToMove);
+
         int dangerThreshold = remCards.isEmpty() ? Integer.MAX_VALUE : remCards.getFirst().getRank().getValue();
         if (dangerThreshold == 1) dangerThreshold = 14; //ACE case
         for (Card c : game.getPile()) {
@@ -207,63 +184,40 @@ public class RuleBasedPlayer extends Player {
         }
         return dangerThreshold;
     }
-    /**
-     * Returns the counts of a suits given a list of cards
-     *
-     * @return Map key = count, value = CardSuit
-     */
-    private Map<CardSuit, Integer> suitCounts(List<Card> cards) {
-        Map<CardSuit, Integer> suitCounts = new HashMap<>();
-        for(CardSuit s : CardSuit.values()) {
-            int count = 0;
-            for(Card c : cards) {
-                if(c.getSuit().equals(s)) {count++;}
-            }
-            if (count == 0) continue;
-            suitCounts.put(s, count);
+
+    public static Card chooseDiscardRuleBased(Player playerToMove) {
+        if (playerToMove.getHand().isEmpty()) {
+            throw new IllegalStateException("Cannot choose discard card based on empty hand!");
         }
-        return suitCounts;
-    }
+        //Get rid of the possibility of taking QofS, therefore discard QofS or higher Spades if exist
+        Card QofS = Card.get(CardSuit.SPADES, CardRank.QUEEN);
+        Card AofS = Card.get(CardSuit.SPADES, CardRank.ACE);
+        Card KofS = Card.get(CardSuit.SPADES, CardRank.KING);
+        var hand = new ArrayList<>(playerToMove.getHand());
+        if (hand.contains(QofS)) {return QofS;}
+        if (hand.contains(AofS)) {return AofS;}
+        if (hand.contains(KofS)) {return KofS;}
 
-    /**
-     * Gets all the players that will play a card after me in a trick
-     * @param game current game state
-     * @return List of Player to move after me
-     */
-    private List<Player> getPlayersToMove(Game game) {
-        List<Player> playersToMove = new ArrayList<>();
-        Player[] players = game.getPlayers();
-        int n = players.length;
-        int myIdx = (game.getFirstPlayerOffset() + game.getPile().size()) % n;
-        int remainingPlayers = game.getPlayers().length - game.getPile().size() - 1;
-        for(int i = 1; i <= remainingPlayers; i++) {
-            playersToMove.add(players[(myIdx+i) % n]);
-        }
-        return playersToMove;
-    }
-
-
-    /**
-     * Gets all the unused cards of a specified suit and returns them sorted from highest to lowest
-     * @param game current game state
-     * @param desiredSuit suit we filter for and sort
-     * @return List<Cards> of desired suit from highest to lowest remaining in the game
-     * (this.hand cards are excluded)
-     */
-    private List<Card> remainingCardsSuit(Game game, CardSuit desiredSuit) {
-        ArrayList<Card> remainingCards = new ArrayList<>();
-        for (CardSuit suit : CardSuit.values()) {
-            for (CardRank rank : CardRank.values()) {
-                remainingCards.add(new Card(suit, rank));
+        //If few cards (<=3) of one suit discard suit,
+        // so then bot can not follow the suit and discard penalty cards
+        Map<CardSuit, Integer> suitCounts = UtilsCards.suitCounts(playerToMove.getHand());
+        int min = Collections.min(suitCounts.values());
+        if(min<=3) {
+            for (var c : playerToMove.getHand()) {
+                if (suitCounts.get(c.getSuit()) == min) {return c;}
             }
         }
-        ArrayList<Card> knownCards = new ArrayList<>(this.getHand());
-        for (var l : game.getCardTracker().getPlayedCards().values()){knownCards.addAll(l);}
-//        System.out.println(knownCards);
-        remainingCards.removeIf(c -> knownCards.contains(c));
-        remainingCards.removeIf(c -> c.getSuit() != desiredSuit);
-//        System.out.println(remainingCards);
-        UtilsCards.sortCards(remainingCards);
-        return remainingCards;
+
+        //Discard high hearts
+        for (Card c : playerToMove.getHand()) {
+            int cardVal = c.getRank()==CardRank.ACE ? 14 : c.getRank().getValue();
+            if (c.getSuit().equals(CardSuit.HEARTS) && cardVal > 7) return c;
+        }
+        //if no hearts just discard high cards
+        for (Card c : playerToMove.getHand()) {
+            return c;
+        }
+        //If no card to discard return null -> means there was some bug
+        return null;
     }
 }

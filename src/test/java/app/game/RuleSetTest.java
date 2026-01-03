@@ -10,7 +10,7 @@ class RuleSetTest {
   @Test
   void testGetPenaltyQueenOfSpades() {
     RuleSet ruleSet = new RuleSet();
-    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
+    Card queenOfSpades = Card.get(CardSuit.SPADES, CardRank.QUEEN);
 
     assertEquals(13, ruleSet.getPenalty(queenOfSpades));
   }
@@ -20,19 +20,19 @@ class RuleSetTest {
     RuleSet ruleSet = new RuleSet();
 
     // Test all hearts cards
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.ACE)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.TWO)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.THREE)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.FOUR)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.FIVE)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.SIX)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.SEVEN)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.EIGHT)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.NINE)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.TEN)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.JACK)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.QUEEN)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.KING)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.ACE)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.TWO)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.THREE)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.FOUR)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.FIVE)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.SIX)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.SEVEN)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.EIGHT)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.NINE)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.TEN)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.JACK)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.QUEEN)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.KING)));
   }
 
   @Test
@@ -40,22 +40,22 @@ class RuleSetTest {
     RuleSet ruleSet = new RuleSet();
 
     // Test spades cards (except Queen)
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.TWO)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.JACK)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.KING)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.TWO)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.JACK)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.KING)));
 
     // Test diamonds cards
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.FIVE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.QUEEN)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.KING)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.FIVE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.QUEEN)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.KING)));
 
     // Test clubs cards
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.SEVEN)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.QUEEN)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.KING)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.SEVEN)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.QUEEN)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.KING)));
   }
 
   @Test
@@ -63,11 +63,11 @@ class RuleSetTest {
     RuleSet ruleSet = new RuleSet();
 
     // Test Queen of each suit
-    assertEquals(13, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.QUEEN))); // Special case
+    assertEquals(13, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.QUEEN))); // Special case
     assertEquals(
-        1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.QUEEN))); // Hearts penalty
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.QUEEN))); // No penalty
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.QUEEN))); // No penalty
+        1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.QUEEN))); // Hearts penalty
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.QUEEN))); // No penalty
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.QUEEN))); // No penalty
   }
 
   @Test
@@ -75,11 +75,11 @@ class RuleSetTest {
     RuleSet ruleSet = new RuleSet();
 
     // Test some specific combinations to ensure logic is correct
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.SPADES, CardRank.KING)));
-    assertEquals(1, ruleSet.getPenalty(new Card(CardSuit.HEARTS, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.DIAMONDS, CardRank.ACE)));
-    assertEquals(0, ruleSet.getPenalty(new Card(CardSuit.CLUBS, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.SPADES, CardRank.KING)));
+    assertEquals(1, ruleSet.getPenalty(Card.get(CardSuit.HEARTS, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.DIAMONDS, CardRank.ACE)));
+    assertEquals(0, ruleSet.getPenalty(Card.get(CardSuit.CLUBS, CardRank.ACE)));
   }
 
   // Helper class to create concrete Player instances for testing
@@ -100,8 +100,8 @@ class RuleSetTest {
   void testCanPlayCardFirstRoundTwoOfClubs() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
-    Card otherCard = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
+    Card otherCard = Card.get(CardSuit.HEARTS, CardRank.ACE);
 
     player.addCard(twoOfClubs);
     player.addCard(otherCard);
@@ -118,7 +118,7 @@ class RuleSetTest {
   void testCanPlayCardPlayerDoesNotHaveCard() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card card = Card.get(CardSuit.HEARTS, CardRank.ACE);
 
     Player[] players = {player, new TestPlayer(PlayerType.AI)};
     Game game = new Game(players);
@@ -133,9 +133,9 @@ class RuleSetTest {
     TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
-    Card leadCard = new Card(CardSuit.SPADES, CardRank.ACE);
-    Card followCard = new Card(CardSuit.SPADES, CardRank.KING);
-    Card differentSuit = new Card(CardSuit.HEARTS, CardRank.QUEEN);
+    Card leadCard = Card.get(CardSuit.SPADES, CardRank.ACE);
+    Card followCard = Card.get(CardSuit.SPADES, CardRank.KING);
+    Card differentSuit = Card.get(CardSuit.HEARTS, CardRank.QUEEN);
 
     player1.addCard(leadCard);
     player2.addCard(followCard);
@@ -158,8 +158,8 @@ class RuleSetTest {
     TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
-    Card leadCard = new Card(CardSuit.SPADES, CardRank.ACE);
-    Card differentSuit = new Card(CardSuit.HEARTS, CardRank.QUEEN);
+    Card leadCard = Card.get(CardSuit.SPADES, CardRank.ACE);
+    Card differentSuit = Card.get(CardSuit.HEARTS, CardRank.QUEEN);
 
     player1.addCard(leadCard);
     player2.addCard(differentSuit); // Player 2 has no spades
@@ -178,8 +178,8 @@ class RuleSetTest {
   void testCanPlayCardHeartsNotBrokenFirstPlay() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.QUEEN);
-    Card nonHeartsCard = new Card(CardSuit.CLUBS, CardRank.ACE);
+    Card heartsCard = Card.get(CardSuit.HEARTS, CardRank.QUEEN);
+    Card nonHeartsCard = Card.get(CardSuit.CLUBS, CardRank.ACE);
 
     player.addCard(heartsCard);
     player.addCard(nonHeartsCard);
@@ -206,8 +206,8 @@ class RuleSetTest {
   void testCanPlayCardHeartsAllowedWhenBroken() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.THREE);
-    Card nonHeartsCard = new Card(CardSuit.DIAMONDS, CardRank.ACE);
+    Card heartsCard = Card.get(CardSuit.HEARTS, CardRank.THREE);
+    Card nonHeartsCard = Card.get(CardSuit.DIAMONDS, CardRank.ACE);
 
     player.addCard(heartsCard);
     player.addCard(nonHeartsCard);
@@ -236,7 +236,7 @@ class RuleSetTest {
   void testCanPlayCardHeartsAllowedWhenOnlyHearts() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.FIVE);
+    Card heartsCard = Card.get(CardSuit.HEARTS, CardRank.FIVE);
 
     player.addCard(heartsCard);
 
@@ -267,13 +267,13 @@ class RuleSetTest {
     Game game = new Game(players);
 
     // Lead with two of clubs
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
     leader.addCard(twoOfClubs);
     game.getPile().add(twoOfClubs);
 
     // Follower only has penalty cards (hearts and queen of spades)
-    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
-    Card heart = new Card(CardSuit.HEARTS, CardRank.TWO);
+    Card queenOfSpades = Card.get(CardSuit.SPADES, CardRank.QUEEN);
+    Card heart = Card.get(CardSuit.HEARTS, CardRank.TWO);
     follower.addCard(queenOfSpades);
     follower.addCard(heart);
 
@@ -286,9 +286,9 @@ class RuleSetTest {
   void testCanPlayCardPenaltyCardsFirstRound() {
     RuleSet ruleSet = new RuleSet();
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
-    Card heartsCard = new Card(CardSuit.HEARTS, CardRank.ACE);
-    Card safeCard = new Card(CardSuit.CLUBS, CardRank.KING);
+    Card queenOfSpades = Card.get(CardSuit.SPADES, CardRank.QUEEN);
+    Card heartsCard = Card.get(CardSuit.HEARTS, CardRank.ACE);
+    Card safeCard = Card.get(CardSuit.CLUBS, CardRank.KING);
 
     player.addCard(queenOfSpades);
     player.addCard(heartsCard);
@@ -298,7 +298,7 @@ class RuleSetTest {
     Game game = new Game(players);
 
     // Simulate a card already played in first round
-    game.getPile().add(new Card(CardSuit.CLUBS, CardRank.TWO));
+    game.getPile().add(Card.get(CardSuit.CLUBS, CardRank.TWO));
 
     // Cannot play penalty cards in first round unless forced
     assertFalse(ruleSet.canPlayCard(game, player, queenOfSpades));
@@ -363,13 +363,13 @@ class RuleSetTest {
 
     // Shooter collects ALL hearts and the queen of spades
     for (CardRank rank : CardRank.values()) {
-      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+      shooter.getCollectedCards().add(Card.get(CardSuit.HEARTS, rank));
     }
-    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+    shooter.getCollectedCards().add(Card.get(CardSuit.SPADES, CardRank.QUEEN));
 
     // Ensure the other player has at least one non-moon card so they are not (incorrectly)
     // detected as having shot the moon due to empty collection
-    other.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.TWO));
+    other.getCollectedCards().add(Card.get(CardSuit.CLUBS, CardRank.TWO));
 
     // Other player should get 26 penalty points (shot-the-moon rule)
     assertEquals(26, ruleSet.getPenalty(game, other));
@@ -387,12 +387,12 @@ class RuleSetTest {
 
     // Shooter collects ALL hearts and the queen of spades
     for (CardRank rank : CardRank.values()) {
-      shooter.getCollectedCards().add(new Card(CardSuit.HEARTS, rank));
+      shooter.getCollectedCards().add(Card.get(CardSuit.HEARTS, rank));
     }
-    shooter.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+    shooter.getCollectedCards().add(Card.get(CardSuit.SPADES, CardRank.QUEEN));
 
     // Ensure the other player has at least one non-moon card
-    other.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.THREE));
+    other.getCollectedCards().add(Card.get(CardSuit.DIAMONDS, CardRank.THREE));
 
     // Shooter should get 0 (no penalty) when they shot the moon
     assertEquals(0, ruleSet.getPenalty(game, shooter));
@@ -409,15 +409,15 @@ class RuleSetTest {
     Game game = new Game(players);
 
     // p1 collected two hearts and the queen of spades
-    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.TWO));
-    p1.getCollectedCards().add(new Card(CardSuit.HEARTS, CardRank.FIVE));
-    p1.getCollectedCards().add(new Card(CardSuit.SPADES, CardRank.QUEEN));
+    p1.getCollectedCards().add(Card.get(CardSuit.HEARTS, CardRank.TWO));
+    p1.getCollectedCards().add(Card.get(CardSuit.HEARTS, CardRank.FIVE));
+    p1.getCollectedCards().add(Card.get(CardSuit.SPADES, CardRank.QUEEN));
 
     // Add a non-moon card to ensure p1 did NOT shoot the moon
-    p1.getCollectedCards().add(new Card(CardSuit.CLUBS, CardRank.ACE));
+    p1.getCollectedCards().add(Card.get(CardSuit.CLUBS, CardRank.ACE));
 
     // Ensure p2 also has a non-moon card (avoid empty vacuous truth)
-    p2.getCollectedCards().add(new Card(CardSuit.DIAMONDS, CardRank.FOUR));
+    p2.getCollectedCards().add(Card.get(CardSuit.DIAMONDS, CardRank.FOUR));
 
     // No one shot the moon, so penalty should be 1 + 1 + 13 = 15
     assertEquals(15, ruleSet.getPenalty(game, p1));

@@ -94,7 +94,7 @@ public class HumanPlayer extends Player {
 
     // Return the parsed card regardless of whether it's in hand
     // The calling method will check if it's valid
-    return new Card(cardSuit, cardRank);
+    return Card.get(cardSuit, cardRank);
   }
 
   private void displayAllowedCards(Game game) {

@@ -25,8 +25,8 @@ class DeterminizationTest {
         List<GameSimulation> states = buildGameStates();
         for (var s : states) {
             Player player = s.getPlayers()[0];
-            Determinize d = new Determinize(s);
-            var determinized = d.determinize(player, RandomPlayer::new);
+            Determinize d = new Determinize(s,player);
+            var determinized = d.determinize();
             var originalHand = player.getHand();
             var determinizedHand = determinized.getPlayers()[0].getHand();
             assertTrue(originalHand.containsAll(determinizedHand));
@@ -38,8 +38,8 @@ class DeterminizationTest {
         List<GameSimulation> states = buildGameStates();
         for (var s : states) {
             Player player = s.getPlayers()[0];
-            Determinize d = new Determinize(s);
-            GameSimulation determinized = d.determinize(player, RandomPlayer::new);
+            Determinize d = new Determinize(s, player);
+            GameSimulation determinized = d.determinize();
             CardTracker cardTracker = s.getCardTracker();
             Map<Integer, Set<CardSuit>> voidSuits = cardTracker.getVoidSuits();
             for (Player p : determinized.getPlayers()) {
@@ -54,8 +54,8 @@ class DeterminizationTest {
         List<GameSimulation> states = buildGameStates();
         for (var s : states) {
             Player player = s.getPlayers()[0];
-            Determinize d = new Determinize(s);
-            GameSimulation determinized = d.determinize(player, RandomPlayer::new);
+            Determinize d = new Determinize(s, player);
+            GameSimulation determinized = d.determinize();
             CardTracker cardTracker = s.getCardTracker();
             //Store all played cards from the game state
             List<Card> playedCards = new ArrayList<>();
@@ -71,8 +71,8 @@ class DeterminizationTest {
         List<GameSimulation> states = buildGameStates();
         for (var s : states) {
             Player player = s.getPlayers()[0];
-            Determinize d = new Determinize(s);
-            GameSimulation determinized = d.determinize(player, RandomPlayer::new);
+            Determinize d = new Determinize(s, player);
+            GameSimulation determinized = d.determinize();
             for (Player p1 : determinized.getPlayers()) {
                 var hand1 = p1.getHand();
                 for (var p2 : determinized.getPlayers()){

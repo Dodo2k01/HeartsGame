@@ -13,7 +13,7 @@ public class Game implements Cloneable {
   protected boolean discardPhase = false;
   protected boolean heartsBroken = false;
   protected boolean stop = false;
-  protected Player[] players;
+  protected final Player[] players;
   protected ArrayList<Card> pile = new ArrayList<>();
   protected CardTracker cardTracker = new CardTracker();
   protected RuleSet ruleSet = new RuleSet();
@@ -38,10 +38,6 @@ public class Game implements Cloneable {
   }
 
   public boolean isStop(){return this.stop;}
-
-  public void setRoundNumber(int roundNumber) {this.roundNumber = roundNumber;}
-
-  public void setTrickNumber(int trickNumber) {this.trickNumber = trickNumber;}
 
   /**
    * Returns an Observable stream of {@link GameEvent} representing state changes in the game.
@@ -136,12 +132,37 @@ public class Game implements Cloneable {
     return this.ruleSet;
   }
 
+  /**
+   * Gets the player that should make the move next
+   *
+   * @return The player whose turn it is now. If all player made their moves returns null.
+   */
+  public Player getCurrentPlayerToMove() {
+    if (this.pile.size() == this.players.length) {return null;}
+    return this.players[(firstPlayerOffset + pile.size()) % players.length];
+  }
+
+  /**
+   * Gets all the players that will play a card after current player in a trick
+   *
+   * @return List of Player to move after current player
+   */
+  public List<Player> getPlayersToMove() {
+    List<Player> playersToMove = new ArrayList<>(4);
+    while (this.getPlayers().length > (this.getPile().size()+playersToMove.size())) {
+      int idx = (this.getFirstPlayerOffset() + this.getPile().size() + playersToMove.size()) % this.getPlayers().length;
+      playersToMove.add(this.getPlayers()[idx]);
+    }
+    return playersToMove;
+  }
+
+
   /** Distributes a deck of cards to the players. */
   public void distributeDeck() {
     ArrayList<Card> deck = new ArrayList<>();
     for (CardSuit suit : CardSuit.values()) {
       for (CardRank rank : CardRank.values()) {
-        deck.add(new Card(suit, rank));
+        deck.add(Card.get(suit, rank));
       }
     }
 
@@ -150,12 +171,12 @@ public class Game implements Cloneable {
     List<Card> specialCards =
         List.of(
             // new Card(CardSuit.CLUBS, CardRank.TWO),
-            new Card(CardSuit.DIAMONDS, CardRank.TWO),
-            new Card(CardSuit.CLUBS, CardRank.THREE),
-            new Card(CardSuit.DIAMONDS, CardRank.THREE),
-            new Card(CardSuit.CLUBS, CardRank.FOUR),
-            new Card(CardSuit.DIAMONDS, CardRank.FOUR),
-            new Card(CardSuit.CLUBS, CardRank.FIVE));
+                Card.get(CardSuit.DIAMONDS, CardRank.TWO),
+                Card.get(CardSuit.CLUBS, CardRank.THREE),
+                Card.get(CardSuit.DIAMONDS, CardRank.THREE),
+                Card.get(CardSuit.CLUBS, CardRank.FOUR),
+                Card.get(CardSuit.DIAMONDS, CardRank.FOUR),
+                Card.get(CardSuit.CLUBS, CardRank.FIVE));
 
     // Removes unimportant cards if we cannot distribute them evenly
     while (deck.size() % this.players.length != 0) {
@@ -198,10 +219,10 @@ public class Game implements Cloneable {
       throw new IllegalStateException(
               "The player tried to play a card that they do not have or that they cannot play.");
     }
-    updateTurn(player, playedCard);
+    updateAfterTurn(player, playedCard);
   }
 
-  protected void updateTurn(Player player, Card playedCard){
+  protected void updateAfterTurn(Player player, Card playedCard){
     player.removeCard(playedCard);
     this.pile.add(playedCard);
     this.cardTracker.updateCard(player, playedCard);
@@ -214,7 +235,7 @@ public class Game implements Cloneable {
 
   public void findPlayerWith2ofC() {
     // For the first trick, the player with a two of clubs
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
     for (int i = 0; i < this.players.length; i++) {
       if (this.players[i].hasCard(twoOfClubs)) {
         this.firstPlayerOffset = i;
@@ -282,6 +303,7 @@ public class Game implements Cloneable {
       throw new IllegalStateException("Starting a round with a non empty hand");
     }
   }
+
   public void performDiscardPhase() {
     this.discardPhase = true;
     emitEvent(new GameEvent.DiscardStarted(this.roundNumber));
@@ -293,9 +315,10 @@ public class Game implements Cloneable {
       for (int x = 0; x < 3; x++) {
         if (this.stop) return;
         Card card = player.playTurn(this);
-        if (!player.hasCard(card))
+        if (!player.hasCard(card)) {
           throw new IllegalStateException(
                   "The player tried to discard a card that they do not have.");
+        }
         player.removeCard(card);
         playerDiscards.add(card);
         emitEvent(new GameEvent.CardDiscarded(player, card));
@@ -342,6 +365,50 @@ public class Game implements Cloneable {
     for (Player player : this.players) {
       player.clearCollectedCards();
     }
+  }
+
+  public GameDataHolder saveState() {
+    int[] scores = new int[this.players.length];
+    long[] playerHandMasks = new long[this.players.length];
+    long[] playerCollectedMasks = new long[this.players.length];
+    long[] voidSuitMasks = new long[this.players.length];
+    long[] playedCardsMasks = new long[this.players.length];
+    for (int i = 0; i < this.players.length; i++) {
+      playerHandMasks[i] = this.players[i].getHandMask();
+      playerCollectedMasks[i] = this.players[i].getCollectedCardsMask();
+      scores[i] = this.players[i].getScore();
+      voidSuitMasks[i] = this.cardTracker.getVoidSuitsMask(this.players[i]);
+      playedCardsMasks[i] = this.cardTracker.getPlayedCardsMask(this.players[i]);
+    }
+    List<Card> pileCopy = List.copyOf(this.pile);
+    return new GameDataHolder(this.roundNumber,
+            this.trickNumber,
+            this.firstPlayerOffset,
+            this.discardPhase,
+            this.heartsBroken,
+            this.stop,
+            pileCopy,
+            scores,
+            playerHandMasks,
+            playerCollectedMasks,
+            voidSuitMasks,
+            playedCardsMasks
+            );
+  }
+
+  public void restoreState(GameDataHolder data) {
+    this.trickNumber = data.trickNumber();
+    this.firstPlayerOffset = data.firstPlayerOffset();
+    this.discardPhase = data.discardPhase();
+    this.heartsBroken = data.heartsBroken();
+    this.stop = data.stop();
+    this.pile.clear();
+    this.pile.addAll(data.pile());
+    for (int i = 0; i < this.players.length; i++) {
+      this.players[i].setHandFromMask(data.playerHandMasks()[i]);
+      this.players[i].setCollectedCardsFromMask(data.playerCollectedMasks()[i]);
+    }
+    this.cardTracker.setCardTrackerFromMask(this.players, data.voidSuitsMasks(), data.playedCardsMask());
   }
 
   @Override

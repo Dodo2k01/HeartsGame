@@ -1,15 +1,50 @@
 package app.game;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public class Card implements Comparable<Card>, Cloneable {
   private CardSuit suit;
   private CardRank rank;
 
-  public Card(CardSuit suit, CardRank rank) {
+  private static final Card[] CACHE = new Card[52];
+  public static final long[] SUIT_MASKS = new long[4];
+
+  static {
+    int i = 0;
+    for (CardSuit suit : CardSuit.values()) {
+      for (CardRank rank : CardRank.values()) {
+        CACHE[i++] = new Card(suit, rank);
+      }
+    }
+    for (int j = 0; j < 4; j++) {
+      SUIT_MASKS[j] = ((1L << 13) - 1L) << (j * 13);
+    }
+  }
+  private Card(CardSuit suit, CardRank rank) {
     this.suit = suit;
     this.rank = rank;
   }
 
-  /**
+  public static Card get(CardSuit suit, CardRank rank) {
+        return CACHE[(suit.ordinal() * CardRank.values().length) + rank.ordinal()];
+  }
+
+  public static Card getByIndex(int index) {
+    if (index < 0 || index >= CACHE.length) {throw new IllegalArgumentException("Index out of bounds for a card");}
+    return CACHE[index];
+  }
+
+  public static List<Card> getFullDeck(){
+    return new ArrayList<>(List.of(CACHE));
+  }
+
+  public int toIndex(){
+    return this.getSuit().ordinal() * CardRank.values().length + this.getRank().ordinal();
+  }
+
+    /**
    * Gets the suit of the card.
    *
    * @return The suit of the card.
@@ -71,16 +106,17 @@ public class Card implements Comparable<Card>, Cloneable {
       return false;
     }
     Card card = (Card) o;
-    return this.suit.equals(card.suit) && this.rank.equals(card.rank);
+    return this.suit == card.suit && this.rank == card.rank;
+  }
+
+  @Override
+  public int hashCode(){
+    return Objects.hash(this.suit, this.rank);
   }
 
   @Override
   public Card clone() {
-    try {
-      return (Card) super.clone();
-    } catch (CloneNotSupportedException e) {
-      throw new RuntimeException(e);
-    }
+    return this;
   }
 
   @Override

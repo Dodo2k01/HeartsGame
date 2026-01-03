@@ -1,135 +1,238 @@
 package app.game;
 
 import app.game.GameState.Game;
+import app.game.GameState.GameDataHolder;
 import app.game.GameState.GameSimulation;
 
 import java.util.*;
 
 public class Determinize {
-    final Game game;
+    final GameSimulation game;
+    final GameDataHolder gameData;
+    final int myIdx;
+    final Player player;
+    final long[] assignmentCardsMask;
+    final long[] domainCardMask;
+    final long remainingCardsMask;
+    final int[] targetHandCounts;
+    final int[] sortedDeckIndices;
 
-    public Determinize(Game state) {
-        this.game = state;
-    }
 
-    public GameSimulation determinize(Player player) throws CloneNotSupportedException {
-        return this.determinize(player, null, null);
-    }
 
-    public GameSimulation determinize(Player player, PlayerFactory factoryOthers) throws CloneNotSupportedException {
-        return this.determinize(player, null, factoryOthers);
-    }
-
-    public GameSimulation determinize(Player player,PlayerFactory factoryThis, PlayerFactory factoryOthers) throws CloneNotSupportedException, IllegalStateException {
-        //Get unknown cards to distribute later
-        List<Card> deck = UtilsCards.getFullDeck();
-        ArrayList<Card> knownCards = new ArrayList<>(player.getHand());
-        for (var l : game.getCardTracker().getPlayedCards().values()){knownCards.addAll(l);}
-        deck.removeIf(c -> knownCards.stream().anyMatch(card -> card.equals(c)));
-
-        GameSimulation determinized = new GameSimulation(game);
-        Player[] currentPlayers = determinized.getPlayers();
-        Map<Player, Integer> targetSize = new HashMap<>();
-        List<Player> eligiblePlayers = new ArrayList<>(currentPlayers.length);
-
-        for (int i = 0; i < currentPlayers.length; i++) {
-            if (currentPlayers[i].equals(player)) {
-                if(currentPlayers[i].getHand().isEmpty()) {
-                    throw new IllegalStateException(
-                            "There is no point in determinizing the state with this player. Player has no cards.");
-                }
-                if (factoryThis != null) {
-                    Player playerTmp = factoryThis.createPlayer();
-                    playerTmp.setID(currentPlayers[i].getID());
-                    String name = currentPlayers[i].getPlayerName();
-                    playerTmp.setPlayerName(name.substring(0, name.length()-1) + currentPlayers[i].getID());
-                    currentPlayers[i] = playerTmp;
+    public Determinize(Game state, Player player) throws CloneNotSupportedException {
+        int idx = -1;
+        for (int i = 0; i<state.getPlayers().length; i++) {
+            if (state.getPlayers()[i].equals(player)) {idx = i;break;}
+        }
+        if (idx == -1) {throw new IllegalStateException("Player not found in the game");}
+        else this.myIdx = idx;
+        this.game = new GameSimulation(state);
+        this.gameData = this.game.saveState();
+        this.player = player;
+        long knownCardMaskTmp = 0L;
+//        knownCardMaskTmp |= this.gameData.playedCol()[idx];
+        for (long mask : this.gameData.playedCardsMask()) {
+            knownCardMaskTmp |= mask;
+        }
+        knownCardMaskTmp |= this.gameData.playerHandMasks()[idx];
+        long fullDeckMask = (1L << 52) - 1;
+        this.remainingCardsMask = fullDeckMask & ~knownCardMaskTmp;
+        this.assignmentCardsMask = new long[state.getPlayers().length];
+        Arrays.fill(assignmentCardsMask, 0L);
+        long[] domainCardMaskTmp = new long[state.getPlayers().length];
+        Arrays.fill(domainCardMaskTmp, this.remainingCardsMask);
+        long[] voidSuitsMask = this.gameData.voidSuitsMasks();
+        for (int i = 0; i < state.getPlayers().length; i++) {
+            if(i == idx) continue;
+            if (voidSuitsMask[i] == 0L) continue;
+            for (CardSuit suit : CardSuit.values()) {
+                if ((voidSuitsMask[i] & (1L << suit.ordinal())) != 0) {
+                    // Remove that suit from the domain
+                    domainCardMaskTmp[i] &= ~Card.SUIT_MASKS[suit.ordinal()];
                 }
             }
+        }
+        int slots = 0;
+        this.domainCardMask = domainCardMaskTmp;
+        //
+        @SuppressWarnings("unchecked")
+        List<Integer>[] buckets = (List<Integer>[]) new List[5];
+        for (int i=0; i<5; i++) buckets[i] = new ArrayList<>();
+
+// Iterate all 52 bits
+        for (int cardIdx = 0; cardIdx < 52; cardIdx++) {
+            long cardBit = 1L << cardIdx;
+
+            // Check if this card is in the remaining deck
+            if ((this.remainingCardsMask & cardBit) == 0) continue;
+
+            // Count how many players can take this card
+            int count = 0;
+            for (int i = 0; i < state.getPlayers().length; i++) {
+                if (i == idx) continue; // Skip me
+                if ((this.domainCardMask[i] & cardBit) != 0) {
+                    count++;
+                }
+            }
+
+            // Add to appropriate bucket (Difficulty = Count)
+            buckets[count].add(cardIdx);
+        }
+        List<Integer> finalDeckOrder = new ArrayList<>();
+
+        for (int count = 0; count < 5; count++) {
+            List<Integer> bucket = buckets[count];
+            if (!bucket.isEmpty()) {
+                Collections.shuffle(bucket); // Randomize within same difficulty!
+                finalDeckOrder.addAll(bucket);
+            }
+        }
+
+// --- STEP 3: Store as int[] for fast recursion ---
+        this.sortedDeckIndices = finalDeckOrder.stream().mapToInt(i -> i).toArray();
+        this.targetHandCounts = new int[state.getPlayers().length];
+        long[] hands = this.gameData.playerHandMasks();
+        for (int i = 0; i < hands.length; i++) {
+            if (i == idx) continue;
+            int count = Long.bitCount(hands[i]);
+            this.targetHandCounts[i] = count;
+            slots += count;
+        }
+        if (slots != Long.bitCount(this.remainingCardsMask)) {
+            throw new IllegalStateException("The number of cards to be distributed and the targets don't match!");
+        }
+    }
+
+
+//    public GameSimulation determinize() throws CloneNotSupportedException, IllegalStateException {
+//        this.game.restoreState(this.gameData);
+//        Arrays.fill(this.assignmentCardsMask, 0L);
+//        if(distributeCards(this.remainingCardsMask)){
+//            //assign cards from mask
+//            Player[] players = this.game.getPlayers();
+//            for (int i = 0; i < players.length; i++) {
+//                if (i == this.myIdx) continue;
+//                player.setHandFromMask(this.assignmentCardsMask[i]);
+//            }
+//            return this.game;
+//        }
+//        else throw new IllegalStateException("Could not distribute cards! Impossible state.");
+//    }
+    public GameSimulation determinize() throws IllegalStateException {
+        this.game.restoreState(this.gameData);
+        Arrays.fill(this.assignmentCardsMask, 0L);
+        //Call with index 0
+        if(distributeCards(0)){
+            //assign cards from mask
+            Player[] players = this.game.getPlayers();
+            for (int i = 0; i < players.length; i++) {
+                if (i == this.myIdx) continue;
+                players[i].setHandFromMask(this.assignmentCardsMask[i]);
+            }
+            return this.game;
+        }
+        else throw new IllegalStateException("Could not distribute cards! Impossible state.");
+    }
+
+    // CHANGED: Accepts int index instead of long mask
+    private boolean distributeCards(int deckIndex){
+        if(deckIndex >= this.sortedDeckIndices.length) {
+            return true;
+        }
+        // Determine next card from sorted array
+        int cardIdx = this.sortedDeckIndices[deckIndex];
+        long cardMasked = 1L << cardIdx;
+
+        // Look for candidates for this card
+        int[] candidatesIndexes = new int[this.game.getPlayers().length-1];
+        int count = 0;
+        for (int i = 0; i < this.game.getPlayers().length; i++) {
+            if(i==this.myIdx) continue;
+            // If (Domain & Card) is 0, it means this card is forbidden.
+            if((this.domainCardMask[i] & cardMasked) == 0) {
+                continue;
+            }
+            //If the # of cards already assigned equals the goal # of cards continue
+            if(Long.bitCount(this.assignmentCardsMask[i]) >= this.targetHandCounts[i]) {
+                continue;
+            }
+            candidatesIndexes[count++] = i;
+        }
+        //Sort with bubble sort
+        for(int i=0; i<count-1; i++) {
+            for(int j=0; j<count-i-1; j++) {
+                int pA = candidatesIndexes[j];
+                int pB = candidatesIndexes[j+1];
+
+                int spaceA = this.targetHandCounts[pA] - Long.bitCount(assignmentCardsMask[pA]);
+                int spaceB = this.targetHandCounts[pB] - Long.bitCount(assignmentCardsMask[pB]);
+
+                if(spaceB > spaceA) { // Swap
+                    candidatesIndexes[j] = pB;
+                    candidatesIndexes[j+1] = pA;
+                }
+            }
+        }
+        //Trying to give the card to the player with the most space
+        for (int i=0; i<count; i++) {
+//            System.out.println("Player with index i = " + i + " is being tested");
+            int pIdx = candidatesIndexes[i];
+            //Adding the card to players hands
+            this.assignmentCardsMask[pIdx] |= cardMasked;
+
+            // Recurse to next index
+            int nextIdx = deckIndex+1;
+//            System.out.println("Card with index i = " + nextIdx + " will be tested next iteration");
+            if(distributeCards(nextIdx)) {return true;}
             else {
-                Player playerTmp;
-                if (factoryOthers == null) {
-                    playerTmp = currentPlayers[i];
-                }
-                else{
-                    playerTmp = factoryOthers.createPlayer();
-                    playerTmp.setID(currentPlayers[i].getID());
-                    String name = currentPlayers[i].getPlayerName();
-                    playerTmp.setPlayerName(name.substring(0, name.length()-1) + currentPlayers[i].getID());
-                }
-                eligiblePlayers.add(playerTmp);
-                targetSize.put(playerTmp, currentPlayers[i].getHand().size());
-                currentPlayers[i] = playerTmp;
+                this.assignmentCardsMask[pIdx] &= ~cardMasked;
             }
         }
-        //Safe check - theoretically can be removed
-        eligiblePlayers.removeIf(p -> p.equals(player));
-
-        //To track assignment and domain state
-        Map<Player, List<Card>> assignedCards = new HashMap<>();
-        for (Player p : eligiblePlayers) {assignedCards.put(p, new ArrayList<>());}
-        Map<Player, List<Card>> possibilities = new HashMap<>();
-
-        //determines the domain of the possible cards(which players can possibly get this c card)
-        for (Card c : deck) {
-            for (Player p : eligiblePlayers) {
-                Set<CardSuit> voidSuits = determinized.getCardTracker().getVoidSuits().get(p.getID());
-                if(voidSuits != null && voidSuits.contains(c.getSuit())) continue;
-                possibilities.computeIfAbsent(p, k -> new ArrayList<>()).add(c);
-            }
-        }
-        Map<Card, Integer> cardPossibilitiesCounts = new HashMap<>();
-        for (Card c_tmp : deck) {
-            Integer count = Math.toIntExact(possibilities.values().stream().flatMap(List::stream).filter(c -> c.equals(c_tmp)).count());
-            cardPossibilitiesCounts.put(c_tmp, count);
-        }
-
-        Map<Integer, List<Card>> sameCountCards = new HashMap<>();
-        for (var entry : cardPossibilitiesCounts.entrySet()){
-            sameCountCards.computeIfAbsent(entry.getValue(), v -> new ArrayList<>()).add(entry.getKey());
-        }
-        for (var list : sameCountCards.values()){
-            Collections.shuffle(list);
-        }
-        deck.clear();
-        List<Integer> sortedCounts = new ArrayList<>(sameCountCards.keySet());
-        Collections.sort(sortedCounts);
-        for (Integer count : sortedCounts) {
-            deck.addAll(sameCountCards.get(count));
-        }
-        if((52-knownCards.size()) != deck.size()) throw new IllegalStateException("Some cards were lost during the randomization");
-
-        Collections.shuffle(eligiblePlayers);
-
-        boolean cardsDistributed = distributeCards(deck, assignedCards, possibilities, eligiblePlayers, targetSize);
-        if (cardsDistributed) {
-            for (Map.Entry<Player, List<Card>> entry : assignedCards.entrySet()) {
-                entry.getKey().setHand(new ArrayList<>(entry.getValue()));
-            }
-        }
-        else{
-            throw new IllegalStateException("Cards should be distributable");
-        }
-        return determinized;
-    }
-
-    private boolean distributeCards(List<Card> remainingCards,
-                                           Map<Player,List<Card>> assignmentCards,
-                                           Map<Player,List<Card>> possibilitiesCards,
-                                           List<Player> players,
-                                           Map<Player, Integer> targetSizeHand) {
-        if (remainingCards.isEmpty()) return true;
-        Card c = remainingCards.removeFirst();
-        for (Player p : players) {
-            List<Card> possibleCards = possibilitiesCards.get(p);
-            if(possibleCards == null || !possibleCards.contains(c)) continue;
-            if(assignmentCards.get(p).size() >= targetSizeHand.get(p)) continue;
-            assignmentCards.computeIfAbsent(p, k -> new ArrayList<>()).add(c);
-            if(distributeCards(remainingCards, assignmentCards, possibilitiesCards, players, targetSizeHand)) return true;
-            assignmentCards.get(p).remove(c);
-        }
-        remainingCards.addFirst(c);
+        //Everyone tried and the backtracking failed
         return false;
     }
 
+//    private boolean distributeCards(int currentDeck){
+//        if(currentDeck == 0) return true;
+//        //Determine next card and update the deck
+//        int cardIdx = Long.numberOfTrailingZeros(currentDeck);
+//        long cardMasked = 1L << cardIdx;
+//        long updatedDeckMask = currentDeck & ~cardMasked;
+//        //Look for candidates for this card
+//        int[] candidatesIndexes = new int[this.game.getPlayers().length-1];
+//        int count = 0;
+//        for (int i = 0; i < this.game.getPlayers().length; i++) {
+//            if(i==this.myIdx) continue;
+//            // If (Domain & Card) is 0, it means this card is forbidden.
+//            if((this.domainCardMask[i] & cardMasked) == 0) continue;
+//            //If the # of cards already assigned equals the goal # of cards continue
+//            if(Long.bitCount(this.assignmentCardsMask[i]) >= this.targetHandCounts[i]) continue;
+//            candidatesIndexes[count++] = i;
+//        }
+//        //Sort with bubble sort for faster backtracking solution (More space for cards goes first)
+//        for(int i=0; i<count-1; i++) {
+//            for(int j=0; j<count-i-1; j++) {
+//                int pA = candidatesIndexes[j];
+//                int pB = candidatesIndexes[j+1];
+//
+//                int spaceA = this.targetHandCounts[pA] - Long.bitCount(assignmentCardsMask[pA]);
+//                int spaceB = this.targetHandCounts[pB] - Long.bitCount(assignmentCardsMask[pB]);
+//
+//                if(spaceB > spaceA) { // Swap
+//                    candidatesIndexes[j] = pB;
+//                    candidatesIndexes[j+1] = pA;
+//                }
+//            }
+//        }
+//        //Trying to give the card to the player with the most space
+//        for (int i=0; i<count; i++) {
+//            int pIdx = candidatesIndexes[i];
+//            //Adding the card to players hands
+//            this.assignmentCardsMask[pIdx] |= cardMasked;
+//            if(distributeCards(updatedDeckMask)) {return true;}
+//            else this.assignmentCardsMask[pIdx] &= ~cardMasked;
+//        }
+//        //Everyone tried and the backtracking failed
+//        return false;
+//    }
 }

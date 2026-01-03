@@ -44,7 +44,8 @@ public class RuleSet {
    * @return True if the card can be played, false otherwise
    */
   public boolean canPlayCard(Game game, Player player, Card card) {
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
+    if (game.isDiscardPhase() && player.hasCard(card)) {return true;}
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
     ArrayList<Card> pile = game.getPile();
 
     if (!player.hasCard(card)) return false;
@@ -74,7 +75,7 @@ public class RuleSet {
     for (Player p : game.getPlayers()) {if (p.equals(playerToMove)) {player = p;}}
     if (player == null) {throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");}
     List<Card> legalMoves = new ArrayList<>(player.getHand());
-    legalMoves.removeIf(card -> !canPlayCard(game, playerToMove, card));
+    legalMoves.removeIf(card -> !this.canPlayCard(game, playerToMove, card));
     return legalMoves;
   }
 
@@ -87,8 +88,8 @@ public class RuleSet {
   private ArrayList<Card> moonCards =
       Stream.concat(
               IntStream.rangeClosed(1, 13)
-                  .mapToObj(i -> new Card(CardSuit.HEARTS, CardRank.getCardRank((byte) i))),
-              Stream.of(new Card(CardSuit.SPADES, CardRank.QUEEN)))
+                  .mapToObj(i -> Card.get(CardSuit.HEARTS, CardRank.getCardRank((byte) i))),
+              Stream.of(Card.get(CardSuit.SPADES, CardRank.QUEEN)))
           .collect(Collectors.toCollection(ArrayList::new));
 
   /**
@@ -106,15 +107,16 @@ public class RuleSet {
         shotTheMoonPlayer = p;
       }
     }
-
+    // if a player successfully shoots the moon (earns all 26 points) we take those points from him,
+    // for the rest of the players we add the points to their penalty point sums
     if (shotTheMoonPlayer != null) {
-      if (shotTheMoonPlayer != player) {
+      if (!shotTheMoonPlayer.equals(player)) {
         return 26;
       }
-      //Since we increment during each trick we need to deduct the points if a player successfully shoots the moon
       return -26;
     }
     else {
+      //Since we add the points after each trick we don't add any more points if there is no shootTheMoonPlayer
       return 0;
      // return player.getCollectedCards().stream().mapToInt(this::getPenalty).sum();
     }

@@ -11,7 +11,41 @@ public class CardTracker implements Cloneable {
     public CardTracker() {}
 
     /**
-     * Get the playedCards of each player
+     * Get all known cards in a game from a player's perspective.
+     *
+     * @param player player from which perspective card tracker looks.
+     * @return concat list of all played cards and cards in the player's hand
+     */
+    public List<Card> getKnownCards(Player player) {
+        List<Card> knownCards = new ArrayList<>(52);
+        knownCards.addAll(player.getHand());
+        for (List<Card> value : playedCards.values()) {
+            knownCards.addAll(value);
+        }
+        return knownCards;
+    }
+
+
+    /**
+     * Gets all the unused cards of a specified suit and returns them sorted from highest to lowest
+     *
+     * @param desiredSuit suit we filter for and sort
+     * @return List<Cards> of desired suit from highest to lowest remaining in the game
+     * (this.hand cards are excluded)
+     */
+    public List<Card> getRemainingCardsSuit(CardSuit desiredSuit, Player player) {
+        Set<Card> knownCardsSet = new HashSet<>(this.getKnownCards(player));
+
+        List<Card> remainingCards = UtilsCards.getFullDeck();
+
+        remainingCards.removeIf(c -> c.getSuit() != desiredSuit || knownCardsSet.contains(c));
+
+        UtilsCards.sortCards(remainingCards);
+        return remainingCards;
+    }
+
+    /**
+     * Get the map with playedCards of each player.
      *
      * @return Map<Player, List<Card>> with played cards
      */
@@ -23,6 +57,50 @@ public class CardTracker implements Cloneable {
      * @return Map<Player, Set<CardSuit>> with played cards
      */
     public Map<Integer, Set<CardSuit>> getVoidSuits() {return voidSuits;}
+
+    public long getVoidSuitsMask(Player player) {
+        long mask = 0L;
+        for (CardSuit suit : voidSuits.getOrDefault(player.getID(), EnumSet.noneOf(CardSuit.class))) {
+            mask |= 1L << suit.ordinal();
+        }
+        return mask;
+    }
+
+    public long getPlayedCardsMask(Player player) {
+        long mask = 0L;
+        for (Card card : playedCards.getOrDefault(player.getID(), Collections.emptyList())) {
+            mask |= 1L << card.toIndex();
+        }
+        return mask;
+    }
+
+    private void setPlayedCardsFromMask(Player player, long mask) {
+        List<Card> cards = this.playedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>());
+        cards.clear();
+        while (mask != 0) {
+            int i = Long.numberOfTrailingZeros(mask);
+            cards.add(Card.getByIndex(i));
+            mask &= ~(1L << i);
+        }
+    }
+
+    private void setVoidSuitsFromMask(Player player, long mask) {
+        Set<CardSuit> voidSuits = this.voidSuits.computeIfAbsent(player.getID(), k -> EnumSet.noneOf(CardSuit.class));
+        voidSuits.clear();
+        for (CardSuit suit : CardSuit.values()) {
+            // If the bit at this suit's ordinal is 1...
+            if ((mask & (1L << suit.ordinal())) != 0) {
+                voidSuits.add(suit);
+            }
+        }
+    }
+
+    public void setCardTrackerFromMask(Player[] players, long[] voidSuitMask, long[] playedCardsMask) {
+        for (int i = 0; i < players.length; i++) {
+            setVoidSuitsFromMask(players[i], voidSuitMask[i]);
+            setPlayedCardsFromMask(players[i], playedCardsMask[i]);
+        }
+    }
 
     @Override
     public CardTracker clone() throws CloneNotSupportedException {

@@ -122,6 +122,7 @@ public class Playfield {
     if (this.game == null) return;
 
     if (ev instanceof GameEvent.DeckDistributed) {
+      root.getChildren().removeIf(node -> node instanceof javafx.scene.image.ImageView);
       for (Player player : game.getPlayers()) {
         for (Card card : player.getHand()) {
           CardView cardView = cardViews.computeIfAbsent(card, c -> CardView.get(c));

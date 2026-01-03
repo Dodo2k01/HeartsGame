@@ -63,7 +63,7 @@ class PlayerTest {
   @Test
   void testAddCard() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card card = Card.get(CardSuit.HEARTS, CardRank.ACE);
 
     player.addCard(card);
 
@@ -75,9 +75,9 @@ class PlayerTest {
   @Test
   void testAddMultipleCards() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card1 = new Card(CardSuit.HEARTS, CardRank.ACE);
-    Card card2 = new Card(CardSuit.SPADES, CardRank.KING);
-    Card card3 = new Card(CardSuit.DIAMONDS, CardRank.QUEEN);
+    Card card1 = Card.get(CardSuit.HEARTS, CardRank.ACE);
+    Card card2 = Card.get(CardSuit.SPADES, CardRank.KING);
+    Card card3 = Card.get(CardSuit.DIAMONDS, CardRank.QUEEN);
 
     player.addCard(card1);
     player.addCard(card2);
@@ -93,9 +93,9 @@ class PlayerTest {
   void testAddCards() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
     ArrayList<Card> cards = new ArrayList<>();
-    cards.add(new Card(CardSuit.HEARTS, CardRank.TWO));
-    cards.add(new Card(CardSuit.CLUBS, CardRank.FIVE));
-    cards.add(new Card(CardSuit.DIAMONDS, CardRank.TEN));
+    cards.add(Card.get(CardSuit.HEARTS, CardRank.TWO));
+    cards.add(Card.get(CardSuit.CLUBS, CardRank.FIVE));
+    cards.add(Card.get(CardSuit.DIAMONDS, CardRank.TEN));
 
     player.addCards(cards);
 
@@ -108,7 +108,7 @@ class PlayerTest {
   @Test
   void testRemoveCard() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card = new Card(CardSuit.SPADES, CardRank.JACK);
+    Card card = Card.get(CardSuit.SPADES, CardRank.JACK);
 
     player.addCard(card);
     assertTrue(player.hasCard(card));
@@ -121,7 +121,7 @@ class PlayerTest {
   @Test
   void testRemoveCardNotInHand() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card = new Card(CardSuit.HEARTS, CardRank.SEVEN);
+    Card card = Card.get(CardSuit.HEARTS, CardRank.SEVEN);
 
     // removeCard doesn't throw exception, it just doesn't remove anything
     // This should not throw an exception
@@ -135,8 +135,8 @@ class PlayerTest {
   @Test
   void testHasCard() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card1 = new Card(CardSuit.HEARTS, CardRank.NINE);
-    Card card2 = new Card(CardSuit.CLUBS, CardRank.FOUR);
+    Card card1 = Card.get(CardSuit.HEARTS, CardRank.NINE);
+    Card card2 = Card.get(CardSuit.CLUBS, CardRank.FOUR);
 
     assertFalse(player.hasCard(card1));
     assertFalse(player.hasCard(card2));
@@ -181,7 +181,7 @@ class PlayerTest {
   @Test
   void testPlayTurnAbstract() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card = new Card(CardSuit.DIAMONDS, CardRank.ACE);
+    Card card = Card.get(CardSuit.DIAMONDS, CardRank.ACE);
     player.setCardToPlay(card);
 
     // Create a minimal game for testing
@@ -236,9 +236,9 @@ class PlayerTest {
   @Test
   void testRemoveCardActualRemoval() {
     TestPlayer player = new TestPlayer(PlayerType.HUMAN);
-    Card card1 = new Card(CardSuit.HEARTS, CardRank.ACE);
-    Card card2 = new Card(CardSuit.SPADES, CardRank.KING);
-    Card card3 = new Card(CardSuit.DIAMONDS, CardRank.QUEEN);
+    Card card1 = Card.get(CardSuit.HEARTS, CardRank.ACE);
+    Card card2 = Card.get(CardSuit.SPADES, CardRank.KING);
+    Card card3 = Card.get(CardSuit.DIAMONDS, CardRank.QUEEN);
 
     player.addCard(card1);
     player.addCard(card2);

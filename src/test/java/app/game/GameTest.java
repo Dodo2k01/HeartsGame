@@ -118,8 +118,8 @@ class GameTest {
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
     // First round must start with two of clubs
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
-    Card card2 = new Card(CardSuit.SPADES, CardRank.KING);
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
+    Card card2 = Card.get(CardSuit.SPADES, CardRank.KING);
 
     player1.addCard(twoOfClubs);
     player2.addCard(card2);
@@ -168,8 +168,8 @@ class GameTest {
     TestPlayer player1 = new TestPlayer(PlayerType.HUMAN);
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
-    Card twoOfClubs = new Card(CardSuit.CLUBS, CardRank.TWO);
-    Card otherCard = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
+    Card otherCard = Card.get(CardSuit.HEARTS, CardRank.ACE);
 
     player1.addCard(twoOfClubs);
     player2.addCard(otherCard);
@@ -191,8 +191,8 @@ class GameTest {
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
     // Player 1 plays lower card, Player 2 plays higher card of same suit
-    Card lowCard = new Card(CardSuit.SPADES, CardRank.THREE);
-    Card highCard = new Card(CardSuit.SPADES, CardRank.ACE);
+    Card lowCard = Card.get(CardSuit.SPADES, CardRank.THREE);
+    Card highCard = Card.get(CardSuit.SPADES, CardRank.ACE);
 
     player1.addCard(lowCard);
     player2.addCard(highCard);
@@ -223,8 +223,8 @@ class GameTest {
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
     // Player 1 plays lead card, Player 2 plays Queen of Spades
-    Card leadCard = new Card(CardSuit.SPADES, CardRank.THREE);
-    Card queenOfSpades = new Card(CardSuit.SPADES, CardRank.QUEEN);
+    Card leadCard = Card.get(CardSuit.SPADES, CardRank.THREE);
+    Card queenOfSpades = Card.get(CardSuit.SPADES, CardRank.QUEEN);
 
     player1.addCard(leadCard);
     player2.addCard(queenOfSpades);
@@ -255,8 +255,8 @@ class GameTest {
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
     // Player 1 leads with spades, Player 2 can't follow suit
-    Card leadCard = new Card(CardSuit.SPADES, CardRank.THREE);
-    Card differentSuit = new Card(CardSuit.HEARTS, CardRank.ACE);
+    Card leadCard = Card.get(CardSuit.SPADES, CardRank.THREE);
+    Card differentSuit = Card.get(CardSuit.HEARTS, CardRank.ACE);
 
     player1.addCard(leadCard);
     player2.addCard(differentSuit);
@@ -305,13 +305,13 @@ class GameTest {
     TestPlayer player2 = new TestPlayer(PlayerType.AI);
 
     // Player 1 will try to play a card they don't have
-    Card cardTheyHave = new Card(CardSuit.SPADES, CardRank.ACE);
-    Card cardTheyDontHave = new Card(CardSuit.HEARTS, CardRank.KING);
+    Card cardTheyHave = Card.get(CardSuit.SPADES, CardRank.ACE);
+    Card cardTheyDontHave = Card.get(CardSuit.HEARTS, CardRank.KING);
 
     player1.addCard(cardTheyHave);
     player1.setCardToPlay(cardTheyDontHave); // This should cause an exception
 
-    player2.addCard(new Card(CardSuit.HEARTS, CardRank.TWO));
+    player2.addCard(Card.get(CardSuit.HEARTS, CardRank.TWO));
 
     Player[] players = {player1, player2};
     Game game = new Game(players);

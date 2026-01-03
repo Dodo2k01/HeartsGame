@@ -143,6 +143,36 @@ public abstract class Player implements Cloneable {
     return this.hand.contains(card);
   }
 
+  public long getHandMask(){
+    long mask = 0L;
+    for(Card card : this.hand) mask |= (1L << card.toIndex());
+    return mask;
+  }
+
+  public long getCollectedCardsMask(){
+    long mask = 0L;
+    for(Card card : this.collectedCards) mask |= (1L << card.toIndex());
+    return mask;
+  }
+
+  public void setHandFromMask(long mask) {
+    this.hand.clear();
+    while (mask != 0) {
+      int i = Long.numberOfTrailingZeros(mask);
+      this.hand.add(Card.getByIndex(i));
+      mask &= ~(1L << i);
+    }
+  }
+
+  public void setCollectedCardsFromMask(long mask) {
+    this.collectedCards.clear();
+    while (mask != 0) {
+      int i = Long.numberOfTrailingZeros(mask);
+      this.collectedCards.add(Card.getByIndex(i));
+      mask &= ~(1L << i);
+    }
+  }
+
   /** Clear collected cards. */
   public void clearCollectedCards() {
     this.collectedCards.clear();

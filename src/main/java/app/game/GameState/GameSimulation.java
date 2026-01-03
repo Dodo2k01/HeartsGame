@@ -5,6 +5,7 @@ import app.game.GameEvent;
 import app.game.Player;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class GameSimulation extends Game {
 
@@ -44,6 +45,11 @@ public class GameSimulation extends Game {
     @Override
     protected void emitEvent(GameEvent event) {}
 
+    @Override
+    public GameSimulation clone() throws CloneNotSupportedException {
+        return (GameSimulation) super.clone();
+    }
+
     /**
      * Get if a trick is already finished.
      *
@@ -51,7 +57,9 @@ public class GameSimulation extends Game {
      */
     public boolean isTrickFinished() {return this.players.length == this.pile.size();}
 
-    public Player getCurrentPlayerToMove() {return this.players[(firstPlayerOffset + pile.size()) % players.length];}
+    public void setRoundNumber(int roundNumber) {this.roundNumber = roundNumber;}
+
+    public void setTrickNumber(int trickNumber) {this.trickNumber = trickNumber;}
 
 
     /**
@@ -66,7 +74,7 @@ public class GameSimulation extends Game {
             throw new IllegalStateException(
                     "The player tried to play a card that they do not have or that they cannot play.");
         }
-        updateTurn(player, card);
+        updateAfterTurn(player, card);
         if(isTrickFinished()) {
             determineTrickWinner(this.pile.get(0).getSuit());
             if(this.trickNumber < 13){

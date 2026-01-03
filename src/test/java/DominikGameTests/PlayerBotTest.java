@@ -1,8 +1,10 @@
 package DominikGameTests;
 
+import app.game.ISMCTSPlayer.ISMCTS;
+import app.game.ISMCTSPlayer.MCTSType;
+import app.game.ISMCTSPlayer.Strategies.HeuristicMoveStrategy;
 import app.game.PlayerFactory;
 import app.game.GameState.GameSimulation;
-import app.game.RuleBasedPlayer;
 import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.Player;
 
@@ -59,10 +61,8 @@ public class PlayerBotTest {
         }
     }
 
-
-
     public static void main(String[] args) {
-        PlayerBotTest testRandom = new PlayerBotTest(MCTSPlayer::new);
-        testRandom.test(1, RuleBasedPlayer::new);
+        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(5000, 0.7, Integer.MAX_VALUE, new HeuristicMoveStrategy(0.5)))); //Player 1 vs the rest
+        testRandom.test(1, () -> new MCTSPlayer(new ISMCTS(5000)));
     }
 }
