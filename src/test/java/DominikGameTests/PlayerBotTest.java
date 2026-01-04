@@ -63,7 +63,7 @@ public class PlayerBotTest {
             for (int j = 0; j < players.length; j++) {
                 Player player = players[j];
                 System.out.println(player.getPlayerName() + " " + player.getClass().getSimpleName() + " score: " + playersScores.get(player));
-                System.out.println("Wins proportion: " + (double) gamesWon.get(player)/numberGames);
+                System.out.println("Wins proportion: " + (double) gamesWon.get(player)/(i+1));
             }
 
             LocalDateTime endTime = LocalDateTime.now();

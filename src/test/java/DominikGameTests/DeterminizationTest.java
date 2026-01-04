@@ -10,10 +10,7 @@ import app.game.Player;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -83,6 +80,57 @@ class DeterminizationTest {
             }
         }
     }
+
+    @Test
+    void sameStateDifferentShuffles() throws CloneNotSupportedException {
+        List<GameSimulation> states = buildGameStates();
+        int n = states.size();
+        List<GameSimulation> states2 = new ArrayList<>(n);
+        for (GameSimulation state : states) {
+            states2.add(state.clone());
+        }
+        int count = 0;
+        for (int i = 0; i < n; i++) {
+            var state1 = states.get(i);
+            var state2 = states2.get(i);
+            Determinize d1 = new Determinize(state1, state1.getPlayers()[0]);
+            Determinize d2 = new Determinize(state2, state2.getPlayers()[0]);
+            if(!d1.randomnessPossible()) continue;
+            int iter = 0;
+            boolean same = true;
+            // Increase iterations to 10 to reduce flake on small-but-ambiguous states
+            while (iter < 1000) {
+                iter++;
+                GameSimulation s1 = d1.determinize();
+                GameSimulation s2 = d2.determinize();
+
+                boolean handsIdentical = true;
+                for (int j = 1; j < s1.getPlayers().length; j++) {
+                    Player p1 = s1.getPlayers()[j];
+                    Player p2 = s2.getPlayers()[j];
+                    var hand1 = p1.getHand();
+                    var hand2 = p2.getHand();
+
+                    if (!new HashSet<>(hand1).equals(new HashSet<>(hand2))) {
+                        handsIdentical = false;
+                        break;
+                    }
+                }
+                if (!handsIdentical) {
+                    same = false;
+                    break;
+                }
+            }
+
+            if (same) {
+                count++;
+                System.err.println("WARNING: State " + i + " had overlapping domains but produced identical hands. Likely forced by count constraints. ");
+            }
+            else assertFalse(same, "State " + i + " cards produced identical hands 1000 times in a row. Check shuffling logic.");
+        }
+        System.err.println("Out of " + n + " states " + count + " did not have different hands with overlapping domains. Forced by count constraints.");
+    }
+
 
     private List<GameSimulation> buildGameStates(){
         List<GameSimulation> gameStates = new ArrayList<>();

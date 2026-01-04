@@ -13,9 +13,9 @@ public class Determinize {
     final Player player;
     final long[] assignmentCardsMask;
     final long[] domainCardMask;
-    final long remainingCardsMask;
+    public final long remainingCardsMask;
     final int[] targetHandCounts;
-    final int[] sortedDeckIndices;
+    int[] sortedDeckIndices;
 
 
 
@@ -55,12 +55,63 @@ public class Determinize {
         }
         int slots = 0;
         this.domainCardMask = domainCardMaskTmp;
+//        //
+//        @SuppressWarnings("unchecked")
+//        List<Integer>[] buckets = (List<Integer>[]) new List[5];
+//        for (int i=0; i<5; i++) buckets[i] = new ArrayList<>();
+//
+//        // Iterate all 52 bits
+//        for (int cardIdx = 0; cardIdx < 52; cardIdx++) {
+//            long cardBit = 1L << cardIdx;
+//
+//            // Check if this card is in the remaining deck
+//            if ((this.remainingCardsMask & cardBit) == 0) continue;
+//
+//            // Count how many players can take this card
+//            int count = 0;
+//            for (int i = 0; i < state.getPlayers().length; i++) {
+//                if (i == idx) continue; // Skip me
+//                if ((this.domainCardMask[i] & cardBit) != 0) {
+//                    count++;
+//                }
+//            }
+//
+//            // Add to appropriate bucket (Difficulty = Count)
+//            buckets[count].add(cardIdx);
+//        }
+//        List<Integer> finalDeckOrder = new ArrayList<>();
+//
+//        for (int count = 0; count < 5; count++) {
+//            List<Integer> bucket = buckets[count];
+//            if (!bucket.isEmpty()) {
+//                Collections.shuffle(bucket); // Randomize within same difficulty!
+//                finalDeckOrder.addAll(bucket);
+//            }
+//        }
+//
+//        // --- STEP 3: Store as int[] for fast recursion ---
+//        this.sortedDeckIndices = finalDeckOrder.stream().mapToInt(i -> i).toArray();
+//        shuffleAndSetDeckIndices();
+        this.targetHandCounts = new int[state.getPlayers().length];
+        long[] hands = this.gameData.playerHandMasks();
+        for (int i = 0; i < hands.length; i++) {
+            if (i == idx) continue;
+            int count = Long.bitCount(hands[i]);
+            this.targetHandCounts[i] = count;
+            slots += count;
+        }
+        if (slots != Long.bitCount(this.remainingCardsMask)) {
+            throw new IllegalStateException("The number of cards to be distributed and the targets don't match!");
+        }
+    }
+
+    private void shuffleAndSetDeckIndices() {
         //
         @SuppressWarnings("unchecked")
         List<Integer>[] buckets = (List<Integer>[]) new List[5];
         for (int i=0; i<5; i++) buckets[i] = new ArrayList<>();
 
-// Iterate all 52 bits
+        // Iterate all 52 bits
         for (int cardIdx = 0; cardIdx < 52; cardIdx++) {
             long cardBit = 1L << cardIdx;
 
@@ -69,8 +120,8 @@ public class Determinize {
 
             // Count how many players can take this card
             int count = 0;
-            for (int i = 0; i < state.getPlayers().length; i++) {
-                if (i == idx) continue; // Skip me
+            for (int i = 0; i < this.game.getPlayers().length; i++) {
+                if (i == this.myIdx) continue; // Skip me
                 if ((this.domainCardMask[i] & cardBit) != 0) {
                     count++;
                 }
@@ -88,22 +139,19 @@ public class Determinize {
                 finalDeckOrder.addAll(bucket);
             }
         }
-
-// --- STEP 3: Store as int[] for fast recursion ---
         this.sortedDeckIndices = finalDeckOrder.stream().mapToInt(i -> i).toArray();
-        this.targetHandCounts = new int[state.getPlayers().length];
-        long[] hands = this.gameData.playerHandMasks();
-        for (int i = 0; i < hands.length; i++) {
-            if (i == idx) continue;
-            int count = Long.bitCount(hands[i]);
-            this.targetHandCounts[i] = count;
-            slots += count;
-        }
-        if (slots != Long.bitCount(this.remainingCardsMask)) {
-            throw new IllegalStateException("The number of cards to be distributed and the targets don't match!");
-        }
     }
-
+    public boolean randomnessPossible(){
+        long seenBits = 0L;
+        long intersectionBits = 0L;
+        for (int i = 0; i < this.game.getPlayers().length; i++) {
+            if (i == this.myIdx) continue;
+            long playerPossibleCards = this.domainCardMask[i] & this.remainingCardsMask;
+            intersectionBits |= (seenBits & playerPossibleCards);
+            seenBits |= playerPossibleCards;
+        }
+        return intersectionBits != 0L;
+    }
 
 //    public GameSimulation determinize() throws CloneNotSupportedException, IllegalStateException {
 //        this.game.restoreState(this.gameData);
@@ -123,6 +171,7 @@ public class Determinize {
         this.game.restoreState(this.gameData);
         Arrays.fill(this.assignmentCardsMask, 0L);
         //Call with index 0
+        shuffleAndSetDeckIndices();
         if(distributeCards(0)){
             //assign cards from mask
             Player[] players = this.game.getPlayers();

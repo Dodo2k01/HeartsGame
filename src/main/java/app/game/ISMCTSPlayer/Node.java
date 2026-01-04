@@ -71,8 +71,19 @@ public class Node {
     public void update(Game terminalState){
         this.visits++;
         if (this.playerJustMoved == null) return;
+        //this.wins does not get updated by a reward bc someone else shot the moon -> the worst possible outcome
+        for (Player p : terminalState.getPlayers()) {
+            if(p.equals(this.playerJustMoved)) continue;
+            int pts = 0;
+            for (Card c : p.getCollectedCards()){
+                pts += terminalState.getRuleSet().getPenalty(c);
+            }
+            if(pts == 26) return;
+        }
+        //no one else shot the moon -> maybe this player did?
         int myPoints = 0;
         for (Player p : terminalState.getPlayers()){
+            if(!p.equals(this.playerJustMoved)) continue;
             int pts = 0;
             List<Card> collectedCards = p.getCollectedCards();
             for (Card c : collectedCards) {
@@ -89,7 +100,7 @@ public class Node {
             }
         }
 
-        this.wins += 0.9 * (1 - (myPoints/26.0));
+        this.wins += 0.5 + 0.5*(0.9 * (1 - (myPoints/26.0)));
     }
 
     @Override

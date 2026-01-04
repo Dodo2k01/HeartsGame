@@ -103,7 +103,7 @@ public class RuleSet {
     Player shotTheMoonPlayer = null;
 
     for (Player p : game.getPlayers()) {
-      boolean shotTheMoon = this.moonCards.stream().allMatch(p.getCollectedCards()::contains);
+      boolean shotTheMoon = p.getCollectedCards().containsAll(this.moonCards);
       if (shotTheMoon) {
         shotTheMoonPlayer = p;
       }
@@ -114,13 +114,9 @@ public class RuleSet {
       if (!shotTheMoonPlayer.equals(player)) {
         return 26;
       }
-      return -26;
+      else return -26;
     }
-    else {
-      //Since we add the points after each trick we don't add any more points if there is no shootTheMoonPlayer
-      return 0;
-     // return player.getCollectedCards().stream().mapToInt(this::getPenalty).sum();
-    }
+    else return 0;
   }
 
 }
