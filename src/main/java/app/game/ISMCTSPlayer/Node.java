@@ -71,18 +71,25 @@ public class Node {
     public void update(Game terminalState){
         this.visits++;
         if (this.playerJustMoved == null) return;
-        double reward = -1.0;
+        int myPoints = 0;
         for (Player p : terminalState.getPlayers()){
-            if (p.equals(playerJustMoved)) {
-                reward = p.getCollectedCards().stream().mapToInt(terminalState.getRuleSet()::getPenalty).sum();
-                break;
+            int pts = 0;
+            List<Card> collectedCards = p.getCollectedCards();
+            for (Card c : collectedCards) {
+                pts += terminalState.getRuleSet().getPenalty(c);
+            }
+            if (pts == 26){
+                if(p.equals(this.playerJustMoved)){
+                    this.wins += 1.0;
+                }
+                return;
+            }
+            else if (p.equals(this.playerJustMoved)){
+                myPoints = pts;
             }
         }
-        if (reward == -1) throw new IllegalStateException("No such player or a player has no collected cards");
 
-        //TODO Rethink how much I encourage shooting the moon.
-        if (reward == 26) this.wins += 1.2;
-        else this.wins += 1 - (reward/26.0);
+        this.wins += 0.9 * (1 - (myPoints/26.0));
     }
 
     @Override

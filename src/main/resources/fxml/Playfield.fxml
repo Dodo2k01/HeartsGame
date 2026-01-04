@@ -96,6 +96,19 @@
                    wrapText="true"
                    StackPane.alignment="CENTER" />
 
+            <VBox fx:id="pileListContainer"
+                  spacing="2"
+                  alignment="CENTER_LEFT"
+                  maxWidth="100"
+                  maxHeight="150"
+                  mouseTransparent="true"
+                  pickOnBounds="false"
+                  StackPane.alignment="CENTER"
+                  translateX="150"
+                  style="-fx-padding: 5;">
+                <!-- Labels will be added here dynamically -->
+            </VBox>
+
         </StackPane>
     </center>
 

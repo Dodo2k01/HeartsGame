@@ -18,9 +18,13 @@ public class MCTSPlayer extends Player {
         this.evaluation = evaluation;
     }
 
+    public ISMCTS getEvaluation() {
+        return evaluation;
+    }
+
     @Override
     public Card playTurn(Game game) {
-        threadDelay(game);
+//        threadDelay(game);
         Card playedCard;
         if(game.isDiscardPhase()){
             return RuleBasedLogic.chooseDiscardRuleBased(this);

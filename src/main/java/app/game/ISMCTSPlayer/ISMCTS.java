@@ -41,6 +41,10 @@ public class ISMCTS {
         this.rolloutStrategy = rolloutStrategy;
     }
 
+    public double getExplorationConstant() {
+        return explorationConstant;
+    }
+
     public Card evaluate(Game game, Player rootPlayer) {
         Node[] results = new Node[threadCount];
         Thread[] threads = new Thread[threadCount];

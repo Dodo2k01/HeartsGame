@@ -2,6 +2,7 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
+import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.GameState.Game;
 import app.game.GameEvent;
@@ -25,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 public class Playfield {
@@ -32,6 +34,7 @@ public class Playfield {
   @FXML private Pane gamePane;
   @FXML private Button revealCardsButton;
   @FXML private Label roundMessageLabel;
+  @FXML private VBox pileListContainer;
 
   // Scoreboard labels (matches the fx:id in FXML)
   @FXML private Label sbName1, sbScore1, sbName2, sbScore2, sbName3, sbScore3, sbName4, sbScore4;
@@ -59,7 +62,7 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer();
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(5000, 1.4, 8));
     }
     this.game = new Game(players);
     initScoreboard();
@@ -256,6 +259,13 @@ public class Playfield {
     }
     // #endregion
 
+    if (ev instanceof GameEvent.CardPlayed ||
+            ev instanceof GameEvent.TrickEnded ||
+            ev instanceof GameEvent.RoundStarted ||
+            ev instanceof GameEvent.TrickStarted) {
+      updatePileList();
+    }
+
     // #region Collected cards rendering
     if (ev instanceof GameEvent.TrickEnded trickEndedEvent) {
       List<Card> pileSnapshot = trickEndedEvent.pileSnapshot();
@@ -363,6 +373,18 @@ public class Playfield {
     Label[] scores = {sbScore1, sbScore2, sbScore3, sbScore4};
     for (int i = 0; i < scores.length; i++) {
       scores[i].setText((i < ps.length) ? "  " + String.valueOf(ps[i].getScore()) : "  —");
+    }
+  }
+
+  private void updatePileList() {
+    pileListContainer.getChildren().clear();
+    if (game == null) return;
+    List<Card> pile = this.game.getPile();
+    for(int i = 0; i < pile.size(); i++){
+      String text = (i+1) + ". " + pile.get(i).getShortName();
+      Label labelCard = new Label(text);
+      labelCard.setStyle("-fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-effect: dropshadow(one-pass-box, black, 2, 0.5, 0, 0);");
+      pileListContainer.getChildren().add(labelCard);
     }
   }
 
