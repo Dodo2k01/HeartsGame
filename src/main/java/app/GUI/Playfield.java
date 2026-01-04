@@ -11,11 +11,9 @@ import app.game.PlayerType;
 import app.game.UIPlayer;
 import app.utils.Ellipse;
 import app.utils.TweenService;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+
+import java.util.*;
+
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -259,18 +257,11 @@ public class Playfield {
     }
     // #endregion
 
-    if (ev instanceof GameEvent.CardPlayed ||
-            ev instanceof GameEvent.TrickEnded ||
-            ev instanceof GameEvent.RoundStarted ||
-            ev instanceof GameEvent.TrickStarted) {
-      updatePileList();
-    }
-
     // #region Collected cards rendering
     if (ev instanceof GameEvent.TrickEnded trickEndedEvent) {
       List<Card> pileSnapshot = trickEndedEvent.pileSnapshot();
       double playerAngle = assignPlayerAngle(game.getPlayers()[trickEndedEvent.winnerIndex()]);
-
+      pileListContainer.getChildren().clear();
       for (Card card : pileSnapshot) {
         Point2D cardPos =
             new Point2D(0.5, 0.5).add(Math.cos(playerAngle), Math.sin(playerAngle)).multiply(1.1);
@@ -311,6 +302,7 @@ public class Playfield {
       String[] sounds = {"card1", "card3"};
       String soundFile = sounds[new Random().nextInt(sounds.length)];
       Utils.playSound(soundFile, 0.2);
+      updatePileList();
     }
     // #endregion
 
@@ -379,7 +371,9 @@ public class Playfield {
   private void updatePileList() {
     pileListContainer.getChildren().clear();
     if (game == null) return;
-    List<Card> pile = this.game.getPile();
+
+    List <Card> pile = this.game.getPile();
+
     for(int i = 0; i < pile.size(); i++){
       String text = (i+1) + ". " + pile.get(i).getShortName();
       Label labelCard = new Label(text);
