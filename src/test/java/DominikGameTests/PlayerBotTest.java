@@ -83,7 +83,7 @@ public class PlayerBotTest {
     }
 
     public static void main(String[] args) {
-        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(5000, 0.6))); //Player 1 vs the rest
+        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(6000, 0.6))); //Player 1 vs the rest
         testRandom.test(1, () -> new RuleBasedPlayer(0.1));
     }
 }

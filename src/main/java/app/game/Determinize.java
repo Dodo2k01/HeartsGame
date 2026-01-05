@@ -55,43 +55,6 @@ public class Determinize {
         }
         int slots = 0;
         this.domainCardMask = domainCardMaskTmp;
-//        //
-//        @SuppressWarnings("unchecked")
-//        List<Integer>[] buckets = (List<Integer>[]) new List[5];
-//        for (int i=0; i<5; i++) buckets[i] = new ArrayList<>();
-//
-//        // Iterate all 52 bits
-//        for (int cardIdx = 0; cardIdx < 52; cardIdx++) {
-//            long cardBit = 1L << cardIdx;
-//
-//            // Check if this card is in the remaining deck
-//            if ((this.remainingCardsMask & cardBit) == 0) continue;
-//
-//            // Count how many players can take this card
-//            int count = 0;
-//            for (int i = 0; i < state.getPlayers().length; i++) {
-//                if (i == idx) continue; // Skip me
-//                if ((this.domainCardMask[i] & cardBit) != 0) {
-//                    count++;
-//                }
-//            }
-//
-//            // Add to appropriate bucket (Difficulty = Count)
-//            buckets[count].add(cardIdx);
-//        }
-//        List<Integer> finalDeckOrder = new ArrayList<>();
-//
-//        for (int count = 0; count < 5; count++) {
-//            List<Integer> bucket = buckets[count];
-//            if (!bucket.isEmpty()) {
-//                Collections.shuffle(bucket); // Randomize within same difficulty!
-//                finalDeckOrder.addAll(bucket);
-//            }
-//        }
-//
-//        // --- STEP 3: Store as int[] for fast recursion ---
-//        this.sortedDeckIndices = finalDeckOrder.stream().mapToInt(i -> i).toArray();
-//        shuffleAndSetDeckIndices();
         this.targetHandCounts = new int[state.getPlayers().length];
         long[] hands = this.gameData.playerHandMasks();
         for (int i = 0; i < hands.length; i++) {
@@ -103,6 +66,10 @@ public class Determinize {
         if (slots != Long.bitCount(this.remainingCardsMask)) {
             throw new IllegalStateException("The number of cards to be distributed and the targets don't match!");
         }
+    }
+
+    public GameDataHolder getGameData() {
+        return this.gameData;
     }
 
     private void shuffleAndSetDeckIndices() {
