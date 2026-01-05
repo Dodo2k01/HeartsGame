@@ -1,4 +1,4 @@
-package app.game.MonteCarlo;
+package app.game.MonteCarloNathaniel;
 
 import app.game.Card;
 //import app.game.ComputerPlayer.OpponentModel;

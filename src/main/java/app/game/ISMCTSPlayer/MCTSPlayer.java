@@ -24,7 +24,7 @@ public class MCTSPlayer extends Player {
 
     @Override
     public Card playTurn(Game game) {
-//        threadDelay(game);
+        threadDelay(game);
         Card playedCard;
         if(game.isDiscardPhase()){
             return RuleBasedLogic.chooseDiscardRuleBased(this);

@@ -1,6 +1,8 @@
 package app.utils;
 
 import java.lang.ref.WeakReference;
+import java.util.Objects;
+
 import javafx.animation.Animation;
 import javafx.animation.RotateTransition;
 import javafx.animation.TranslateTransition;
@@ -42,8 +44,10 @@ public class TweenObject {
   }
 
   public Point2D calculatePosition() {
-    if (this.node.get() == null) return new Point2D(0, 0);
     Node node = this.node.get();
+    if (node == null || node.getScene() == null) {
+      return new Point2D(0, 0);
+    }
     return new Point2D(
         node.getScene().getWidth() * position.getX()
             - node.getBoundsInLocal().getWidth() * anchor.getX()
@@ -54,6 +58,10 @@ public class TweenObject {
   }
 
   public void handleResize() {
+    Node n = this.node.get();
+    if (n == null || n.getScene() == null) {
+      return;
+    }
     Point2D newPosition = this.calculatePosition();
     if (this.translateTransition != null
         && this.translateTransition.getStatus() == Animation.Status.RUNNING) {

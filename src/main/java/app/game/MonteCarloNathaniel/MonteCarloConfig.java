@@ -1,4 +1,4 @@
-package app.game.MonteCarlo;
+package app.game.MonteCarloNathaniel;
 
 public
 class MonteCarloConfig { // reads monte-carlo parameters from a json/properties file; allows tuning
