@@ -12,30 +12,30 @@ import java.util.*;
 
 
 public class ISMCTS {
-    private int itermax = 5000;
+    private int iterMaxPerCard = 500;
     private double explorationConstant = 0.7;
     private int threadCount = Runtime.getRuntime().availableProcessors();
     private MoveStrategy rolloutStrategy = new RandomMoveStrategy();
 
     public ISMCTS() {}
 
-    public ISMCTS(int itermax) {
-        this.itermax = itermax;
+    public ISMCTS(int iterMaxPerCard) {
+        this.iterMaxPerCard = iterMaxPerCard;
     }
 
-    public ISMCTS(int itermax, double explorationConstant) {
-        this.itermax = itermax;
+    public ISMCTS(int iterMaxPerCard, double explorationConstant) {
+        this.iterMaxPerCard = iterMaxPerCard;
         this.explorationConstant = explorationConstant;
     }
 
-    public ISMCTS(int itermax, double explorationConstant, int threadCount) {
-        this.itermax = itermax;
+    public ISMCTS(int iterMaxPerCard, double explorationConstant, int threadCount) {
+        this.iterMaxPerCard = iterMaxPerCard;
         this.explorationConstant = explorationConstant;
         this.threadCount = Math.min(threadCount, Runtime.getRuntime().availableProcessors());
     }
 
-    public ISMCTS(int itermax, double explorationConstant, int threadCount, MoveStrategy rolloutStrategy) {
-        this.itermax = itermax;
+    public ISMCTS(int iterMaxPerCard, double explorationConstant, int threadCount, MoveStrategy rolloutStrategy) {
+        this.iterMaxPerCard = iterMaxPerCard;
         this.explorationConstant = explorationConstant;
         this.threadCount = Math.min(threadCount, Runtime.getRuntime().availableProcessors());
         this.rolloutStrategy = rolloutStrategy;
@@ -93,12 +93,12 @@ public class ISMCTS {
         Node root = new Node(null, null, null);
 
         //Dynamic iterations count for optimized, no overkill search
-        int factor = 400;
+        int factor = this.iterMaxPerCard;
         int cards = rootPlayer.getHand().size();
-        int minIter = 1000; // Never go below 1000 to ensure variance reduction needed for determinizations
-        int maxIter = this.itermax; // Cap at your original max
+//        int minIter = 1000; // Never go below 1000 to ensure variance reduction needed for determinizations
+//        int maxIter = this.itermax; // Cap at your original max
 
-        int dynamicIterMax = Math.max(minIter, Math.min(maxIter, cards * factor));
+        int dynamicIterMax = Math.max(1000, cards * factor);
 
         for (int i = 0; i < dynamicIterMax; i++) {
             GameSimulation state = d.determinize();
@@ -138,9 +138,9 @@ public class ISMCTS {
                 currentNode = currentNode.getParent();
             }
             if(i >= 100 && i % 100 == 0) {
-                int remainingIterations = itermax - i;
+                int remainingIterations = dynamicIterMax - i;
                 if(canStopEarly(root, remainingIterations)) {
-                    root.normalizeVisits(itermax);
+                    root.normalizeVisits(dynamicIterMax);
                     return root;
                 }
             }

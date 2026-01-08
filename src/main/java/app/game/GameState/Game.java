@@ -7,6 +7,8 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 import java.util.*;
 
 public class Game implements Cloneable {
+  protected static int ID_GLOBAL = 0;
+  protected final int id;
   protected int roundNumber = 0;
   protected int trickNumber = 0;
   protected int firstPlayerOffset = 0;
@@ -24,6 +26,7 @@ public class Game implements Cloneable {
       throw new IllegalArgumentException("There must be at least 2 players to play the game.");
     }
     this.players = players;
+    this.id = ID_GLOBAL++;
   }
 
   @Override
@@ -74,6 +77,10 @@ public class Game implements Cloneable {
    */
   public ArrayList<Card> getPile() {
     return this.pile;
+  }
+
+  public int getId() {
+    return this.id;
   }
 
   /**
@@ -264,7 +271,9 @@ public class Game implements Cloneable {
     // Give penalty to the winner of the trick
     this.players[winnerIndex].getCollectedCards().addAll(this.pile);
 
-    int penaltyPoints = this.pile.stream().mapToInt(this.ruleSet::getPenalty).sum();
+    int penaltyPoints = 0;
+    for (Card c : this.pile) penaltyPoints += this.ruleSet.getPenalty(c);
+
     if (penaltyPoints != 0) {
       this.players[winnerIndex].givePenalty(penaltyPoints);
     }

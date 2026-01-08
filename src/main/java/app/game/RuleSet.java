@@ -48,10 +48,10 @@ public class RuleSet {
    */
   public boolean canPlayCard(Game game, Player player, Card card) {
     if (game.isDiscardPhase() && player.hasCard(card)) {return true;}
+    if (!player.hasCard(card)) return false;
+
     Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
     ArrayList<Card> pile = game.getPile();
-
-    if (!player.hasCard(card)) return false;
 
     // Special rules at the beginning of the round
     if (game.getPile().isEmpty()) {

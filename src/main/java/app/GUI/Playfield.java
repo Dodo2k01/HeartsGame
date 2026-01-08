@@ -60,7 +60,7 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(5000, 1.4, 8));
+      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(2000, 1.4, 8));
     }
     this.game = new Game(players);
     initScoreboard();

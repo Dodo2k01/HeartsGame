@@ -24,6 +24,8 @@ public interface GameEvent {
   record TrickStarted(int roundNumber, int trickNumber, int firstPlayerIndex)
       implements GameEvent {}
 
+  record PlayerToMove() implements GameEvent {}
+
   /** Emitted whenever a player plays a card. */
   record CardPlayed(Player player, Card card, int roundNumber, int trickNumber)
       implements GameEvent {}
