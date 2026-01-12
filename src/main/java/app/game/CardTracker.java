@@ -7,8 +7,27 @@ public class CardTracker implements Cloneable {
 
     private Map<Integer, List<Card>> playedCards = new HashMap<>();
     private Map<Integer, Set<CardSuit>> voidSuits = new HashMap<>();
+    private Map<Integer, List<Card>> discardedCards = new HashMap<>();
 
     public CardTracker() {}
+
+    @Override
+    public CardTracker clone() throws CloneNotSupportedException {
+        CardTracker copy = (CardTracker) super.clone();
+        copy.playedCards = this.playedCards.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, // player
+                        e -> new ArrayList<>(e.getValue()) // deep copy of cards list
+                ));
+        copy.voidSuits = this.voidSuits.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, //player
+                        e -> new HashSet<>(e.getValue()) //deep copy of hashmap
+                ));
+        return copy;
+    }
 
     /**
      * Get all known cards in a game from a player's perspective.
@@ -58,6 +77,13 @@ public class CardTracker implements Cloneable {
      */
     public Map<Integer, Set<CardSuit>> getVoidSuits() {return voidSuits;}
 
+    /**
+     * Get the cards the player discarded and passed to the next player!
+     *
+     * @return Map<Player, List<Card> with discarded cards
+     */
+    public Map<Integer, List<Card>> getDiscardedCards() {return discardedCards;}
+
     public long getVoidSuitsMask(Player player) {
         long mask = 0L;
         for (CardSuit suit : voidSuits.getOrDefault(player.getID(), EnumSet.noneOf(CardSuit.class))) {
@@ -102,30 +128,14 @@ public class CardTracker implements Cloneable {
         }
     }
 
-    @Override
-    public CardTracker clone() throws CloneNotSupportedException {
-        CardTracker copy = (CardTracker) super.clone();
-        copy.playedCards = this.playedCards.entrySet()
-                .stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey, // player
-                        e -> new ArrayList<>(e.getValue()) // deep copy of cards list
-                ));
-        copy.voidSuits = this.voidSuits.entrySet()
-                .stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey, //player
-                        e -> new HashSet<>(e.getValue()) //deep copy of hashmap
-                ));
-        return copy;
-    }
-
     public void resetBeforeRound(Player[] players) {
         this.playedCards.clear();
         this.voidSuits.clear();
+        this.discardedCards.clear();
         for (Player player : players) {
             this.playedCards.put(player.getID(), new ArrayList<>());
             this.voidSuits.put(player.getID(), new HashSet<>());
+            this.discardedCards.put(player.getID(), new ArrayList<>());
         }
     }
 
@@ -155,24 +165,10 @@ public class CardTracker implements Cloneable {
             }
         }
     }
-//        if(player.getHand().isEmpty()) return;
-//        for(CardSuit cs : CardSuit.values()) {
-//            long playerSuitCount = player.getHand().stream().filter( c -> c.getSuit() == cs).count();
-//            long playedSuitCount = this.playedCards.values().stream().flatMap(List::stream).filter( c -> c.getSuit() == cs).count();
-//            if (playedSuitCount==13) {
-//                for(Player p : players) {
-//                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
-//                }
-//            }
-//            else if((13-playedSuitCount)==playerSuitCount) {
-//                for(Player p : players) {
-//                    if(p.equals(player)) continue;
-//                    this.voidSuits.computeIfAbsent(p.getID(), k -> new HashSet<>()).add(cs);
-//                }
-//            }
-//        }
 
-
+    public void updateDiscards(Player player, Card discardedCard) {
+        this.discardedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>()).add(discardedCard);
+    }
 
     /**
      * List of all played cards in a round.
@@ -205,18 +201,5 @@ public class CardTracker implements Cloneable {
             str.append(voidSuits.get(i)).append("\n");
         }
         return str.toString();
-    }
-
-    public void print(Player[] players) {
-        for(Player player : players) {
-            if (playedCards.containsKey(player.getID())) {
-                System.out.println(player.getPlayerName() + " played cards: ");
-                System.out.println(playedCards.get(player.getID()));
-            }
-            if (voidSuits.containsKey(player.getID())) {
-                System.out.println(player.getPlayerName() + " void suits: ");
-                System.out.println(voidSuits.get(player.getID()));
-            }
-        }
     }
 }

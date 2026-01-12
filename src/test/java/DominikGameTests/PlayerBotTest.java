@@ -1,5 +1,7 @@
 package DominikGameTests;
 
+import app.DataCollection.GameObserverMoon;
+import app.DataCollection.ObserverML;
 import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSType;
 import app.game.ISMCTSPlayer.Strategies.HeuristicMoveStrategy;
@@ -30,15 +32,12 @@ public class PlayerBotTest {
         for (int j = 0; j < players.length; j++) {
             if (j<initialPlayerFactoryPlayers) {
                 players[j] = this.playerFactory.createPlayer();
-                if (players[j] instanceof MCTSPlayer) {
-                    players[j].setPlayerName(players[j].getPlayerName() + " C val: " + ((MCTSPlayer) players[j]).getEvaluation().getExplorationConstant());
-                }
             }
             else {
                 players[j] = opponents.createPlayer();
-                if (players[j] instanceof MCTSPlayer) {
-                    players[j].setPlayerName(players[j].getPlayerName() + " C val: " + ((MCTSPlayer) players[j]).getEvaluation().getExplorationConstant());
-                }
+            }
+            if (players[j] instanceof MCTSPlayer) {
+                players[j].setPlayerName(players[j].getPlayerName() + " C val: " + ((MCTSPlayer) players[j]).getEvaluation().getExplorationConstant());
             }
         }
 
@@ -49,6 +48,8 @@ public class PlayerBotTest {
             System.out.println("Game #" + i + " started");
             LocalDateTime startTime = LocalDateTime.now();
             GameSimulation gs = new GameSimulation(players);
+            ObserverML moonObserver = new GameObserverMoon();
+            moonObserver.observe(gs);
             gs.playGame();
 
             Player winner = Arrays.stream(players).min(Comparator.comparingInt(Player::getScore)).get();
@@ -83,7 +84,7 @@ public class PlayerBotTest {
     }
 
     public static void main(String[] args) {
-        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(6000, 0.6))); //Player 1 vs the rest
+        PlayerBotTest testRandom = new PlayerBotTest(() -> new MCTSPlayer(new ISMCTS(400, 1.4))); //Player 1 vs the rest
         testRandom.test(1, () -> new RuleBasedPlayer(0.1));
     }
 }

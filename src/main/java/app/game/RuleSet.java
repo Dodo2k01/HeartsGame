@@ -20,14 +20,11 @@ public class RuleSet {
    * @return The penalty
    */
   public int getPenalty(Card card) {
-    if (card.getSuit() == CardSuit.SPADES && card.getRank() == CardRank.QUEEN) {
+    if (card.equals(Card.get(CardSuit.SPADES, CardRank.QUEEN))) {
       return 13;
     } else if (card.getSuit() == CardSuit.HEARTS) {
       return 1;
     }
-    /*else if(card.getSuit() == CardSuit.SPADES && card.getRank() == CardRank.JACK) {
-      return -10;
-    }*/
     return 0;
   }
 
@@ -80,13 +77,19 @@ public class RuleSet {
     return legalMoves;
   }
 
+  public int sumPenalties(Player player){
+    int penalties = 0;
+    for (Card c : player.getCollectedCards()) penalties += getPenalty(c);
+    return penalties;
+  }
+
   /** Checks if the game is over */
   public boolean isGameOver(Game game) {
     // If any player has 100 or more points, the game is over
     return Arrays.stream(game.getPlayers()).anyMatch(p -> p.getScore() >= 100);
   }
 
-  private ArrayList<Card> moonCards =
+  public final ArrayList<Card> moonCards =
       Stream.concat(
               IntStream.rangeClosed(1, 13)
                   .mapToObj(i -> Card.get(CardSuit.HEARTS, CardRank.getCardRank((byte) i))),
@@ -103,9 +106,10 @@ public class RuleSet {
     Player shotTheMoonPlayer = null;
 
     for (Player p : game.getPlayers()) {
-      boolean shotTheMoon = p.getCollectedCards().containsAll(this.moonCards);
-      if (shotTheMoon) {
+      int penalty = sumPenalties(p);
+      if(penalty == 26) {
         shotTheMoonPlayer = p;
+        break;
       }
     }
     // if a player successfully shoots the moon (earns all 26 points) we take those points from him,

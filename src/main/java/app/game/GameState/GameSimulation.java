@@ -39,13 +39,13 @@ public class GameSimulation extends Game {
     }
 
 
-    /**
-     * Does nothing. Simulation should not emit game events.
-     *
-     * @param event game event for the GUI
-     */
-    @Override
-    protected void emitEvent(GameEvent event) {}
+//    /**
+//     * Does nothing. Simulation should not emit game events.
+//     *
+//     * @param event game event for the GUI
+//     */
+//    @Override
+//    protected void emitEvent(GameEvent event) {}
 
 
     @Override

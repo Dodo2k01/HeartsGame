@@ -8,9 +8,10 @@ import app.game.Player;
 
 import java.util.*;
 
-public class MoveRecord {
+public class MoveRecord extends RecordML{
+    private final static String FILE_NAME = "data/moves_record_training.csv";
     /*
-    In the whole class i use convention [Me, Left, Across, Right].
+    In the whole class I use convention [Me, Left, Across, Right]. "Me" is the current player!
     It means index 0 is for me, idx 1 on the left and so on.
     Same goes for ArrayLists, indexes in the ArrayList are referencing the players
     and nested int[] array objects are holding information about the specific player.
@@ -20,6 +21,7 @@ public class MoveRecord {
     private final int gameId;
     private final int roundNumber;
     private final int trickNumber;
+    private final int myAbsIdx;
     private final int[] scoresGame;
     private final int[] scoresRelativeGame; // for each score[myIdx] - score[player idx]
     private final int pointsTillEnd;
@@ -41,15 +43,15 @@ public class MoveRecord {
 
     private final int[] cardPlayedOneHot;
     //Calculated after the round ends
-    private double finalScoreOutcomeRound;
+    private int[] finalScoreOutcomeRound;
     private int[] finalOutcomeGame;
 
-    public MoveRecord(Game game, Card playedCard) {
+    public MoveRecord(Game game) {
         Player currentPlayer = game.getCurrentPlayerToMove();
-        int myIdx = getMyIdx(game);
+        this.myAbsIdx = getMyIdx(game);
         int n = game.getPlayers().length;
         //[me, left, across, right]
-        int[] indicesRelativeToMe = {myIdx, (myIdx + 1) % n, (myIdx + 2) % n, (myIdx + 3) % n};
+        int[] indicesRelativeToMe = {myAbsIdx, (myAbsIdx + 1) % n, (myAbsIdx + 2) % n, (myAbsIdx + 3) % n};
         this.gameId = game.getId();
         this.roundNumber = game.getRoundNumber();
         this.trickNumber = game.getTrickNumber();
@@ -128,28 +130,18 @@ public class MoveRecord {
         int[] myHand = new int [52];
         int[] legalMoves = new int [52];
         int[][] cardsPlayed = new int [4][52];
+        //Card played initialized to all 0 for now.
         int[] cardPlayedOneHot = new int [52];
-        for (int i = 0; i < n; i++){
-            int playerId = game.getPlayers()[indicesRelativeToMe[i]].getID();
-            for(int j = 0; j < 52; j++){
-                Card c = Card.getFullDeck().get(j);
-                if(i == 0){
-                    myHand[j] = currentPlayer.getHand().contains(c) ? 1 : 0;
-                    legalMoves[j] = game.getRuleSet().canPlayCard(game, currentPlayer, c) ? 1 : 0;
-                    cardPlayedOneHot[j] = playedCard.equals(c) ? 1 : 0;
-                }
-                cardsPlayed[i][j] = game.getCardTracker()
-                        .getPlayedCards()
-                        .getOrDefault(playerId, Collections.emptyList())
-                        .contains(c) ? 1 : 0;
-            }
-        }
         this.myHandVector = myHand;
         this.myLegalMoves = legalMoves;
         this.cardsPlayed = cardsPlayed;
         this.voidSuits = voidSuits;
         this.cardPlayedOneHot = cardPlayedOneHot;
     }
+
+    @Override
+    protected String getFileName(){return FILE_NAME;}
+
     private int getMyIdx(Game game){
         Player pMoving = game.getCurrentPlayerToMove();
         int myIdx = -1;
@@ -162,11 +154,23 @@ public class MoveRecord {
         if(myIdx == -1){throw new IllegalStateException("Player not found");}
         else return myIdx;
     }
-    public void setFinalScoreOutcomeRound(double finalScoreOutcomeRound) {
+    public void setCardPlayedOneHot(Card playedCard){
+        int cardIdx = (playedCard.getSuit().ordinal() * CardRank.values().length) + playedCard.getRank().ordinal();
+        this.cardPlayedOneHot[cardIdx] = 1;
+    }
+
+    public void setFinalScoreOutcomeRound(int[] finalScoreOutcomeRound) {
         this.finalScoreOutcomeRound = finalScoreOutcomeRound;
     }
     public void setFinalOutcomeGame(int[] finalOutcomeGame) {this.finalOutcomeGame = finalOutcomeGame;}
 
+    public int getRoundNumber(){return this.roundNumber;}
+
+    public int getGameId(){return this.gameId;}
+
+    public int getMyAbsIdx(){return this.myAbsIdx;}
+
+    @Override
     public String toCSV() {
         StringBuilder sb = new StringBuilder(2048); // Pre-allocate buffer to avoid resizing
 
@@ -215,10 +219,12 @@ public class MoveRecord {
         } else {
             sb.append(",0,0,0,0"); // Placeholder if game isn't over
         }
-
+        if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
         return sb.toString();
     }
-    public static String getCSVHeader() {
+
+    @Override
+    protected String getCSVHeader() {
         StringBuilder sb = new StringBuilder();
 
         // Metadata
@@ -247,13 +253,8 @@ public class MoveRecord {
         sb.append(getHeaderFor("Action", 52));
         sb.append("Outcome_Rnd,");
         sb.append(getHeaderFor("Outcome_Game", 4));
+        if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
 
-        return sb.toString();
-    }
-
-    private static String getHeaderFor(String prefix, int size) {
-        StringBuilder sb = new StringBuilder();
-        for(int i=0; i<size; i++) sb.append(prefix).append("_").append(i).append(",");
         return sb.toString();
     }
 

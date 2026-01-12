@@ -5,7 +5,6 @@ import app.game.CardSuit;
 import app.game.CardTracker;
 import app.game.Determinize;
 import app.game.GameState.GameSimulation;
-import app.game.RandomPlayer;
 import app.game.Player;
 
 import org.junit.jupiter.api.Test;
@@ -128,7 +127,7 @@ class DeterminizationTest {
             }
             else assertFalse(same, "State " + i + " cards produced identical hands 1000 times in a row. Check shuffling logic.");
         }
-        System.err.println("Out of " + n + " states " + count + " did not have different hands with overlapping domains. Forced by count constraints.");
+        System.err.println("Out of " + n + " states " + count + " did not have different hands with overlapping domains. Forced by count constraints. ");
     }
 
 

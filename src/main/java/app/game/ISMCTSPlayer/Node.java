@@ -79,7 +79,7 @@ public class Node {
                 pts += terminalState.getRuleSet().getPenalty(c);
             }
             //no win so we can return, equivalent would be {this.wins += 0; return;}
-            if(pts == 26) return;
+            if(pts == 26) {this.wins += 0; return;}
         }
         //no one else shot the moon -> maybe this player did?
         int myPoints = 0;

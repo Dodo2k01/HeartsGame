@@ -332,6 +332,7 @@ public class Game implements Cloneable {
           throw new IllegalStateException(
                   "The player tried to discard a card that they do not have.");
         }
+        this.cardTracker.updateDiscards(player, card);
         player.removeCard(card);
         playerDiscards.add(card);
         emitEvent(new GameEvent.CardDiscarded(player, card));
@@ -364,10 +365,10 @@ public class Game implements Cloneable {
         emitEvent(new GameEvent.GameEnded(this.roundNumber, scores));
         break;
       }
-
       this.roundNumber++;
     }
   }
+
   public void applyPenaltiesResetCards(){
     // Apply penalties at the end of the round
     for (Player player : this.players) {
