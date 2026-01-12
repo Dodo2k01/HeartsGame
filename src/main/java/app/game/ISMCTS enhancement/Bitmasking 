@@ -1,0 +1,61 @@
+public final class CardBits {
+
+    private CardBits() {}
+
+    // Suit order: CLUBS=0, DIAMONDS=1, SPADES=2, HEARTS=3
+    // Rank order: TWO=0 ... ACE=12
+    public static int indexOf(Suit suit, int rankIndex0to12) {
+        return suit.ordinal() * 13 + rankIndex0to12;
+    }
+
+    public static long bitOf(int cardIndex) {
+        return 1L << cardIndex;
+    }
+
+    public static long bitOf(Suit suit, int rankIndex0to12) {
+        return bitOf(indexOf(suit, rankIndex0to12));
+    }
+
+    // Suit masks (13 cards each)
+    public static final long CLUBS_MASK    = ((1L << 13) - 1L) << (0 * 13);
+    public static final long DIAMONDS_MASK = ((1L << 13) - 1L) << (1 * 13);
+    public static final long SPADES_MASK   = ((1L << 13) - 1L) << (2 * 13);
+    public static final long HEARTS_MASK   = ((1L << 13) - 1L) << (3 * 13);
+
+    public static long suitMask(Suit suit) {
+        if (suit == Suit.CLUBS) return CLUBS_MASK;
+        if (suit == Suit.DIAMONDS) return DIAMONDS_MASK;
+        if (suit == Suit.SPADES) return SPADES_MASK;
+        return HEARTS_MASK;
+    }
+
+    public static boolean contains(long handMask, int cardIndex) {
+        return (handMask & bitOf(cardIndex)) != 0L;
+    }
+
+    public static long remove(long handMask, int cardIndex) {
+        return handMask & ~bitOf(cardIndex);
+    }
+
+    public static long add(long handMask, int cardIndex) {
+        return handMask | bitOf(cardIndex);
+    }
+
+    public static int count(long mask) {
+        return Long.bitCount(mask);
+    }
+
+    // Iterate bits (no streams)
+    public static int[] toCardIndexArray(long mask) {
+        int n = Long.bitCount(mask);
+        int[] out = new int[n];
+        int i = 0;
+        while (mask != 0L) {
+            long lsb = mask & -mask;
+            int idx = Long.numberOfTrailingZeros(lsb);
+            out[i++] = idx;
+            mask ^= lsb;
+        }
+        return out;
+    }
+}

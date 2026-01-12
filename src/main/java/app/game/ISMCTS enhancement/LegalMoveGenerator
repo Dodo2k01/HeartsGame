@@ -1,0 +1,42 @@
+public final class LegalMoveBits {
+
+    private LegalMoveBits() {}
+
+    /**
+     * Returns a bitmask of legal cards from handMask, given trick context.
+     *
+     * @param handMask cards in player hand
+     * @param leadSuit null if player is leading the trick
+     * @param heartsBroken whether hearts are broken
+     * @param firstTrick whether this is the very first trick (project rules may vary)
+     * @param mustPlayTwoOfClubs if rules force 2♣ at first lead
+     */
+    public static long legalMoves(
+            long handMask,
+            Suit leadSuit,
+            boolean heartsBroken,
+            boolean firstTrick,
+            boolean mustPlayTwoOfClubs
+    ) {
+        // Rule: forced 2♣ (common in Hearts)
+        if (mustPlayTwoOfClubs) {
+            int twoOfClubsIndex = CardBits.indexOf(Suit.CLUBS, 0); // TWO=0
+            return CardBits.bitOf(twoOfClubsIndex);
+        }
+
+        // If following suit
+        if (leadSuit != null) {
+            long follow = handMask & CardBits.suitMask(leadSuit);
+            if (follow != 0L) return follow; // must follow if possible
+            return handMask; // otherwise any card (but your rules may restrict on 1st trick)
+        }
+
+        // If leading: hearts restriction
+        if (!heartsBroken) {
+            long nonHearts = handMask & ~CardBits.HEARTS_MASK;
+            if (nonHearts != 0L) return nonHearts;
+        }
+
+        return handMask;
+    }
+}

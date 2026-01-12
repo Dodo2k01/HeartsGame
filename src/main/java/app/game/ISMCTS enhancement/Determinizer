@@ -1,0 +1,117 @@
+import java.util.Random;
+
+public class Determinizer {
+
+    private final Random rng;
+
+    public Determinizer(long seed) {
+        this.rng = new Random(seed);
+    }
+
+    public GameState determinize(GameState root, int myPlayerId) {
+        // 1) Clone state (deep enough)
+        GameState s = root.deepCopy();
+
+        // 2) Build remaining deck mask: all cards minus known cards
+        long remaining = fullDeckMask();
+
+        // remove played / trick cards
+        remaining &= ~s.getPlayedMask();
+        remaining &= ~s.getTrickMask();
+
+        // remove my hand (known)
+        remaining &= ~s.getHandMask(myPlayerId);
+
+        // remove other known hands if your engine tracks them (usually unknown in Hearts)
+        // remaining &= ~s.getKnownOpponentMask(...);
+
+        // 3) Clear opponents hands (since we will re-assign)
+        for (int p = 0; p < 4; p++) {
+            if (p == myPlayerId) continue;
+            s.setHandMask(p, 0L);
+        }
+
+        // 4) Determine how many cards each opponent must have
+        int[] need = new int[4];
+        for (int p = 0; p < 4; p++) {
+            if (p == myPlayerId) continue;
+            need[p] = s.cardsInHandExpected(p); // implement based on round progress
+        }
+
+        // 5) Assign cards randomly, respecting void info
+        // voidMask[p] has 1s for suits player cannot have (because they renounced earlier)
+        long[] voidSuitMask = new long[4];
+        for (int p = 0; p < 4; p++) {
+            voidSuitMask[p] = s.getVoidSuitMask(p); // e.g., contains suit masks they are void in
+        }
+
+        // Convert remaining to array for shuffle
+        int[] cards = CardBits.toCardIndexArray(remaining);
+        shuffle(cards);
+
+        // Greedy assignment with retries (simple + effective)
+        // If assignment fails due to void constraints, reroll a few times
+        for (int attempt = 0; attempt < 50; attempt++) {
+            // reset opponent hands
+            for (int p = 0; p < 4; p++) if (p != myPlayerId) s.setHandMask(p, 0L);
+
+            int[] left = new int[4];
+            for (int p = 0; p < 4; p++) left[p] = need[p];
+
+            boolean ok = true;
+            for (int i = 0; i < cards.length; i++) {
+                int c = cards[i];
+
+                // pick a random opponent that still needs cards and is allowed by void mask
+                int chosen = pickOpponent(s, myPlayerId, left, voidSuitMask, c);
+                if (chosen == -1) { ok = false; break; }
+
+                s.setHandMask(chosen, s.getHandMask(chosen) | CardBits.bitOf(c));
+                left[chosen]--;
+            }
+
+            if (ok) return s;
+
+            // reshuffle and retry
+            shuffle(cards);
+        }
+
+        // If we cannot satisfy void constraints, return a best-effort determinization
+        // (or throw, depending on your project requirements)
+        return s;
+    }
+
+    private int pickOpponent(GameState s, int myId, int[] left, long[] voidSuitMask, int cardIndex) {
+        int[] order = new int[]{0,1,2,3};
+        shuffle(order);
+
+        long cardBit = CardBits.bitOf(cardIndex);
+        long cardSuitMask = CardBits.suitMask(Suit.values()[cardIndex / 13]);
+
+        for (int i = 0; i < 4; i++) {
+            int p = order[i];
+            if (p == myId) continue;
+            if (left[p] <= 0) continue;
+
+            // if player is void in that suit => cannot receive this card
+            if ((voidSuitMask[p] & cardSuitMask) != 0L) continue;
+
+            return p;
+        }
+        return -1;
+    }
+
+    private void shuffle(int[] a) {
+        for (int i = a.length - 1; i > 0; i--) {
+            int j = rng.nextInt(i + 1);
+            int tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
+        }
+    }
+
+    private long fullDeckMask() {
+        // bits 0..51 set
+        return (1L << 52) - 1L;
+    }
+}
