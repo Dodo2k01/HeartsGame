@@ -108,13 +108,15 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <phase>validate</phase>
+                        <id>spotless-check</id>
+                        <phase>verify</phase>
                         <goals>
-                            <goal>apply</goal>
+                            <goal>check</goal>
                         </goals>
                     </execution>
                 </executions>
             </plugin>
+
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

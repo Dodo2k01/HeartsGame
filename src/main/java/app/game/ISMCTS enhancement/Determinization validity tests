@@ -1,0 +1,68 @@
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class DeterminizationTests {
+
+    @Test
+    void determinization_has52UniqueCards() {
+        GameState root = TestStates.sampleMidRoundState();
+        int me = 0;
+
+        Determinizer d = new Determinizer(123);
+        GameState s = d.determinize(root, me);
+
+        long all = 0L;
+        for (int p = 0; p < 4; p++) all |= s.getHandMask(p);
+        all |= s.getPlayedMask();
+        all |= s.getTrickMask();
+
+        // must be exactly full deck
+        long full = (1L << 52) - 1L;
+        assertEquals(full, all, "Cards missing or duplicated (union must be full deck)");
+    }
+
+    @Test
+    void determinization_keepsMyHandUnchanged() {
+        GameState root = TestStates.sampleMidRoundState();
+        int me = 0;
+
+        long myHand = root.getHandMask(me);
+
+        Determinizer d = new Determinizer(123);
+        GameState s = d.determinize(root, me);
+
+        assertEquals(myHand, s.getHandMask(me), "My hand must remain unchanged in determinization");
+    }
+
+    @Test
+    void determinization_respectsVoidInfo() {
+        GameState root = TestStates.sampleMidRoundState();
+        int me = 0;
+
+        Determinizer d = new Determinizer(123);
+        GameState s = d.determinize(root, me);
+
+        for (int p = 0; p < 4; p++) {
+            long voidSuit = s.getVoidSuitMask(p);
+            long hand = s.getHandMask(p);
+
+            // if voidSuit contains HEARTS_MASK, then (hand & HEARTS_MASK) must be 0, etc.
+            assertEquals(0L, hand & voidSuit, "Player " + p + " received forbidden suit cards");
+        }
+    }
+
+    @Test
+    void determinization_cardCountsCorrect() {
+        GameState root = TestStates.sampleMidRoundState();
+        int me = 0;
+
+        Determinizer d = new Determinizer(123);
+        GameState s = d.determinize(root, me);
+
+        for (int p = 0; p < 4; p++) {
+            int expected = s.cardsInHandExpected(p);
+            int actual = Long.bitCount(s.getHandMask(p));
+            assertEquals(expected, actual, "Wrong number of cards for player " + p);
+        }
+    }
+}
