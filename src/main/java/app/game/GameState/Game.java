@@ -3,7 +3,6 @@ package app.game.GameState;
 import app.game.*;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.subjects.PublishSubject;
-
 import java.util.*;
 
 public class Game implements Cloneable {
@@ -37,7 +36,9 @@ public class Game implements Cloneable {
     return copy;
   }
 
-  public boolean isStop(){return this.stop;}
+  public boolean isStop() {
+    return this.stop;
+  }
 
   /**
    * Returns an Observable stream of {@link GameEvent} representing state changes in the game.
@@ -47,25 +48,28 @@ public class Game implements Cloneable {
     return eventsSubject.hide();
   }
 
-  /**
-   * Emits the event to the GUI.
-   */
+  /** Emits the event to the GUI. */
   protected void emitEvent(GameEvent event) {
     this.eventsSubject.onNext(event);
   }
+
   /**
    * Get the playedCards and voidSuits of each player
    *
    * @return Card Tracker
    */
-  public CardTracker getCardTracker() {return this.cardTracker;}
+  public CardTracker getCardTracker() {
+    return this.cardTracker;
+  }
 
   /**
    * Get the list of players playing the game.
    *
    * @return The list of players playing the game.
    */
-  public Player[] getPlayers() {return this.players;}
+  public Player[] getPlayers() {
+    return this.players;
+  }
 
   /**
    * Get the pile of cards on the table, with the last element being the most recent (top) card.
@@ -106,9 +110,9 @@ public class Game implements Cloneable {
   /**
    * Gets what's the first player offset.
    *
-   * @return the offset of the player that is supposed to lead the trick.
-   * To access the first player to lead call:
-   * Player playerLeading = this.players[this.firstPlayerOffset % this.players.length]
+   * @return the offset of the player that is supposed to lead the trick. To access the first player
+   *     to lead call: Player playerLeading = this.players[this.firstPlayerOffset %
+   *     this.players.length]
    */
   public int getFirstPlayerOffset() {
     return this.firstPlayerOffset;
@@ -138,7 +142,9 @@ public class Game implements Cloneable {
    * @return The player whose turn it is now. If all player made their moves returns null.
    */
   public Player getCurrentPlayerToMove() {
-    if (this.pile.size() == this.players.length) {return null;}
+    if (this.pile.size() == this.players.length) {
+      return null;
+    }
     return this.players[(firstPlayerOffset + pile.size()) % players.length];
   }
 
@@ -149,13 +155,14 @@ public class Game implements Cloneable {
    */
   public List<Player> getPlayersToMove() {
     List<Player> playersToMove = new ArrayList<>(4);
-    while (this.getPlayers().length > (this.getPile().size()+playersToMove.size())) {
-      int idx = (this.getFirstPlayerOffset() + this.getPile().size() + playersToMove.size()) % this.getPlayers().length;
+    while (this.getPlayers().length > (this.getPile().size() + playersToMove.size())) {
+      int idx =
+          (this.getFirstPlayerOffset() + this.getPile().size() + playersToMove.size())
+              % this.getPlayers().length;
       playersToMove.add(this.getPlayers()[idx]);
     }
     return playersToMove;
   }
-
 
   /** Distributes a deck of cards to the players. */
   public void distributeDeck() {
@@ -171,12 +178,12 @@ public class Game implements Cloneable {
     List<Card> specialCards =
         List.of(
             // new Card(CardSuit.CLUBS, CardRank.TWO),
-                Card.get(CardSuit.DIAMONDS, CardRank.TWO),
-                Card.get(CardSuit.CLUBS, CardRank.THREE),
-                Card.get(CardSuit.DIAMONDS, CardRank.THREE),
-                Card.get(CardSuit.CLUBS, CardRank.FOUR),
-                Card.get(CardSuit.DIAMONDS, CardRank.FOUR),
-                Card.get(CardSuit.CLUBS, CardRank.FIVE));
+            Card.get(CardSuit.DIAMONDS, CardRank.TWO),
+            Card.get(CardSuit.CLUBS, CardRank.THREE),
+            Card.get(CardSuit.DIAMONDS, CardRank.THREE),
+            Card.get(CardSuit.CLUBS, CardRank.FOUR),
+            Card.get(CardSuit.DIAMONDS, CardRank.FOUR),
+            Card.get(CardSuit.CLUBS, CardRank.FIVE));
 
     // Removes unimportant cards if we cannot distribute them evenly
     while (deck.size() % this.players.length != 0) {
@@ -201,28 +208,30 @@ public class Game implements Cloneable {
     this.pile.clear();
     if (this.trickNumber == 0) findPlayerWith2ofC();
 
-    emitEvent(new GameEvent.TrickStarted(this.roundNumber, this.trickNumber, this.firstPlayerOffset));
+    emitEvent(
+        new GameEvent.TrickStarted(this.roundNumber, this.trickNumber, this.firstPlayerOffset));
 
     // Play the trick
     for (int i = 0; i < this.players.length; i++) {
       Player player = this.players[(this.firstPlayerOffset + i) % this.players.length];
-      emitEvent(new GameEvent.PlayerTurnStarted(
+      emitEvent(
+          new GameEvent.PlayerTurnStarted(
               player, (this.firstPlayerOffset + i) % this.players.length));
       playCard(player);
     }
     determineTrickWinner(this.pile.getFirst().getSuit());
   }
 
-  public void playCard(Player player){
+  public void playCard(Player player) {
     Card playedCard = player.playTurn(this);
     if (playedCard == null || !this.ruleSet.canPlayCard(this, player, playedCard)) {
       throw new IllegalStateException(
-              "The player tried to play a card that they do not have or that they cannot play.");
+          "The player tried to play a card that they do not have or that they cannot play.");
     }
     updateAfterTurn(player, playedCard);
   }
 
-  protected void updateAfterTurn(Player player, Card playedCard){
+  protected void updateAfterTurn(Player player, Card playedCard) {
     player.removeCard(playedCard);
     this.pile.add(playedCard);
     updateCardTracker(player, playedCard);
@@ -232,9 +241,10 @@ public class Game implements Cloneable {
     emitEvent(new GameEvent.CardPlayed(player, playedCard, this.roundNumber, this.trickNumber));
   }
 
-  protected void updateCardTracker(Player player, Card playedCard){
+  protected void updateCardTracker(Player player, Card playedCard) {
     this.cardTracker.updateCard(player, playedCard);
-    this.cardTracker.updateVoidSuit(player, this.players, playedCard, this.pile.getFirst().getSuit());
+    this.cardTracker.updateVoidSuit(
+        player, this.players, playedCard, this.pile.getFirst().getSuit());
   }
 
   public void findPlayerWith2ofC() {
@@ -272,12 +282,12 @@ public class Game implements Cloneable {
     // The winner of the trick is the one to begin in the next trick
     this.firstPlayerOffset = winnerIndex;
     emitEvent(
-            new GameEvent.TrickEnded(
-                    winnerIndex,
-                    penaltyPoints,
-                    List.copyOf(this.pile),
-                    this.roundNumber,
-                    this.trickNumber));
+        new GameEvent.TrickEnded(
+            winnerIndex,
+            penaltyPoints,
+            List.copyOf(this.pile),
+            this.roundNumber,
+            this.trickNumber));
   }
 
   /** Plays a round of hearts. */
@@ -300,10 +310,9 @@ public class Game implements Cloneable {
     this.heartsBroken = false;
     this.cardTracker.resetBeforeRound(this.players);
 
-    if(Arrays.stream(this.players).allMatch(player -> player.getHand().isEmpty())) {
+    if (Arrays.stream(this.players).allMatch(player -> player.getHand().isEmpty())) {
       this.distributeDeck();
-    }
-    else {
+    } else {
       throw new IllegalStateException("Starting a round with a non empty hand");
     }
   }
@@ -321,13 +330,14 @@ public class Game implements Cloneable {
         Card card = player.playTurn(this);
         if (!player.hasCard(card)) {
           throw new IllegalStateException(
-                  "The player tried to discard a card that they do not have.");
+              "The player tried to discard a card that they do not have.");
         }
         player.removeCard(card);
         playerDiscards.add(card);
         emitEvent(new GameEvent.CardDiscarded(player, card));
       }
       discards.add(playerDiscards);
+      this.cardTracker.setPassedCards(player, playerDiscards);
       emitEvent(new GameEvent.DiscardingEnded(player));
     }
 
@@ -359,7 +369,8 @@ public class Game implements Cloneable {
       this.roundNumber++;
     }
   }
-  public void applyPenaltiesResetCards(){
+
+  public void applyPenaltiesResetCards() {
     // Apply penalties at the end of the round
     for (Player player : this.players) {
       player.givePenalty(this.ruleSet.getPenalty(this, player));
@@ -385,19 +396,19 @@ public class Game implements Cloneable {
       playedCardsMasks[i] = this.cardTracker.getPlayedCardsMask(this.players[i]);
     }
     List<Card> pileCopy = List.copyOf(this.pile);
-    return new GameDataHolder(this.roundNumber,
-            this.trickNumber,
-            this.firstPlayerOffset,
-            this.discardPhase,
-            this.heartsBroken,
-            this.stop,
-            pileCopy,
-            scores,
-            playerHandMasks,
-            playerCollectedMasks,
-            voidSuitMasks,
-            playedCardsMasks
-            );
+    return new GameDataHolder(
+        this.roundNumber,
+        this.trickNumber,
+        this.firstPlayerOffset,
+        this.discardPhase,
+        this.heartsBroken,
+        this.stop,
+        pileCopy,
+        scores,
+        playerHandMasks,
+        playerCollectedMasks,
+        voidSuitMasks,
+        playedCardsMasks);
   }
 
   public void restoreState(GameDataHolder data) {
@@ -412,18 +423,19 @@ public class Game implements Cloneable {
       this.players[i].setHandFromMask(data.playerHandMasks()[i]);
       this.players[i].setCollectedCardsFromMask(data.playerCollectedMasks()[i]);
     }
-    this.cardTracker.setCardTrackerFromMask(this.players, data.voidSuitsMasks(), data.playedCardsMask());
+    this.cardTracker.setCardTrackerFromMask(
+        this.players, data.voidSuitsMasks(), data.playedCardsMask());
   }
 
   @Override
   public String toString() {
     StringBuilder str = new StringBuilder();
-      for (Player player : this.players) {
-          str.append(player.toString()).append(" ");
-          str.append(player.getID()).append(" ");
-          str.append(player.getScore()).append(" ");
-          str.append(player.getHand()).append("\n");
-      }
+    for (Player player : this.players) {
+      str.append(player.toString()).append(" ");
+      str.append(player.getID()).append(" ");
+      str.append(player.getScore()).append(" ");
+      str.append(player.getHand()).append("\n");
+    }
     str.append("\n");
     str.append("Round num: ").append(this.roundNumber).append("\n");
     str.append("Trick num: ").append(this.trickNumber).append("\n");
