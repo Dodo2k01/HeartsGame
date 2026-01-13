@@ -3,6 +3,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "GameTestMain",
+            "request": "launch",
+            "mainClass": "app/app.DataCollection.GameTestBed.GameTestMain",
+            "projectName": "app"
+        },
+        {
+            "type": "java",
+            "name": "Gamesimulation",
+            "request": "launch",
+            "mainClass": "app/app.DataCollection.GameSimulation.Gamesimulation",
+            "projectName": "app"
+        },
+        {
+            "type": "java",
             "name": "Main",
             "request": "launch",
             "mainClass": "app/app.Main",
