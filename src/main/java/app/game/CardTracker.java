@@ -8,7 +8,6 @@ public class CardTracker implements Cloneable {
   private Map<Integer, List<Card>> playedCards = new HashMap<>();
   private Map<Integer, Set<CardSuit>> voidSuits = new HashMap<>();
   private Map<Integer, List<Card>> discardedCards = new HashMap<>();
-  private Map<Integer, List<Card>> passedCards = new HashMap<>();
 
   public CardTracker() {}
 
@@ -44,26 +43,9 @@ public class CardTracker implements Cloneable {
     for (List<Card> value : playedCards.values()) {
       knownCards.addAll(value);
     }
-    // Cards we passed away
-    // We know where these are (we gave them to someone), so they are "Known"
-    if (passedCards.containsKey(player.getID())) {
-      knownCards.addAll(passedCards.get(player.getID()));
-    }
     return knownCards;
   }
 
-    /**
-   * Call after the passing phase is complete.
-   * Stores the cards a player gave away so they remain "known".
-   * * @param player The player who gave the cards.
-   * @param cardsGiven The list of 3 cards passed away.
-   */
-    public void setPassedCards(Player player, List<Card> cardsGiven) {
-      if (cardsGiven == null || cardsGiven.isEmpty()) return;
-      // Store a copy of the list to prevent external modification issues
-      this.passedCards.put(player.getID(), new ArrayList<>(cardsGiven));
-  }
-  
   /**
    * Gets all the unused cards of a specified suit and returns them sorted from highest to lowest
    *
@@ -159,12 +141,10 @@ public class CardTracker implements Cloneable {
     this.playedCards.clear();
     this.voidSuits.clear();
     this.discardedCards.clear();
-    this.passedCards.clear();
     for (Player player : players) {
       this.playedCards.put(player.getID(), new ArrayList<>());
       this.voidSuits.put(player.getID(), new HashSet<>());
       this.discardedCards.put(player.getID(), new ArrayList<>());
-      this.passedCards.put(player.getID(), new ArrayList<>());
     }
   }
 
