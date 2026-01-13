@@ -150,4 +150,6 @@ http-client.private.env.json
 *.vsix
 .DS_Store
 
-/data
+# Data folder
+data/*
+!data/.gitkeep
