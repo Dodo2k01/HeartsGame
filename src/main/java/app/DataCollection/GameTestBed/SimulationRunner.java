@@ -1,0 +1,132 @@
+package app.DataCollection.GameTestBed;
+
+import app.DataCollection.GameObserverMoon;
+import app.DataCollection.ObserverML;
+import app.game.GameState.GameSimulation;
+import app.game.Player;
+import app.game.PlayerFactory;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+/** Runner for game simulations with configurable player setups. */
+public class SimulationRunner {
+
+  /**
+   * Runs a series of game simulations with the given configuration.
+   *
+   * @param config The simulation configuration defining player setups.
+   * @param numGames The number of games to run.
+   */
+  public static void runSimulations(SimulationConfig config, int numGames) {
+    if (numGames <= 0) {
+      throw new IllegalArgumentException("Number of games must be positive.");
+    }
+
+    List<PlayerFactory> factories = config.getPlayerFactories();
+    int numPlayers = factories.size();
+
+    // Create players once
+    Player[] players = new Player[numPlayers];
+    for (int i = 0; i < numPlayers; i++) {
+      players[i] = factories.get(i).createPlayer();
+    }
+
+    // Maps to track totals across all games
+    Map<Player, Integer> totalScores = new HashMap<>();
+    Map<Player, Integer> wins = new HashMap<>();
+    long totalGameTimeSeconds = 0;
+
+    for (int gameIndex = 0; gameIndex < numGames; gameIndex++) {
+      System.out.println("Starting Game #" + (gameIndex + 1));
+
+      LocalDateTime startTime = LocalDateTime.now();
+
+      // Create game simulation
+      GameSimulation gs = new GameSimulation(players);
+
+      // Attach observer for data collection
+      ObserverML observer = new GameObserverMoon();
+      observer.observe(gs);
+
+      // Play the game
+      gs.playGame();
+
+      // Determine winner (lowest score)
+      Player winner =
+          Arrays.stream(players)
+              .min(Comparator.comparingInt(Player::getScore))
+              .orElseThrow(() -> new IllegalStateException("No players found"));
+
+      // Update totals
+      for (Player player : players) {
+        totalScores.merge(player, player.getScore(), Integer::sum);
+        if (player.equals(winner)) {
+          wins.merge(player, 1, Integer::sum);
+        } else {
+          wins.putIfAbsent(player, 0); // Ensure all players have an entry
+        }
+        player.resetScore();
+      }
+
+      LocalDateTime endTime = LocalDateTime.now();
+      long gameTimeSeconds = ChronoUnit.SECONDS.between(startTime, endTime);
+      totalGameTimeSeconds += gameTimeSeconds;
+
+      // Print progress after each game
+      printGameResults(gameIndex + 1, players, totalScores, wins, gameTimeSeconds);
+    }
+
+    // Print final summary
+    printFinalSummary(numGames, config, totalScores, wins, totalGameTimeSeconds);
+  }
+
+  private static void printGameResults(
+      int gameNumber,
+      Player[] players,
+      Map<Player, Integer> totalScores,
+      Map<Player, Integer> wins,
+      long gameTimeSeconds) {
+    System.out.println("Game #" + gameNumber + " completed in " + gameTimeSeconds + " seconds.");
+    for (Player player : players) {
+      String name = player.getPlayerName() + " (" + player.getClass().getSimpleName() + ")";
+      double winRate = (double) wins.get(player) / gameNumber;
+      System.out.printf(
+          "%s: Total Score %d, Wins %d, Win Rate %.3f%n",
+          name, totalScores.get(player), wins.get(player), winRate);
+    }
+    System.out.println();
+  }
+
+  private static void printFinalSummary(
+      int numGames,
+      SimulationConfig config,
+      Map<Player, Integer> totalScores,
+      Map<Player, Integer> wins,
+      long totalGameTimeSeconds) {
+    System.out.println("=== Simulation Summary ===");
+    System.out.println("Total Games: " + numGames);
+    System.out.println("Number of Players: " + config.getNumberOfPlayers());
+    System.out.println("Total Simulation Time: " + totalGameTimeSeconds + " seconds");
+    System.out.printf(
+        "Average Game Time: %.2f seconds%n", (double) totalGameTimeSeconds / numGames);
+
+    System.out.println("Final Results:");
+    List<Map.Entry<Player, Integer>> sortedEntries = new ArrayList<>(totalScores.entrySet());
+    sortedEntries.sort(Comparator.comparing(entry -> entry.getKey().getPlayerName()));
+    for (Map.Entry<Player, Integer> entry : sortedEntries) {
+      Player player = entry.getKey();
+      int totalScore = entry.getValue();
+      int playerWins = wins.get(player);
+      double winRate = (double) playerWins / numGames;
+      double avgScore = (double) totalScore / numGames;
+      System.out.printf(
+          "%s (%s): Wins %d (%.1f%%), Avg Score %.2f%n",
+          player.getPlayerName(),
+          player.getClass().getSimpleName(),
+          playerWins,
+          winRate * 100,
+          avgScore);
+    }
+  }
+}
