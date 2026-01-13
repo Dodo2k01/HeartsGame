@@ -149,3 +149,5 @@ http-client.private.env.json
 # Built Visual Studio Code Extensions
 *.vsix
 .DS_Store
+
+/data
