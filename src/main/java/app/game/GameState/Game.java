@@ -340,6 +340,7 @@ public class Game implements Cloneable {
         emitEvent(new GameEvent.CardDiscarded(player, card));
       }
       discards.add(playerDiscards);
+      this.cardTracker.setPassedCards(player, playerDiscards);
       emitEvent(new GameEvent.DiscardingEnded(player));
     }
 
