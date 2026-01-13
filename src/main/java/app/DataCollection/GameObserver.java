@@ -8,18 +8,26 @@ import app.game.Player;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 public class GameObserver implements ObserverML {
     private final List<MoveRecord> buffer = new ArrayList<>();
 
+    private String currentGameUUID;
+
     private MoveRecord currentPendingRecord = null;
+
 
     // Pass the game you want to record
     @Override
     public void observe(Game game) {
+        this.currentGameUUID = UUID.randomUUID().toString();
         game.events().subscribe(event -> {
+            if (event instanceof GameEvent.GameStarted) {
+                this.currentGameUUID = UUID.randomUUID().toString();
+            }
             if (event instanceof GameEvent.PlayerTurnStarted) {
-                currentPendingRecord = new MoveRecord(game);
+                currentPendingRecord = new MoveRecord(game, this.currentGameUUID);
             }
             if (event instanceof GameEvent.CardPlayed e){
                 currentPendingRecord.setCardPlayedOneHot(e.card());

@@ -182,12 +182,15 @@ public abstract class Player implements Cloneable {
 
   /**
    * Gives a penalty to the player.
+   * MODIFICATION: It allows to give negative penalties in a case of shooting the moon!
+   * If a player shoots the moon (collects all 26 penalty points)
+   * we reduce his score by those 26 points and give 26 to the other players.
+   * Giving negative points is required because we want to calculate the scores "on the go" in the GUI!
    *
    * @param penalty The penalty to give.
-   * @return
    */
   public void givePenalty(int penalty) {
-    this.score = Math.max(0, this.score + penalty);
+    this.score += penalty;
   }
 
   /**

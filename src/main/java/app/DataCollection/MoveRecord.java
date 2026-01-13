@@ -10,15 +10,16 @@ import java.util.*;
 
 public class MoveRecord extends RecordML{
     private final static String FILE_NAME = "data/moves_record_training.csv";
+
     /*
     In the whole class I use convention [Me, Left, Across, Right]. "Me" is the current player!
-    It means index 0 is for me, idx 1 on the left and so on.
-    Same goes for ArrayLists, indexes in the ArrayList are referencing the players
-    and nested int[] array objects are holding information about the specific player.
+    It means index 0 is for me, idx 1 player on the left and so on.
      */
 
     //Metadata
-    private final int gameId;
+    private final String recordID;
+    private final String gameId;
+
     private final int roundNumber;
     private final int trickNumber;
     private final int myAbsIdx;
@@ -39,20 +40,20 @@ public class MoveRecord extends RecordML{
     private final int[][] cardsPlayed;
     private final int[][] voidSuits;
     //private final int[] passedCards; //To the player with idx = [(myIdx + 1) % players.length]
-    //private final int[] cardsRecieved; // Cards I got from player idx = [(myIdx - 1) % players.length]
+    //private final int[] cardsReceived; // Cards I got from player idx = [(myIdx - 1) % players.length]
 
     private final int[] cardPlayedOneHot;
     //Calculated after the round ends
     private int[] finalScoreOutcomeRound;
     private int[] finalOutcomeGame;
 
-    public MoveRecord(Game game) {
-        Player currentPlayer = game.getCurrentPlayerToMove();
+    public MoveRecord(Game game, String gameId) {
+        this.recordID = UUID.randomUUID().toString();
+        this.gameId = gameId;
         this.myAbsIdx = getMyIdx(game);
         int n = game.getPlayers().length;
         //[me, left, across, right]
         int[] indicesRelativeToMe = {myAbsIdx, (myAbsIdx + 1) % n, (myAbsIdx + 2) % n, (myAbsIdx + 3) % n};
-        this.gameId = game.getId();
         this.roundNumber = game.getRoundNumber();
         this.trickNumber = game.getTrickNumber();
         int maxScore = Integer.MIN_VALUE;
@@ -166,8 +167,6 @@ public class MoveRecord extends RecordML{
 
     public int getRoundNumber(){return this.roundNumber;}
 
-    public int getGameId(){return this.gameId;}
-
     public int getMyAbsIdx(){return this.myAbsIdx;}
 
     @Override
@@ -175,6 +174,7 @@ public class MoveRecord extends RecordML{
         StringBuilder sb = new StringBuilder(2048); // Pre-allocate buffer to avoid resizing
 
         // --- 1. METADATA ---
+        sb.append(recordID).append(",");
         sb.append(gameId).append(",");
         sb.append(roundNumber).append(",");
         sb.append(trickNumber).append(",");
@@ -210,14 +210,13 @@ public class MoveRecord extends RecordML{
         appendArray(sb, cardPlayedOneHot);    // 52 ints
 
         // --- 6. TARGETS (LABELS) ---
-        sb.append(String.format("%.4f", finalScoreOutcomeRound)); // Limit decimals
+        appendArray(sb, finalScoreOutcomeRound); // Limit decimals
         // Note: finalOutcomeGame is an int[] array (e.g., [1, 0, 0, 0] for win?)
         // If it's null (not set yet), handle safely
         if (finalOutcomeGame != null) {
-            sb.append(",");
             appendArray(sb, finalOutcomeGame);
         } else {
-            sb.append(",0,0,0,0"); // Placeholder if game isn't over
+            sb.append("-1,-1,-1,-1,"); // Placeholder if game isn't over
         }
         if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
         return sb.toString();
@@ -228,7 +227,7 @@ public class MoveRecord extends RecordML{
         StringBuilder sb = new StringBuilder();
 
         // Metadata
-        sb.append("GameID,RoundNum,TrickNum,");
+        sb.append("RecordID,GameID,RoundNum,TrickNum,");
 
         // Strategy
         sb.append(getHeaderFor("Score_Abs", 4));
@@ -251,7 +250,7 @@ public class MoveRecord extends RecordML{
 
         // Action & Target
         sb.append(getHeaderFor("Action", 52));
-        sb.append("Outcome_Rnd,");
+        sb.append(getHeaderFor("Outcome_Round", 4));
         sb.append(getHeaderFor("Outcome_Game", 4));
         if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
 
@@ -261,8 +260,8 @@ public class MoveRecord extends RecordML{
 
     // --- Helper for arrays ---
     private void appendArray(StringBuilder sb, int[] arr) {
-        for (int val : arr) {
-            sb.append(val).append(",");
+        for (int j : arr) {
+            sb.append(j).append(",");
         }
     }
 

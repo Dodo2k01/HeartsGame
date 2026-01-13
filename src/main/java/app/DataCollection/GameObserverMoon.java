@@ -5,47 +5,41 @@ import app.game.GameEvent;
 import app.game.GameState.Game;
 import app.game.Player;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class GameObserverMoon implements ObserverML {
 private final List<MoonHandRecord> buffer = new ArrayList<>();
-private MoonHandRecord currentPendingRecord = null;
+private String currentPendingRoundID;
+private Map<Player, MoonHandRecord> currentPendingRecords = new HashMap<>();
 
 @Override
 public void observe(Game game){
     game.events().subscribe(event -> {
         if(event instanceof GameEvent.DiscardStarted){
-            System.out.println("Discard started");
-            currentPendingRecord = new MoonHandRecord();
-            currentPendingRecord.setPlayersHandsPreDiscard(codeHandsOneHot(game));
+            currentPendingRoundID = UUID.randomUUID().toString();
         }
-        if(event instanceof GameEvent.DiscardEnded){
-            System.out.println("Discard ended");
-            currentPendingRecord.setPlayersHandsPostDiscard(codeHandsOneHot(game));
-            currentPendingRecord.setDiscardedCards(codeDiscardsOneHot(game));
+        if(event instanceof GameEvent.DiscardingStarted r){
+            if(currentPendingRoundID == null){
+                throw new IllegalStateException("Cannot be discarding when the discard phase has not started");
+            }
+            currentPendingRecords.computeIfAbsent(r.player(), k -> new MoonHandRecord(this.currentPendingRoundID));
+            currentPendingRecords.get(r.player()).setPlayerHandPreDiscard(codeHandOneHot(r.player()));
+        }
+        if(event instanceof GameEvent.DiscardingEnded r){
+            if(!currentPendingRecords.containsKey(r.player())){
+                throw new IllegalStateException("Discarding ended before it began");
+            }
+            currentPendingRecords.get(r.player()).setDiscardedCards(codeDiscardsOneHot(game, r.player()));
         }
         if(event instanceof GameEvent.RoundEnded){
-            System.out.println("Round ended");
-            int[] moonSuccessful = new int[game.getPlayers().length];
-            for(int i = 0; i < moonSuccessful.length; i++){
-                Player player = game.getPlayers()[i];
-                if(game.getRuleSet().sumPenalties(player) == 26) {
-                    moonSuccessful[i] = 1;
-                    break;
-                }
+            for (Player p : this.currentPendingRecords.keySet()){
+                currentPendingRecords.get(p)
+                        .setSuccessfulMoonAttempt(game.getRuleSet().sumPenalties(p) == 26 ? 1 : 0);
             }
-
-            currentPendingRecord.setSuccessfulMoonAttempt(moonSuccessful);
-            System.out.println(currentPendingRecord.toCSV());
-            buffer.add(currentPendingRecord);
-            System.out.println("DEBUG: Flushing " + buffer.size() + " records to disk.");
-            currentPendingRecord = null;
+            buffer.addAll(currentPendingRecords.values());
+            currentPendingRecords.clear();
         }
         if(event instanceof GameEvent.GameEnded){
-            System.out.println("Game ended");
             System.out.println(buffer.size() + " records written to disk.");
             TrainingDataWriter.writeBatch(buffer);
             buffer.clear();
@@ -53,24 +47,19 @@ public void observe(Game game){
     });
 }
 
-    private int[][] codeHandsOneHot(Game game) {
-        int[][] hands = new int[game.getPlayers().length][Card.getFullDeck().size()];
-        for (int i = 0; i < game.getPlayers().length; i++) {
-            Set<Card> hand = new HashSet<>(game.getPlayers()[i].getHand());
+    private int[] codeHandOneHot(Player player) {
+        int[] hand = new int[Card.getFullDeck().size()];
             for (int j = 0; j < Card.getFullDeck().size(); j++) {
-                hands[i][j] = hand.contains(Card.getByIndex(j)) ? 1 : 0;
+                hand[j] = player.getHand().contains(Card.getByIndex(j)) ? 1 : 0;
             }
-        }
-        return hands;
+        return hand;
     }
-    private int[][] codeDiscardsOneHot(Game game) {
-    int[][] discards = new int[game.getPlayers().length][Card.getFullDeck().size()];
-    for (int i = 0; i < game.getPlayers().length; i++) {
-        Set<Card> discardsPlayer = new HashSet<>(game.getCardTracker().getDiscardedCards().get(game.getPlayers()[i].getID()));
+    private int[] codeDiscardsOneHot(Game game, Player player) {
+    int[] discards = new int[Card.getFullDeck().size()];
+        Set<Card> discardsPlayer = new HashSet<>(game.getCardTracker().getDiscardedCards().get(player.getID()));
         for (int j = 0; j < Card.getFullDeck().size(); j++) {
-            discards[i][j] = discardsPlayer.contains(Card.getByIndex(j)) ? 1 : 0;
+            discards[j] = discardsPlayer.contains(Card.getByIndex(j)) ? 1 : 0;
         }
-    }
     return discards;
     }
 
