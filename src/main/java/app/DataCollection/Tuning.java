@@ -5,7 +5,6 @@ import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.ISMCTSPlayer.SmartMCTSPlayer;
 import app.game.ISMCTSPlayer.Strategies.HeuristicMoveStrategy;
-import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
 import app.game.Player;
 import app.game.PlayerFactory;
 import app.game.RuleBased.RuleBasedPlayer;
@@ -15,24 +14,14 @@ import java.util.*;
 
 public class Tuning {
   public static void main(String[] args) {
-    List<PlayerFactory> factories = new ArrayList<>();
-    PlayerFactory factory1 = () -> new SmartMCTSPlayer(new ISMCTS(500, 1.4, 8));
-    PlayerFactory factory2 =
-        () -> new MCTSPlayer(new ISMCTS(500, 1.4, 8, new HeuristicMoveStrategy(0.15)));
-    PlayerFactory factory3 =
-        () -> new MCTSPlayer(new ISMCTS(200, 1.4, 8, new HeuristicMoveStrategy(0.15)));
-    PlayerFactory factory4 = () -> new RuleBasedPlayer(0.1);
-    factories.add(factory1);
-    factories.add(factory2);
-    factories.add(factory3);
-    factories.add(factory4);
+    List<PlayerFactory> factories = getPlayerFactories();
     Map<Player, Integer> playersScores = new HashMap<>();
     Map<Player, Integer> gamesWon = new HashMap<>();
     Player[] players = new Player[factories.size()];
     for (int j = 0; j < players.length; j++) {
       players[j] = factories.get(j).createPlayer();
     }
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 10; i++) {
       GameSimulation game = new GameSimulation(players);
       ObserverML moonObserver = new GameObserverMoon();
       ObserverML gameObserver = new GameObserver();
@@ -64,5 +53,14 @@ public class Tuning {
       }
       System.out.println();
     }
+  }
+
+  private static List<PlayerFactory> getPlayerFactories() {
+    List<PlayerFactory> factories = Arrays.asList(
+            () -> new MCTSPlayer(new ISMCTS(100, 1.4, 8)),
+            () -> new MCTSPlayer(new ISMCTS(100, 0.7, 8)),
+            () -> new RuleBasedPlayer(0.0),
+            () -> new RuleBasedPlayer(0.0));
+    return factories;
   }
 }

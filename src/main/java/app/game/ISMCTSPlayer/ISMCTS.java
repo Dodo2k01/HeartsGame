@@ -115,7 +115,7 @@ public class ISMCTS {
     // determinizations
     //        int maxIter = this.itermax; // Cap at your original max
 
-    int dynamicIterMax = Math.max(1000, cards * factor);
+    int dynamicIterMax = Math.max(5000, cards * factor);
 
     for (int i = 0; i < dynamicIterMax; i++) {
       GameSimulation state = d.determinize();
