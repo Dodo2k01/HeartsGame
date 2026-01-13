@@ -15,9 +15,11 @@ module app {
   exports app.GUI;
   exports app.game;
   exports app.game.ISMCTSPlayer;
-    exports app.game.GameState;
-    exports app.game.ISMCTSPlayer.Strategies;
+  exports app.game.GameState;
+  exports app.game.ISMCTSPlayer.Strategies;
   exports app.game.RuleBased;
-    exports app.DataCollection;
-    opens app.DataCollection to javafx.fxml;
+  exports app.DataCollection;
+
+  opens app.DataCollection to
+      javafx.fxml;
 }

@@ -2,18 +2,16 @@ package app.GUI;
 
 import app.Utils;
 import app.game.Card;
+import app.game.GameEvent;
+import app.game.GameState.Game;
 import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSPlayer;
-import app.game.GameState.Game;
-import app.game.GameEvent;
 import app.game.Player;
 import app.game.PlayerType;
 import app.game.UIPlayer;
 import app.utils.Ellipse;
 import app.utils.TweenService;
-
 import java.util.*;
-
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
@@ -60,7 +58,8 @@ public class Playfield {
     this.enableCardReveal = numHumans > 1;
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
-      players[i] = i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(2000, 1.4, 8));
+      players[i] =
+          i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(2000, 1.4, 8));
     }
     this.game = new Game(players);
     initScoreboard();
@@ -73,26 +72,33 @@ public class Playfield {
               } else if (ev instanceof GameEvent.RoundEnded) {
                 Thread.sleep(1000);
               } else if (ev instanceof GameEvent.DiscardStarted) {
-                // [debug] System.out.println("DiscardStarted event triggered - showing round message: " + "Start of round, please select 3 cards to give to another player.");
-                Platform.runLater(() -> {
-                  roundMessageLabel.setText("Start of round, please select 3 cards to give to another player.");
-                  FadeTransition fadeIn = new FadeTransition(Duration.seconds(1), roundMessageLabel);
-                  fadeIn.setFromValue(0.0);
-                  fadeIn.setToValue(1.0);
-                  fadeIn.setOnFinished(e -> {
-                    PauseTransition pause = new PauseTransition(Duration.seconds(5));
-                    pause.setOnFinished(p -> {
-                      FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), roundMessageLabel);
-                      fadeOut.setFromValue(1.0);
-                      fadeOut.setToValue(0.0);
-                      fadeOut.setOnFinished(f -> roundMessageLabel.setVisible(false));
-                      fadeOut.play();
+                // [debug] System.out.println("DiscardStarted event triggered - showing round
+                // message: " + "Start of round, please select 3 cards to give to another player.");
+                Platform.runLater(
+                    () -> {
+                      roundMessageLabel.setText(
+                          "Start of round, please select 3 cards to give to another player.");
+                      FadeTransition fadeIn =
+                          new FadeTransition(Duration.seconds(1), roundMessageLabel);
+                      fadeIn.setFromValue(0.0);
+                      fadeIn.setToValue(1.0);
+                      fadeIn.setOnFinished(
+                          e -> {
+                            PauseTransition pause = new PauseTransition(Duration.seconds(5));
+                            pause.setOnFinished(
+                                p -> {
+                                  FadeTransition fadeOut =
+                                      new FadeTransition(Duration.seconds(1), roundMessageLabel);
+                                  fadeOut.setFromValue(1.0);
+                                  fadeOut.setToValue(0.0);
+                                  fadeOut.setOnFinished(f -> roundMessageLabel.setVisible(false));
+                                  fadeOut.play();
+                                });
+                            pause.play();
+                          });
+                      roundMessageLabel.setVisible(true);
+                      fadeIn.play();
                     });
-                    pause.play();
-                  });
-                  roundMessageLabel.setVisible(true);
-                  fadeIn.play();
-                });
                 Thread.sleep(2000);
               } else if (ev instanceof GameEvent.DiscardEnded) {
                 Thread.sleep(1500);
@@ -108,7 +114,7 @@ public class Playfield {
     gameThread.start();
 
     // [TEMPORARY DEBUG] Immediately show end game screen for testing
-    //handleGameEnded();
+    // handleGameEnded();
   }
 
   private void updateHeights() {
@@ -350,7 +356,7 @@ public class Playfield {
     for (int i = 0; i < names.length; i++) {
       String name;
       if (i < ps.length) {
-        name = "Player " + (i+1) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
+        name = "Player " + (i + 1) + (ps[i].getType() == PlayerType.AI ? " [AI]" : "");
       } else {
         name = "—";
       }
@@ -372,12 +378,13 @@ public class Playfield {
     pileListContainer.getChildren().clear();
     if (game == null) return;
 
-    List <Card> pile = this.game.getPile();
+    List<Card> pile = this.game.getPile();
 
-    for(int i = 0; i < pile.size(); i++){
-      String text = (i+1) + ". " + pile.get(i).getShortName();
+    for (int i = 0; i < pile.size(); i++) {
+      String text = (i + 1) + ". " + pile.get(i).getShortName();
       Label labelCard = new Label(text);
-      labelCard.setStyle("-fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-effect: dropshadow(one-pass-box, black, 2, 0.5, 0, 0);");
+      labelCard.setStyle(
+          "-fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-effect: dropshadow(one-pass-box, black, 2, 0.5, 0, 0);");
       pileListContainer.getChildren().add(labelCard);
     }
   }

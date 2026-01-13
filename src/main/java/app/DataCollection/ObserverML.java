@@ -4,6 +4,5 @@ import app.game.GameState.Game;
 
 public interface ObserverML {
 
-    public abstract void observe(Game game);
-
+  public abstract void observe(Game game);
 }

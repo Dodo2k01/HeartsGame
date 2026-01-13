@@ -22,29 +22,32 @@ public class Card implements Comparable<Card>, Cloneable {
       SUIT_MASKS[j] = ((1L << 13) - 1L) << (j * 13);
     }
   }
+
   private Card(CardSuit suit, CardRank rank) {
     this.suit = suit;
     this.rank = rank;
   }
 
   public static Card get(CardSuit suit, CardRank rank) {
-        return CACHE[(suit.ordinal() * CardRank.values().length) + rank.ordinal()];
+    return CACHE[(suit.ordinal() * CardRank.values().length) + rank.ordinal()];
   }
 
   public static Card getByIndex(int index) {
-    if (index < 0 || index >= CACHE.length) {throw new IllegalArgumentException("Index out of bounds for a card");}
+    if (index < 0 || index >= CACHE.length) {
+      throw new IllegalArgumentException("Index out of bounds for a card");
+    }
     return CACHE[index];
   }
 
-  public static List<Card> getFullDeck(){
+  public static List<Card> getFullDeck() {
     return new ArrayList<>(List.of(CACHE));
   }
 
-  public int toIndex(){
+  public int toIndex() {
     return this.getSuit().ordinal() * CardRank.values().length + this.getRank().ordinal();
   }
 
-    /**
+  /**
    * Gets the suit of the card.
    *
    * @return The suit of the card.
@@ -110,7 +113,7 @@ public class Card implements Comparable<Card>, Cloneable {
   }
 
   @Override
-  public int hashCode(){
+  public int hashCode() {
     return Objects.hash(this.suit, this.rank);
   }
 
@@ -124,4 +127,3 @@ public class Card implements Comparable<Card>, Cloneable {
     return String.format("%s of %s", this.rank.getName(), this.suit.getName());
   }
 }
-

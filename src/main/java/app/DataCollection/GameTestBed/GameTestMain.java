@@ -2,8 +2,6 @@ package app.DataCollection.GameTestBed;
 
 import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSPlayer;
-import app.game.RandomPlayer;
-import app.game.RuleBased.RuleBasedPlayer;
 import java.util.Arrays;
 
 /**
@@ -25,7 +23,7 @@ public class GameTestMain {
     // // Run 10 games
     // SimulationRunner.runSimulations(config1, 10);
 
-    // Example 2: 
+    // Example 2:
     SimulationConfig config2 =
         new SimulationConfig(
             Arrays.asList(

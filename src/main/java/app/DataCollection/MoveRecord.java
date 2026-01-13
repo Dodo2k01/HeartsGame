@@ -5,264 +5,285 @@ import app.game.CardRank;
 import app.game.CardSuit;
 import app.game.GameState.Game;
 import app.game.Player;
-
 import java.util.*;
 
-public class MoveRecord extends RecordML{
-    private final static String FILE_NAME = "data/moves_record_training.csv";
+public class MoveRecord extends RecordML {
+  private static final String FILE_NAME = "data/moves_record_training.csv";
 
-    /*
-    In the whole class I use convention [Me, Left, Across, Right]. "Me" is the current player!
-    It means index 0 is for me, idx 1 player on the left and so on.
-     */
+  /*
+  In the whole class I use convention [Me, Left, Across, Right]. "Me" is the current player!
+  It means index 0 is for me, idx 1 player on the left and so on.
+   */
 
-    //Metadata
-    private final String recordID;
-    private final String gameId;
+  // Metadata
+  private final String recordID;
+  private final String gameId;
 
-    private final int roundNumber;
-    private final int trickNumber;
-    private final int myAbsIdx;
-    private final int[] scoresGame;
-    private final int[] scoresRelativeGame; // for each score[myIdx] - score[player idx]
-    private final int pointsTillEnd;
-    private final int[] scoresRound;
+  private final int roundNumber;
+  private final int trickNumber;
+  private final int myAbsIdx;
+  private final int[] scoresGame;
+  private final int[] scoresRelativeGame; // for each score[myIdx] - score[player idx]
+  private final int pointsTillEnd;
+  private final int[] scoresRound;
 
-    //General game knowledge
-    private final boolean QofSCollected;
-    private final int heartsBroken;
-    private final int pileSize; //0 person beginning, ..., 3 - person plays last
-    private final int[] pileCardsOneHot;
-    private final int[] shootingTheMoonPossible;
-    private final int[] myHandVector;
-    private final int[] myLegalMoves;
-    //Brain/Memory of the game
-    private final int[][] cardsPlayed;
-    private final int[][] voidSuits;
-    //private final int[] passedCards; //To the player with idx = [(myIdx + 1) % players.length]
-    //private final int[] cardsReceived; // Cards I got from player idx = [(myIdx - 1) % players.length]
+  // General game knowledge
+  private final boolean QofSCollected;
+  private final int heartsBroken;
+  private final int pileSize; // 0 person beginning, ..., 3 - person plays last
+  private final int[] pileCardsOneHot;
+  private final int[] shootingTheMoonPossible;
+  private final int[] myHandVector;
+  private final int[] myLegalMoves;
+  // Brain/Memory of the game
+  private final int[][] cardsPlayed;
+  private final int[][] voidSuits;
+  // private final int[] passedCards; //To the player with idx = [(myIdx + 1) % players.length]
+  // private final int[] cardsReceived; // Cards I got from player idx = [(myIdx - 1) %
+  // players.length]
 
-    private final int[] cardPlayedOneHot;
-    //Calculated after the round ends
-    private int[] finalScoreOutcomeRound;
-    private int[] finalOutcomeGame;
+  private final int[] cardPlayedOneHot;
+  // Calculated after the round ends
+  private int[] finalScoreOutcomeRound;
+  private int[] finalOutcomeGame;
 
-    public MoveRecord(Game game, String gameId) {
-        this.recordID = UUID.randomUUID().toString();
-        this.gameId = gameId;
-        this.myAbsIdx = getMyIdx(game);
-        int n = game.getPlayers().length;
-        //[me, left, across, right]
-        int[] indicesRelativeToMe = {myAbsIdx, (myAbsIdx + 1) % n, (myAbsIdx + 2) % n, (myAbsIdx + 3) % n};
-        this.roundNumber = game.getRoundNumber();
-        this.trickNumber = game.getTrickNumber();
-        int maxScore = Integer.MIN_VALUE;
-        int[] scores = new int [n];
-        for (int i = 0; i < n; i++) {
-            scores[i] = game.getPlayers()[indicesRelativeToMe[i]].getScore();
-            if (scores[i] > maxScore) {
-                maxScore = scores[i];
+  public MoveRecord(Game game, String gameId) {
+    this.recordID = UUID.randomUUID().toString();
+    this.gameId = gameId;
+    this.myAbsIdx = getMyIdx(game);
+    int n = game.getPlayers().length;
+    // [me, left, across, right]
+    int[] indicesRelativeToMe = {
+      myAbsIdx, (myAbsIdx + 1) % n, (myAbsIdx + 2) % n, (myAbsIdx + 3) % n
+    };
+    this.roundNumber = game.getRoundNumber();
+    this.trickNumber = game.getTrickNumber();
+    int maxScore = Integer.MIN_VALUE;
+    int[] scores = new int[n];
+    for (int i = 0; i < n; i++) {
+      scores[i] = game.getPlayers()[indicesRelativeToMe[i]].getScore();
+      if (scores[i] > maxScore) {
+        maxScore = scores[i];
+      }
+    }
+    this.scoresGame = scores;
+    int[] relativeScores = new int[n];
+    for (int i = 0; i < n; i++) {
+      relativeScores[i] = scores[0] - scores[i];
+    }
+    this.scoresRelativeGame = relativeScores;
+    this.pointsTillEnd = 100 - maxScore;
+    int[] collectedCardsPoints = new int[n];
+    boolean QofSCollected = false;
+    for (int i = 0; i < n; i++) {
+      List<Card> collectedCards = game.getPlayers()[indicesRelativeToMe[i]].getCollectedCards();
+      int points = 0;
+      for (Card c : collectedCards) {
+        points += game.getRuleSet().getPenalty(c);
+        if (c.equals(Card.get(CardSuit.SPADES, CardRank.QUEEN))) QofSCollected = true;
+      }
+      collectedCardsPoints[i] = points;
+    }
+    this.scoresRound = collectedCardsPoints;
+    this.QofSCollected = QofSCollected;
+    this.heartsBroken = game.getHeartsBroken() ? 1 : 0;
+    this.pileSize = game.getPile().size();
+    int[] pileCardsOneHot = new int[52];
+    for (int i = 0; i < 52; i++) {
+      Card c = Card.getFullDeck().get(i);
+      pileCardsOneHot[i] = game.getPile().contains(c) ? 1 : 0;
+    }
+    this.pileCardsOneHot = pileCardsOneHot;
+    int[] shootingTheMoon = new int[n];
+    for (int i = 0; i < n; i++) {
+      boolean moonPossible = true;
+      for (int j = 0; j < n; j++) {
+        if (i == j) continue;
+        if (collectedCardsPoints[j] > 0) {
+          moonPossible = false;
+          break;
+        }
+      }
+      shootingTheMoon[i] = moonPossible ? 1 : 0;
+    }
+    this.shootingTheMoonPossible = shootingTheMoon;
+    int[][] voidSuits = new int[4][4];
+    for (int i = 0; i < n; i++) {
+      int idx = indicesRelativeToMe[i];
+      int playerId = game.getPlayers()[idx].getID();
+      if (i == 0) {
+        for (int j = 0; j < CardSuit.values().length; j++) {
+          boolean voidSuit = true;
+          for (Card c : game.getPlayers()[idx].getHand()) {
+            if (c.getSuit().equals(CardSuit.values()[j])) {
+              voidSuit = false;
+              break;
             }
+          }
+          voidSuits[i][j] = voidSuit ? 1 : 0;
         }
-        this.scoresGame = scores;
-        int[] relativeScores = new int [n];
-        for (int i = 0; i < n; i++) {relativeScores[i] = scores[0] - scores[i];}
-        this.scoresRelativeGame = relativeScores;
-        this.pointsTillEnd = 100 - maxScore;
-        int[] collectedCardsPoints = new int [n];
-        boolean QofSCollected = false;
-        for (int i = 0; i < n; i++) {
-            List<Card> collectedCards = game.getPlayers()[indicesRelativeToMe[i]].getCollectedCards();
-            int points = 0;
-            for (Card c : collectedCards) {
-                points += game.getRuleSet().getPenalty(c);
-                if(c.equals(Card.get(CardSuit.SPADES, CardRank.QUEEN))) QofSCollected = true;
-            }
-            collectedCardsPoints[i] = points;
+      } else {
+        for (int j = 0; j < CardSuit.values().length; j++) {
+          voidSuits[i][j] =
+              game.getCardTracker()
+                      .getVoidSuits()
+                      .getOrDefault(playerId, EnumSet.noneOf(CardSuit.class))
+                      .contains(CardSuit.values()[j])
+                  ? 1
+                  : 0;
         }
-        this.scoresRound = collectedCardsPoints;
-        this.QofSCollected = QofSCollected;
-        this.heartsBroken = game.getHeartsBroken() ? 1 : 0;
-        this.pileSize = game.getPile().size();
-        int[] pileCardsOneHot = new int[52];
-        for (int i = 0; i<52; i++){
-            Card c = Card.getFullDeck().get(i);
-            pileCardsOneHot[i] = game.getPile().contains(c) ? 1 : 0;
-        }
-        this.pileCardsOneHot = pileCardsOneHot;
-        int[] shootingTheMoon = new int [n];
-        for (int i = 0; i < n; i++) {
-            boolean moonPossible = true;
-            for (int j = 0; j < n; j++) {
-                if (i == j) continue;
-                if (collectedCardsPoints[j] > 0) {
-                    moonPossible = false;
-                    break;
-                }
-            }
-            shootingTheMoon[i] = moonPossible ? 1 : 0;
-        }
-        this.shootingTheMoonPossible = shootingTheMoon;
-        int[][] voidSuits = new int [4][4];
-        for (int i = 0; i < n; i++) {
-            int idx = indicesRelativeToMe[i];
-            int playerId = game.getPlayers()[idx].getID();
-            if(i == 0){
-                for(int j = 0; j < CardSuit.values().length; j++){
-                    boolean voidSuit = true;
-                    for (Card c : game.getPlayers()[idx].getHand()) {
-                        if(c.getSuit().equals(CardSuit.values()[j])) {
-                            voidSuit = false;
-                            break;
-                        }
-                    }
-                    voidSuits[i][j] = voidSuit ? 1 : 0;
-                }
-            }
-            else{
-                for (int j = 0; j < CardSuit.values().length; j++) {
-                        voidSuits[i][j] = game.getCardTracker()
-                                .getVoidSuits()
-                                .getOrDefault(playerId, EnumSet.noneOf(CardSuit.class))
-                                .contains(CardSuit.values()[j]) ? 1 : 0;
-                }
-            }
-        }
-        int[] myHand = new int [52];
-        int[] legalMoves = new int [52];
-        int[][] cardsPlayed = new int [4][52];
-        //Card played initialized to all 0 for now.
-        int[] cardPlayedOneHot = new int [52];
-        this.myHandVector = myHand;
-        this.myLegalMoves = legalMoves;
-        this.cardsPlayed = cardsPlayed;
-        this.voidSuits = voidSuits;
-        this.cardPlayedOneHot = cardPlayedOneHot;
+      }
+    }
+    int[] myHand = new int[52];
+    int[] legalMoves = new int[52];
+    int[][] cardsPlayed = new int[4][52];
+    // Card played initialized to all 0 for now.
+    int[] cardPlayedOneHot = new int[52];
+    this.myHandVector = myHand;
+    this.myLegalMoves = legalMoves;
+    this.cardsPlayed = cardsPlayed;
+    this.voidSuits = voidSuits;
+    this.cardPlayedOneHot = cardPlayedOneHot;
+  }
+
+  @Override
+  protected String getFileName() {
+    return FILE_NAME;
+  }
+
+  private int getMyIdx(Game game) {
+    Player pMoving = game.getCurrentPlayerToMove();
+    int myIdx = -1;
+    for (int i = 0; i < game.getPlayers().length; i++) {
+      if (game.getPlayers()[i].equals(pMoving)) {
+        myIdx = i;
+        break;
+      }
+    }
+    if (myIdx == -1) {
+      throw new IllegalStateException("Player not found");
+    } else return myIdx;
+  }
+
+  public void setCardPlayedOneHot(Card playedCard) {
+    int cardIdx =
+        (playedCard.getSuit().ordinal() * CardRank.values().length)
+            + playedCard.getRank().ordinal();
+    this.cardPlayedOneHot[cardIdx] = 1;
+  }
+
+  public void setFinalScoreOutcomeRound(int[] finalScoreOutcomeRound) {
+    this.finalScoreOutcomeRound = finalScoreOutcomeRound;
+  }
+
+  public void setFinalOutcomeGame(int[] finalOutcomeGame) {
+    this.finalOutcomeGame = finalOutcomeGame;
+  }
+
+  public int getRoundNumber() {
+    return this.roundNumber;
+  }
+
+  public int getMyAbsIdx() {
+    return this.myAbsIdx;
+  }
+
+  @Override
+  public String toCSV() {
+    StringBuilder sb = new StringBuilder(2048); // Pre-allocate buffer to avoid resizing
+
+    // --- 1. METADATA ---
+    sb.append(recordID).append(",");
+    sb.append(gameId).append(",");
+    sb.append(roundNumber).append(",");
+    sb.append(trickNumber).append(",");
+
+    // --- 2. GAME STATE (STRATEGY) ---
+    appendArray(sb, scoresGame); // 4 ints
+    appendArray(sb, scoresRelativeGame); // 4 ints
+    sb.append(pointsTillEnd).append(",");
+    appendArray(sb, scoresRound); // 4 ints
+
+    // --- 3. GAME STATE (TACTICS) ---
+    sb.append(QofSCollected ? 1 : 0).append(",");
+    sb.append(heartsBroken).append(",");
+    sb.append(pileSize).append(",");
+    appendArray(sb, pileCardsOneHot); // 52 ints
+    appendArray(sb, shootingTheMoonPossible); // 4 ints
+
+    // --- 4. BOARD & MEMORY ---
+    appendArray(sb, myHandVector); // 52 ints
+    appendArray(sb, myLegalMoves); // 52 ints
+
+    // Flatten Matrix: cardsPlayed [4][52] -> 208 ints
+    for (int[] playerHistory : cardsPlayed) {
+      appendArray(sb, playerHistory);
     }
 
-    @Override
-    protected String getFileName(){return FILE_NAME;}
-
-    private int getMyIdx(Game game){
-        Player pMoving = game.getCurrentPlayerToMove();
-        int myIdx = -1;
-        for (int i = 0; i < game.getPlayers().length; i++) {
-            if(game.getPlayers()[i].equals(pMoving)){
-                myIdx = i;
-                break;
-            }
-        }
-        if(myIdx == -1){throw new IllegalStateException("Player not found");}
-        else return myIdx;
-    }
-    public void setCardPlayedOneHot(Card playedCard){
-        int cardIdx = (playedCard.getSuit().ordinal() * CardRank.values().length) + playedCard.getRank().ordinal();
-        this.cardPlayedOneHot[cardIdx] = 1;
+    // Flatten Matrix: voidSuits [4][4] -> 16 ints
+    for (int[] playerVoids : voidSuits) {
+      appendArray(sb, playerVoids);
     }
 
-    public void setFinalScoreOutcomeRound(int[] finalScoreOutcomeRound) {
-        this.finalScoreOutcomeRound = finalScoreOutcomeRound;
+    // --- 5. ACTION (LABEL) ---
+    appendArray(sb, cardPlayedOneHot); // 52 ints
+
+    // --- 6. TARGETS (LABELS) ---
+    appendArray(sb, finalScoreOutcomeRound); // Limit decimals
+    // Note: finalOutcomeGame is an int[] array (e.g., [1, 0, 0, 0] for win?)
+    // If it's null (not set yet), handle safely
+    if (finalOutcomeGame != null) {
+      appendArray(sb, finalOutcomeGame);
+    } else {
+      sb.append("-1,-1,-1,-1,"); // Placeholder if game isn't over
     }
-    public void setFinalOutcomeGame(int[] finalOutcomeGame) {this.finalOutcomeGame = finalOutcomeGame;}
+    if (sb.length() > 0 && sb.charAt(sb.length() - 1) == ',') {
+      sb.deleteCharAt(sb.length() - 1);
+    }
+    return sb.toString();
+  }
 
-    public int getRoundNumber(){return this.roundNumber;}
+  @Override
+  protected String getCSVHeader() {
+    StringBuilder sb = new StringBuilder();
 
-    public int getMyAbsIdx(){return this.myAbsIdx;}
+    // Metadata
+    sb.append("RecordID,GameID,RoundNum,TrickNum,");
 
-    @Override
-    public String toCSV() {
-        StringBuilder sb = new StringBuilder(2048); // Pre-allocate buffer to avoid resizing
+    // Strategy
+    sb.append(getHeaderFor("Score_Abs", 4));
+    sb.append(getHeaderFor("Score_Rel", 4));
+    sb.append("PointsTillEnd,");
+    sb.append(getHeaderFor("Score_Rnd", 4));
 
-        // --- 1. METADATA ---
-        sb.append(recordID).append(",");
-        sb.append(gameId).append(",");
-        sb.append(roundNumber).append(",");
-        sb.append(trickNumber).append(",");
+    // Tactics
+    sb.append("QS_Danger,HeartsBroken,PileSize,");
+    sb.append(getHeaderFor("Pile", 52));
+    sb.append(getHeaderFor("MoonShot", 4));
 
-        // --- 2. GAME STATE (STRATEGY) ---
-        appendArray(sb, scoresGame);          // 4 ints
-        appendArray(sb, scoresRelativeGame);  // 4 ints
-        sb.append(pointsTillEnd).append(",");
-        appendArray(sb, scoresRound);         // 4 ints
+    // Board
+    sb.append(getHeaderFor("Hand", 52));
+    sb.append(getHeaderFor("Legal", 52));
 
-        // --- 3. GAME STATE (TACTICS) ---
-        sb.append(QofSCollected ? 1 : 0).append(",");
-        sb.append(heartsBroken).append(",");
-        sb.append(pileSize).append(",");
-        appendArray(sb, pileCardsOneHot);     // 52 ints
-        appendArray(sb, shootingTheMoonPossible); // 4 ints
+    // Matrices
+    for (int i = 0; i < 4; i++) sb.append(getHeaderFor("Hist_P" + i, 52));
+    for (int i = 0; i < 4; i++) sb.append(getHeaderFor("Void_P" + i, 4));
 
-        // --- 4. BOARD & MEMORY ---
-        appendArray(sb, myHandVector);        // 52 ints
-        appendArray(sb, myLegalMoves);        // 52 ints
-
-        // Flatten Matrix: cardsPlayed [4][52] -> 208 ints
-        for (int[] playerHistory : cardsPlayed) {
-            appendArray(sb, playerHistory);
-        }
-
-        // Flatten Matrix: voidSuits [4][4] -> 16 ints
-        for (int[] playerVoids : voidSuits) {
-            appendArray(sb, playerVoids);
-        }
-
-        // --- 5. ACTION (LABEL) ---
-        appendArray(sb, cardPlayedOneHot);    // 52 ints
-
-        // --- 6. TARGETS (LABELS) ---
-        appendArray(sb, finalScoreOutcomeRound); // Limit decimals
-        // Note: finalOutcomeGame is an int[] array (e.g., [1, 0, 0, 0] for win?)
-        // If it's null (not set yet), handle safely
-        if (finalOutcomeGame != null) {
-            appendArray(sb, finalOutcomeGame);
-        } else {
-            sb.append("-1,-1,-1,-1,"); // Placeholder if game isn't over
-        }
-        if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
-        return sb.toString();
+    // Action & Target
+    sb.append(getHeaderFor("Action", 52));
+    sb.append(getHeaderFor("Outcome_Round", 4));
+    sb.append(getHeaderFor("Outcome_Game", 4));
+    if (sb.length() > 0 && sb.charAt(sb.length() - 1) == ',') {
+      sb.deleteCharAt(sb.length() - 1);
     }
 
-    @Override
-    protected String getCSVHeader() {
-        StringBuilder sb = new StringBuilder();
+    return sb.toString();
+  }
 
-        // Metadata
-        sb.append("RecordID,GameID,RoundNum,TrickNum,");
-
-        // Strategy
-        sb.append(getHeaderFor("Score_Abs", 4));
-        sb.append(getHeaderFor("Score_Rel", 4));
-        sb.append("PointsTillEnd,");
-        sb.append(getHeaderFor("Score_Rnd", 4));
-
-        // Tactics
-        sb.append("QS_Danger,HeartsBroken,PileSize,");
-        sb.append(getHeaderFor("Pile", 52));
-        sb.append(getHeaderFor("MoonShot", 4));
-
-        // Board
-        sb.append(getHeaderFor("Hand", 52));
-        sb.append(getHeaderFor("Legal", 52));
-
-        // Matrices
-        for(int i=0; i<4; i++) sb.append(getHeaderFor("Hist_P"+i, 52));
-        for(int i=0; i<4; i++) sb.append(getHeaderFor("Void_P"+i, 4));
-
-        // Action & Target
-        sb.append(getHeaderFor("Action", 52));
-        sb.append(getHeaderFor("Outcome_Round", 4));
-        sb.append(getHeaderFor("Outcome_Game", 4));
-        if(sb.length() > 0 && sb.charAt(sb.length()-1)==','){sb.deleteCharAt(sb.length()-1);}
-
-        return sb.toString();
+  // --- Helper for arrays ---
+  private void appendArray(StringBuilder sb, int[] arr) {
+    for (int j : arr) {
+      sb.append(j).append(",");
     }
-
-
-    // --- Helper for arrays ---
-    private void appendArray(StringBuilder sb, int[] arr) {
-        for (int j : arr) {
-            sb.append(j).append(",");
-        }
-    }
-
+  }
 }

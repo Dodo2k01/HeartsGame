@@ -26,5 +26,4 @@ public enum CardSuit {
   public String toString() {
     return this.name;
   }
-
 }
