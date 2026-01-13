@@ -5,6 +5,7 @@ import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.ISMCTSPlayer.MCTSPlayer;
 import app.game.ISMCTSPlayer.SmartMCTSPlayer;
 import app.game.ISMCTSPlayer.Strategies.HeuristicMoveStrategy;
+import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
 import app.game.Player;
 import app.game.PlayerFactory;
 import app.game.RuleBased.RuleBasedPlayer;

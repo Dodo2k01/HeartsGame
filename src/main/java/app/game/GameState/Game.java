@@ -6,8 +6,6 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 import java.util.*;
 
 public class Game implements Cloneable {
-  protected static int ID_GLOBAL = 0;
-  protected final int id;
   protected int roundNumber = 0;
   protected int trickNumber = 0;
   protected int firstPlayerOffset = 0;
@@ -25,7 +23,6 @@ public class Game implements Cloneable {
       throw new IllegalArgumentException("There must be at least 2 players to play the game.");
     }
     this.players = players;
-    this.id = ID_GLOBAL++;
   }
 
   @Override
@@ -81,10 +78,6 @@ public class Game implements Cloneable {
    */
   public ArrayList<Card> getPile() {
     return this.pile;
-  }
-
-  public int getId() {
-    return this.id;
   }
 
   /**
@@ -347,6 +340,7 @@ public class Game implements Cloneable {
         emitEvent(new GameEvent.CardDiscarded(player, card));
       }
       discards.add(playerDiscards);
+      this.cardTracker.setPassedCards(player, playerDiscards);
       emitEvent(new GameEvent.DiscardingEnded(player));
     }
 
