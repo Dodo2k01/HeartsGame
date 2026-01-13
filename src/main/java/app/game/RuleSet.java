@@ -1,7 +1,6 @@
 package app.game;
 
 import app.game.GameState.Game;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +32,9 @@ public class RuleSet {
 
   private boolean hasCardMatching(Player player, Predicate<Card> predicate) {
     for (Card card : player.getHand()) {
-      if (predicate.test(card)) {return true;}
+      if (predicate.test(card)) {
+        return true;
+      }
     }
     return false;
   }
@@ -47,7 +48,9 @@ public class RuleSet {
    * @return True if the card can be played, false otherwise
    */
   public boolean canPlayCard(Game game, Player player, Card card) {
-    if (game.isDiscardPhase() && player.hasCard(card)) {return true;}
+    if (game.isDiscardPhase() && player.hasCard(card)) {
+      return true;
+    }
     Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
     ArrayList<Card> pile = game.getPile();
 
@@ -73,8 +76,10 @@ public class RuleSet {
         || !this.hasCardMatching(player, c -> c.getSuit() == pile.get(0).getSuit());
   }
 
-  public List<Card> getLegalMoves(Game game, Player playerToMove){
-    if (playerToMove == null) {throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");}
+  public List<Card> getLegalMoves(Game game, Player playerToMove) {
+    if (playerToMove == null) {
+      throw new IllegalStateException("Player " + playerToMove + " doesn't exist in the game");
+    }
     List<Card> legalMoves = new ArrayList<>(playerToMove.getHand());
     legalMoves.removeIf(card -> !this.canPlayCard(game, playerToMove, card));
     return legalMoves;
@@ -113,10 +118,7 @@ public class RuleSet {
     if (shotTheMoonPlayer != null) {
       if (!shotTheMoonPlayer.equals(player)) {
         return 26;
-      }
-      else return -26;
-    }
-    else return 0;
+      } else return -26;
+    } else return 0;
   }
-
 }

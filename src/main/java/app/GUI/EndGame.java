@@ -9,9 +9,9 @@ import javafx.stage.Stage;
 import javafx.util.Pair;
 
 public class EndGame {
-   @FXML private Label winnerLabel;
-   @FXML private Label scores;
-   @FXML private Button backToMenuButton;
+  @FXML private Label winnerLabel;
+  @FXML private Label scores;
+  @FXML private Button backToMenuButton;
 
   public void setGameResults(Player[] players) {
     // Find the winner (lowest score)

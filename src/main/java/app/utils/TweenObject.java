@@ -1,8 +1,6 @@
 package app.utils;
 
 import java.lang.ref.WeakReference;
-import java.util.Objects;
-
 import javafx.animation.Animation;
 import javafx.animation.RotateTransition;
 import javafx.animation.TranslateTransition;

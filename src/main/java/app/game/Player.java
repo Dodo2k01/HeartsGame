@@ -2,11 +2,8 @@ package app.game;
 
 import app.game.GameState.Game;
 import app.game.GameState.GameSimulation;
-
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Random;
-import java.util.Set;
 
 public abstract class Player implements Cloneable {
   private PlayerType type;
@@ -53,7 +50,7 @@ public abstract class Player implements Cloneable {
    *
    * @return ID
    */
-  public int getID(){
+  public int getID() {
     return id;
   }
 
@@ -62,7 +59,7 @@ public abstract class Player implements Cloneable {
    *
    * @param id id of a player
    */
-  public void setID(int id){
+  public void setID(int id) {
     this.id = id;
   }
 
@@ -84,7 +81,9 @@ public abstract class Player implements Cloneable {
     return this.playerName;
   }
 
-  public void setPlayerName(String playerName) {this.playerName = playerName;}
+  public void setPlayerName(String playerName) {
+    this.playerName = playerName;
+  }
 
   /**
    * Gets the hand of the player (the cards in the player's hand).
@@ -145,15 +144,15 @@ public abstract class Player implements Cloneable {
     return this.hand.contains(card);
   }
 
-  public long getHandMask(){
+  public long getHandMask() {
     long mask = 0L;
-    for(Card card : this.hand) mask |= (1L << card.toIndex());
+    for (Card card : this.hand) mask |= (1L << card.toIndex());
     return mask;
   }
 
-  public long getCollectedCardsMask(){
+  public long getCollectedCardsMask() {
     long mask = 0L;
-    for(Card card : this.collectedCards) mask |= (1L << card.toIndex());
+    for (Card card : this.collectedCards) mask |= (1L << card.toIndex());
     return mask;
   }
 
@@ -195,7 +194,9 @@ public abstract class Player implements Cloneable {
    *
    * @param score The score to set.
    */
-  public void setScore(int score) {this.score = score;}
+  public void setScore(int score) {
+    this.score = score;
+  }
 
   /**
    * Gets the score of the player.
@@ -224,8 +225,8 @@ public abstract class Player implements Cloneable {
    *
    * @param game game instance to check if the game is a simulation or the original game.
    */
-  protected void threadDelay(Game game){
-    if(!(game instanceof GameSimulation)) {
+  protected void threadDelay(Game game) {
+    if (!(game instanceof GameSimulation)) {
       try {
         Thread.sleep(game.isDiscardPhase() ? 250 : new Random().nextInt(1500, 2000));
       } catch (InterruptedException e) {
