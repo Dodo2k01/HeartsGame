@@ -1,4 +1,4 @@
-package app.GUI;
+package app.gui;
 
 import app.game.Card;
 import app.game.CardRank;

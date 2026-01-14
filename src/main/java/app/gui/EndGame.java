@@ -1,4 +1,4 @@
-package app.GUI;
+package app.gui;
 
 import app.game.Player;
 import javafx.fxml.FXML;

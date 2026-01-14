@@ -1,4 +1,4 @@
-package app.GUI;
+package app.gui;
 
 import app.Utils;
 import app.game.Card;
@@ -398,7 +398,7 @@ public class Playfield {
 
     // Swap back to the Menu scene
     javafx.stage.Stage stage = (javafx.stage.Stage) root.getScene().getWindow();
-    javafx.util.Pair<javafx.scene.layout.BorderPane, app.GUI.Menu> loaded =
+    javafx.util.Pair<javafx.scene.layout.BorderPane, app.gui.Menu> loaded =
         app.Utils.loadFXML("Menu");
     stage.setTitle("Hearts Game - Menu");
     javafx.scene.Scene scene = new javafx.scene.Scene(loaded.getKey(), 900, 700);
@@ -440,7 +440,7 @@ public class Playfield {
 
     // Swap to the EndGame scene
     javafx.stage.Stage stage = (javafx.stage.Stage) root.getScene().getWindow();
-    javafx.util.Pair<javafx.scene.layout.BorderPane, app.GUI.EndGame> loaded =
+    javafx.util.Pair<javafx.scene.layout.BorderPane, app.gui.EndGame> loaded =
         app.Utils.loadFXML("EndGame");
     stage.setTitle("Hearts Game - Game Over");
     javafx.scene.Scene scene = new javafx.scene.Scene(loaded.getKey(), 900, 700);

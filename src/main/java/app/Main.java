@@ -28,7 +28,7 @@ public class Main extends Application {
     stage.setTitle("Hearts Card Game - Group 13");
 
     // Load the main menu layout from FXML
-    Pair<Pane, app.GUI.Menu> root = Utils.loadFXML("Menu");
+    Pair<Pane, app.gui.Menu> root = Utils.loadFXML("Menu");
 
     // Create and configure the scene with the loaded layout
     Scene scene = new Scene(root.getKey());
