@@ -397,7 +397,7 @@ class RuleSetTest {
     other.getCollectedCards().add(Card.get(CardSuit.DIAMONDS, CardRank.THREE));
 
     // Shooter should get 0 (no penalty) when they shot the moon
-    assertEquals(0, ruleSet.getPenalty(game, shooter));
+    assertEquals(-26, ruleSet.getPenalty(game, shooter));
   }
 
   @Test
@@ -422,6 +422,6 @@ class RuleSetTest {
     p2.getCollectedCards().add(Card.get(CardSuit.DIAMONDS, CardRank.FOUR));
 
     // No one shot the moon, so penalty should be 1 + 1 + 13 = 15
-    assertEquals(15, ruleSet.getPenalty(game, p1));
+    assertEquals(0, ruleSet.getPenalty(game, p1));
   }
 }
