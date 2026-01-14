@@ -31,16 +31,16 @@ class ScoringTest {
     // Simulate a trick where p1 wins a heart
     Card heart = Card.get(CardSuit.HEARTS, CardRank.TWO);
     Card club = Card.get(CardSuit.CLUBS, CardRank.THREE);
-    
+
     // Manually updating state as if a trick happened
     ArrayList<Card> trick = new ArrayList<>();
     trick.add(heart);
     trick.add(club);
-    
+
     // In Game.determineTrickWinner, penalties are added immediately
     p1.getCollectedCards().addAll(trick);
     p1.givePenalty(1); // 1 point for the heart
-    
+
     // Verify score is 1 before end of round
     assertEquals(1, p1.getScore());
 
@@ -62,15 +62,15 @@ class ScoringTest {
     // Shooter collects ALL hearts and Queen of Spades
     // Total 26 points
     int expectedTrickPoints = 26;
-    
+
     for (CardRank rank : CardRank.values()) {
-        shooter.getCollectedCards().add(Card.get(CardSuit.HEARTS, rank));
+      shooter.getCollectedCards().add(Card.get(CardSuit.HEARTS, rank));
     }
     shooter.getCollectedCards().add(Card.get(CardSuit.SPADES, CardRank.QUEEN));
-    
+
     // Apply points obtained during tricks
     shooter.givePenalty(expectedTrickPoints);
-    
+
     assertEquals(26, shooter.getScore());
     assertEquals(0, other.getScore());
 

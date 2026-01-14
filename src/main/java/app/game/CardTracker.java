@@ -30,12 +30,8 @@ public class CardTracker implements Cloneable {
                     e -> new HashSet<>(e.getValue()) // deep copy of hashmap
                     ));
     copy.discardedCards =
-            this.discardedCards.entrySet().stream()
-                    .collect(
-                            Collectors.toMap
-                                    (Map.Entry::getKey,
-                                            e -> new ArrayList<>(e.getValue())
-                                    ));
+        this.discardedCards.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, e -> new ArrayList<>(e.getValue())));
     return copy;
   }
 
