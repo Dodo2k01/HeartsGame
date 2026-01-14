@@ -1,9 +1,9 @@
 package app.game.players;
 
 import app.game.*;
-import app.game.GameState.Game;
-import app.game.ISMCTSPlayer.ISMCTS;
-import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
+import app.game.state.Game;
+import app.mcts.ISMCTS;
+import app.mcts.strategies.move.RandomMoveStrategy;
 
 public class MCTSPlayer extends Player {
   private final ISMCTS evaluation;

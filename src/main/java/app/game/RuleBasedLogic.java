@@ -1,7 +1,7 @@
 package app.game;
 
-import app.game.GameState.Game;
 import app.game.players.Player;
+import app.game.state.Game;
 import java.util.*;
 
 public class RuleBasedLogic {

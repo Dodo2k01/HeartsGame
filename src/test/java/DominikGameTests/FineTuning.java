@@ -1,7 +1,7 @@
 package DominikGameTests;
 
-import app.game.ISMCTSPlayer.ISMCTS;
 import app.game.players.MCTSPlayer;
+import app.mcts.ISMCTS;
 
 public class FineTuning {
   public static void main(String[] args) {

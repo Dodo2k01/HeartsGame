@@ -1,8 +1,8 @@
 package app.game;
 
-import app.game.GameState.Game;
 import app.game.players.Player;
 import app.game.players.TerminalPlayer;
+import app.game.state.Game;
 
 public class TerminalGame {
   Game game;

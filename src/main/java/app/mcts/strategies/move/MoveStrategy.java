@@ -1,8 +1,8 @@
-package app.game.ISMCTSPlayer.Strategies;
+package app.mcts.strategies.move;
 
 import app.game.Card;
-import app.game.GameState.*;
 import app.game.players.Player;
+import app.game.state.*;
 import java.util.List;
 
 public interface MoveStrategy {

@@ -14,9 +14,10 @@ module app {
   exports app;
   exports app.gui;
   exports app.game;
-  exports app.game.ISMCTSPlayer;
-  exports app.game.GameState;
-  exports app.game.ISMCTSPlayer.Strategies;
+  exports app.mcts;
+  exports app.game.state;
+  exports app.mcts.strategies.move;
+  exports app.mcts.strategies.reward;
   exports app.game.players;
   exports app.DataCollection;
 

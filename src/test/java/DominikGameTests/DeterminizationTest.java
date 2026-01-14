@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import app.game.Card;
 import app.game.CardSuit;
 import app.game.CardTracker;
-import app.game.GameState.GameSimulation;
-import app.game.ISMCTSPlayer.Determinize;
 import app.game.players.Player;
+import app.game.state.GameSimulation;
+import app.mcts.Determinize;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 

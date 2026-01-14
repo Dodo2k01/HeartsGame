@@ -1,4 +1,4 @@
-package app.game.GameState;
+package app.game.state;
 
 import app.game.*;
 import app.game.players.Player;

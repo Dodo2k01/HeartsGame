@@ -1,13 +1,13 @@
-package app.game.ISMCTSPlayer;
+package app.mcts;
 
 import app.game.*;
-import app.game.GameState.Game;
-import app.game.GameState.GameSimulation;
-import app.game.ISMCTSPlayer.Strategies.MoveStrategy;
-import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
-import app.game.ISMCTSPlayer.Strategies.RewardStrategy;
-import app.game.ISMCTSPlayer.Strategies.StandardRewardStrategy;
 import app.game.players.Player;
+import app.game.state.Game;
+import app.game.state.GameSimulation;
+import app.mcts.strategies.move.MoveStrategy;
+import app.mcts.strategies.move.RandomMoveStrategy;
+import app.mcts.strategies.reward.RewardStrategy;
+import app.mcts.strategies.reward.StandardRewardStrategy;
 import java.util.*;
 
 // ISMCTS inspired by https://github.com/melvinzhang/ismcts/blob/master/ISMCTS.py#L289

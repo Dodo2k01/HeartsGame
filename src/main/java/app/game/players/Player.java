@@ -1,8 +1,8 @@
 package app.game.players;
 
 import app.game.Card;
-import app.game.GameState.Game;
-import app.game.GameState.GameSimulation;
+import app.game.state.Game;
+import app.game.state.GameSimulation;
 import java.util.ArrayList;
 import java.util.Random;
 

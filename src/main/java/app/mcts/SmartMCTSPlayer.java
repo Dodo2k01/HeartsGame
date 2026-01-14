@@ -1,11 +1,11 @@
-package app.game.ISMCTSPlayer;
+package app.mcts;
 
 import app.game.Card;
-import app.game.GameState.Game;
-import app.game.ISMCTSPlayer.Strategies.MoonRewardStrategy;
-import app.game.ISMCTSPlayer.Strategies.StandardRewardStrategy;
 import app.game.players.MCTSPlayer;
 import app.game.players.Player;
+import app.game.state.Game;
+import app.mcts.strategies.reward.MoonRewardStrategy;
+import app.mcts.strategies.reward.StandardRewardStrategy;
 
 public class SmartMCTSPlayer extends MCTSPlayer {
 

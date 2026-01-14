@@ -1,4 +1,4 @@
-package app.game.ISMCTSPlayer;
+package app.mcts;
 
 public enum MCTSType {
   RANDOM,

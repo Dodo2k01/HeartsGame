@@ -4,7 +4,7 @@ import static app.game.RuleBasedLogic.chooseDiscardRuleBased;
 import static app.game.RuleBasedLogic.pickCard;
 
 import app.game.*;
-import app.game.GameState.Game;
+import app.game.state.Game;
 import java.util.*;
 
 public class RuleBasedPlayer extends Player {

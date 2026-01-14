@@ -1,11 +1,11 @@
-package app.game.ISMCTSPlayer;
+package app.mcts;
 
 import app.game.Card;
 import app.game.CardSuit;
-import app.game.GameState.Game;
-import app.game.GameState.GameDataHolder;
-import app.game.GameState.GameSimulation;
 import app.game.players.Player;
+import app.game.state.Game;
+import app.game.state.GameDataHolder;
+import app.game.state.GameSimulation;
 import java.util.*;
 
 public class Determinize {

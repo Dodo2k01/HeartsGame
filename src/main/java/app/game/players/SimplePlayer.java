@@ -1,7 +1,7 @@
 package app.game.players;
 
 import app.game.Card;
-import app.game.GameState.Game;
+import app.game.state.Game;
 
 public class SimplePlayer extends Player {
   public SimplePlayer() {
