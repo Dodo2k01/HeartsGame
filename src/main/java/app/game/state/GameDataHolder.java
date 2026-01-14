@@ -14,5 +14,6 @@ public record GameDataHolder(
     int[] scores,
     long[] playerHandMasks,
     long[] playerCollectedMasks,
+    long[] discardedCardsMasks,
     long[] voidSuitsMasks,
     long[] playedCardsMask) {}

@@ -17,7 +17,7 @@ public class SmartMCTSPlayer extends MCTSPlayer {
   public Card playTurn(Game game) {
     boolean moonShotStillPossible = isMoonShotPossible(game);
 
-    boolean moonShotLikely = false;
+    boolean moonShotLikely = true;
     // TODO estimate the probability of a moon shot and include it in the calculations.
     // for an adaptive strategy depending on the current game score(losing badly -> more inclined to
     // shoot the moon)

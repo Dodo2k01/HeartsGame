@@ -29,6 +29,13 @@ public class CardTracker implements Cloneable {
                     Map.Entry::getKey, // player
                     e -> new HashSet<>(e.getValue()) // deep copy of hashmap
                     ));
+    copy.discardedCards =
+            this.discardedCards.entrySet().stream()
+                    .collect(
+                            Collectors.toMap
+                                    (Map.Entry::getKey,
+                                            e -> new ArrayList<>(e.getValue())
+                                    ));
     return copy;
   }
 
@@ -108,6 +115,14 @@ public class CardTracker implements Cloneable {
     return mask;
   }
 
+  public long getDiscardedCardsMasks(Player player) {
+    long mask = 0L;
+    for (Card card : discardedCards.getOrDefault(player.getID(), Collections.emptyList())) {
+      mask |= 1L << card.toIndex();
+    }
+    return mask;
+  }
+
   private void setPlayedCardsFromMask(Player player, long mask) {
     List<Card> cards = this.playedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>());
     cards.clear();
@@ -130,11 +145,22 @@ public class CardTracker implements Cloneable {
     }
   }
 
+  private void setDiscardedCardsFromMask(Player player, long mask) {
+    List<Card> cards = this.discardedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>());
+    cards.clear();
+    while (mask != 0) {
+      int i = Long.numberOfTrailingZeros(mask);
+      cards.add(Card.getByIndex(i));
+      mask &= ~(1L << i);
+    }
+  }
+
   public void setCardTrackerFromMask(
-      Player[] players, long[] voidSuitMask, long[] playedCardsMask) {
+      Player[] players, long[] voidSuitMask, long[] playedCardsMask, long[] discardedCardsMasks) {
     for (int i = 0; i < players.length; i++) {
       setVoidSuitsFromMask(players[i], voidSuitMask[i]);
       setPlayedCardsFromMask(players[i], playedCardsMask[i]);
+      setDiscardedCardsFromMask(players[i], discardedCardsMasks[i]);
     }
   }
 
@@ -179,28 +205,6 @@ public class CardTracker implements Cloneable {
 
   public void updateDiscards(Player player, Card discardedCard) {
     this.discardedCards.computeIfAbsent(player.getID(), k -> new ArrayList<>()).add(discardedCard);
-  }
-
-  /**
-   * List of all played cards in a round.
-   *
-   * @return List of all played cards
-   */
-  public List<Card> getAllPlayedCards() {
-    return playedCards.values().stream().flatMap(List::stream).collect(Collectors.toList());
-  }
-
-  /**
-   * Says if a card has already been played in a round. In other words if anyone can still have the
-   * card.
-   *
-   * @return true if it was, else false
-   */
-  public boolean playedCardsContain(Card card) {
-    for (Card c : getAllPlayedCards()) {
-      if (c.equals(card)) return true;
-    }
-    return false;
   }
 
   @Override
