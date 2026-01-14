@@ -17,8 +17,10 @@ public class SimulationRunner {
    *
    * @param config The simulation configuration defining player setups.
    * @param numGames The number of games to run.
+   * @param printGames Whether to print details after each game.
+   * @param printFinal Whether to print the final summary after all games.
    */
-  public static void runSimulations(SimulationConfig config, int numGames) {
+  public static void runSimulations(SimulationConfig config, int numGames, boolean printGames, boolean printFinal) {
     if (numGames <= 0) {
       throw new IllegalArgumentException("Number of games must be positive.");
     }
@@ -52,6 +54,12 @@ public class SimulationRunner {
       // Play the game
       gs.playGame();
 
+      // Capture scores before resetting for printing
+      Map<Player, Integer> gameScores = new HashMap<>();
+      for (Player player : players) {
+        gameScores.put(player, player.getScore());
+      }
+
       // Determine winner (lowest score)
       Player winner =
           Arrays.stream(players)
@@ -74,17 +82,20 @@ public class SimulationRunner {
       totalGameTimeSeconds += gameTimeSeconds;
 
       // Print progress after each game
-      printGameResults(gameIndex + 1, players, totalScores, wins, gameTimeSeconds);
+      if( printGames ) {
+        printGameResults(gameIndex + 1, players, gameScores, wins, gameTimeSeconds);
+      }
     }
-
     // Print final summary
-    printFinalSummary(numGames, config, totalScores, wins, totalGameTimeSeconds);
+    if ( printFinal ) {
+      printFinalSummary(numGames, config, totalScores, wins, totalGameTimeSeconds);
+    }
   }
 
   private static void printGameResults(
       int gameNumber,
       Player[] players,
-      Map<Player, Integer> totalScores,
+      Map<Player, Integer> gameScores,
       Map<Player, Integer> wins,
       long gameTimeSeconds) {
     System.out.println("Game #" + gameNumber + " completed in " + gameTimeSeconds + " seconds.");
@@ -92,8 +103,8 @@ public class SimulationRunner {
       String name = player.getPlayerName() + " (" + player.getClass().getSimpleName() + ")";
       double winRate = (double) wins.get(player) / gameNumber;
       System.out.printf(
-          "%s: Total Score %d, Wins %d, Win Rate %.3f%n",
-          name, totalScores.get(player), wins.get(player), winRate);
+          "%s: Score %d, Wins %d, Win Rate %.3f%n",
+          name, gameScores.get(player), wins.get(player), winRate);
     }
     System.out.println();
   }
@@ -106,7 +117,6 @@ public class SimulationRunner {
       long totalGameTimeSeconds) {
     System.out.println("=== Simulation Summary ===");
     System.out.println("Total Games: " + numGames);
-    System.out.println("Number of Players: " + config.getNumberOfPlayers());
     System.out.println("Total Simulation Time: " + totalGameTimeSeconds + " seconds");
     System.out.printf(
         "Average Game Time: %.2f seconds%n", (double) totalGameTimeSeconds / numGames);
