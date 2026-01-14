@@ -12,8 +12,8 @@ import java.util.*;
 // ISMCTS inspired by https://github.com/melvinzhang/ismcts/blob/master/ISMCTS.py#L289
 
 public class ISMCTS {
-  private int iterMaxPerCard = 500;
-  private double explorationConstant = 0.7;
+  private int iterMax = 50000;
+  private double explorationConstant = 1.4;
   private int threadCount = Runtime.getRuntime().availableProcessors();
   private MoveStrategy rolloutStrategy = new RandomMoveStrategy();
   private RewardStrategy myRewardStrategy = new StandardRewardStrategy();
@@ -21,27 +21,27 @@ public class ISMCTS {
 
   public ISMCTS() {}
 
-  public ISMCTS(int iterMaxPerCard) {
-    this.iterMaxPerCard = iterMaxPerCard;
+  public ISMCTS(int iterMax) {
+    this.iterMax = iterMax;
   }
 
-  public ISMCTS(int iterMaxPerCard, double explorationConstant) {
-    this.iterMaxPerCard = iterMaxPerCard;
+  public ISMCTS(int iterMax, double explorationConstant) {
+    this.iterMax = iterMax;
     this.explorationConstant = explorationConstant;
   }
 
-  public ISMCTS(int iterMaxPerCard, double explorationConstant, int threadCount) {
-    this.iterMaxPerCard = iterMaxPerCard;
+  public ISMCTS(int iterMax, double explorationConstant, int threadCount) {
+    this.iterMax = iterMax;
     this.explorationConstant = explorationConstant;
     this.threadCount = Math.min(threadCount, Runtime.getRuntime().availableProcessors());
   }
 
   public ISMCTS(
-      int iterMaxPerCard,
+      int iterMax,
       double explorationConstant,
       int threadCount,
       MoveStrategy rolloutStrategy) {
-    this.iterMaxPerCard = iterMaxPerCard;
+    this.iterMax = iterMax;
     this.explorationConstant = explorationConstant;
     this.threadCount = Math.min(threadCount, Runtime.getRuntime().availableProcessors());
     this.rolloutStrategy = rolloutStrategy;
@@ -87,14 +87,16 @@ public class ISMCTS {
       }
     }
     // Combine the results from the threads
-    Map<Card, Integer> cardVisits = new HashMap<>();
+    Map<Card, Double> cardVisits = new HashMap<>();
 
     for (Node rootNode : results) {
-      if (rootNode == null) {
+      if (rootNode == null || rootNode.getVisits() == 0) {
         continue;
       }
+      double totalVisits = rootNode.getVisits();
       for (Node child : rootNode.getChildNodes()) {
-        cardVisits.merge(child.getMove(), child.getVisits(), Integer::sum);
+        double score = (double) child.getVisits() / totalVisits;
+        cardVisits.merge(child.getMove(), score, Double::sum);
       }
     }
 
@@ -108,16 +110,8 @@ public class ISMCTS {
     Determinize d = new Determinize(game, rootPlayer);
     Node root = new Node(null, null, null);
 
-    // Dynamic iterations count for optimized, no overkill search
-    int factor = this.iterMaxPerCard;
-    int cards = rootPlayer.getHand().size();
-    //        int minIter = 1000; // Never go below 1000 to ensure variance reduction needed for
-    // determinizations
-    //        int maxIter = this.itermax; // Cap at your original max
 
-    int dynamicIterMax = Math.max(5000, cards * factor);
-
-    for (int i = 0; i < dynamicIterMax; i++) {
+    for (int i = 0; i < this.iterMax; i++) {
       GameSimulation state = d.determinize();
       Node currentNode = root;
       Player currentPlayer = state.getCurrentPlayerToMove();
@@ -164,13 +158,8 @@ public class ISMCTS {
         }
         currentNode = currentNode.getParent();
       }
-
-      if (i >= 100 && i % 100 == 0) {
-        int remainingIterations = dynamicIterMax - i;
-        if (canStopEarly(root, remainingIterations)) {
-          root.normalizeVisits(dynamicIterMax);
-          return root;
-        }
+      if(i >=100 && i%100 == 0){
+        if(canStopEarly(root)) break;
       }
     }
     /*
@@ -181,21 +170,39 @@ public class ISMCTS {
     return root;
   }
 
-  private boolean canStopEarly(Node root, int remainingIterations) {
+  private boolean canStopEarly(Node root) {
     List<Node> children = root.getChildNodes();
-    if (children.size() < 2) {
-      return false;
+    if (children.size() < 2) return true;
+    children.sort((a,b)-> b.getVisits() - a.getVisits());
+    Node best = children.get(0);
+    Node secondBest = children.get(1);
+    boolean dominantGap = best.getVisits() > (secondBest.getVisits() * 1.5);
+    double globalEntropy = root.calculateNormalizedEntropy();
+
+    if (dominantGap && globalEntropy < 0.3) {
+      System.out.println("The simulation converged after " + root.getVisits() + " iterations with " + root.getChildNodes().size() + " legal moves!");
+      return true;
     }
-    int maxVisits = -1;
-    int secondMaxVisits = -1;
-    for (Node child : children) {
-      if (child.getVisits() > maxVisits) {
-        secondMaxVisits = maxVisits;
-        maxVisits = child.getVisits();
-      } else if (child.getVisits() > secondMaxVisits) {
-        secondMaxVisits = child.getVisits();
-      }
+    if (((double) best.getVisits() / root.getVisits()) > 0.55 ) {
+      System.out.println("The simulation converged after " + root.getVisits() + " iterations with " + root.getChildNodes().size() + " legal moves!");
+      return true;
     }
-    return maxVisits > (secondMaxVisits + remainingIterations);
+    return false;
   }
+//    List<Node> children = root.getChildNodes();
+//    if (children.size() < 2) {
+//      return false;
+//    }
+//    int maxVisits = -1;
+//    int secondMaxVisits = -1;
+//    for (Node child : children) {
+//      if (child.getVisits() > maxVisits) {
+//        secondMaxVisits = maxVisits;
+//        maxVisits = child.getVisits();
+//      } else if (child.getVisits() > secondMaxVisits) {
+//        secondMaxVisits = child.getVisits();
+//      }
+//    }
+//    return maxVisits > (secondMaxVisits + remainingIterations);
+//  }
 }

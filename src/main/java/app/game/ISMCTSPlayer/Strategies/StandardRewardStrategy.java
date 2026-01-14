@@ -19,7 +19,7 @@ public class StandardRewardStrategy implements RewardStrategy {
         myScore = score;
       }
     }
-    int linearReward = 1-(myScore/25);
-    return 0.05 + 0.9 * Math.pow(linearReward, 2);
+    if (myScore == -1) {throw new IllegalStateException("No reward found");}
+    return 0.5 + 0.45 * Math.pow((1 - (myScore/26.0)), 2.0);
   }
 }
