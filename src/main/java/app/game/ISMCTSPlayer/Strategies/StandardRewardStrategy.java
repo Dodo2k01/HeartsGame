@@ -19,7 +19,9 @@ public class StandardRewardStrategy implements RewardStrategy {
         myScore = score;
       }
     }
-    if (myScore == -1) {throw new IllegalStateException("No reward found");}
-    return 0.5 + 0.45 * Math.pow((1 - (myScore/26.0)), 2.0);
+    if (myScore == -1) {
+      throw new IllegalStateException("No reward found");
+    }
+    return 0.5 + 0.45 * Math.pow((1 - (myScore / 26.0)), 2.0);
   }
 }
