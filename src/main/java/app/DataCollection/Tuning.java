@@ -2,10 +2,10 @@ package app.DataCollection;
 
 import app.game.GameState.GameSimulation;
 import app.game.ISMCTSPlayer.ISMCTS;
-import app.game.ISMCTSPlayer.MCTSPlayer;
-import app.game.Player;
 import app.game.PlayerFactory;
-import app.game.RuleBased.RuleBasedPlayer;
+import app.game.players.MCTSPlayer;
+import app.game.players.Player;
+import app.game.players.RuleBasedPlayer;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;

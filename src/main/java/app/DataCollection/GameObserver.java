@@ -3,7 +3,7 @@ package app.DataCollection;
 import app.game.Card;
 import app.game.GameEvent;
 import app.game.GameState.Game;
-import app.game.Player;
+import app.game.players.Player;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

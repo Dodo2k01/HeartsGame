@@ -2,8 +2,8 @@ package app.game.ISMCTSPlayer.Strategies;
 
 import app.game.Card;
 import app.game.GameState.Game;
-import app.game.Player;
-import app.game.RuleBased.RuleBasedLogic;
+import app.game.RuleBasedLogic;
+import app.game.players.Player;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 

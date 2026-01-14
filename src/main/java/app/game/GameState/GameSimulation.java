@@ -1,7 +1,7 @@
 package app.game.GameState;
 
 import app.game.Card;
-import app.game.Player;
+import app.game.players.Player;
 import java.util.ArrayList;
 
 public class GameSimulation extends Game {

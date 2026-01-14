@@ -1,5 +1,6 @@
 package app.game;
 
+import app.game.players.Player;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -56,11 +57,11 @@ public class CardTracker implements Cloneable {
   public List<Card> getRemainingCardsSuit(CardSuit desiredSuit, Player player) {
     Set<Card> knownCardsSet = new HashSet<>(this.getKnownCards(player));
 
-    List<Card> remainingCards = UtilsCards.getFullDeck();
+    List<Card> remainingCards = Utils.getFullDeck();
 
     remainingCards.removeIf(c -> c.getSuit() != desiredSuit || knownCardsSet.contains(c));
 
-    UtilsCards.sortCards(remainingCards);
+    Utils.sortCards(remainingCards);
     return remainingCards;
   }
 

@@ -7,6 +7,7 @@ import app.game.ISMCTSPlayer.Strategies.MoveStrategy;
 import app.game.ISMCTSPlayer.Strategies.RandomMoveStrategy;
 import app.game.ISMCTSPlayer.Strategies.RewardStrategy;
 import app.game.ISMCTSPlayer.Strategies.StandardRewardStrategy;
+import app.game.players.Player;
 import java.util.*;
 
 // ISMCTS inspired by https://github.com/melvinzhang/ismcts/blob/master/ISMCTS.py#L289

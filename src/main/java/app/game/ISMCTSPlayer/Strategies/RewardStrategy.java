@@ -1,7 +1,7 @@
 package app.game.ISMCTSPlayer.Strategies;
 
 import app.game.GameState.Game;
-import app.game.Player;
+import app.game.players.Player;
 
 public interface RewardStrategy {
 

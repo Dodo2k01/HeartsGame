@@ -1,15 +1,15 @@
-package app.game.TerminalPlayable;
+package app.game.players;
 
 import app.game.*;
 import app.game.GameState.Game;
 import java.util.List;
 import java.util.Scanner;
 
-public class HumanPlayer extends Player {
+public class TerminalPlayer extends Player {
 
   private static final Scanner scanner = new Scanner(System.in);
 
-  public HumanPlayer() {
+  public TerminalPlayer() {
     super(PlayerType.HUMAN);
   }
 

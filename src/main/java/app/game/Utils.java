@@ -2,7 +2,7 @@ package app.game;
 
 import java.util.*;
 
-public class UtilsCards {
+public class Utils {
 
   private static List<Card> masterDeck;
 

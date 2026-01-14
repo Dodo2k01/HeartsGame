@@ -1,7 +1,7 @@
-package app.game.RuleBased;
+package app.game;
 
-import app.game.*;
 import app.game.GameState.Game;
+import app.game.players.Player;
 import java.util.*;
 
 public class RuleBasedLogic {
@@ -26,7 +26,7 @@ public class RuleBasedLogic {
     boolean unseenQofS =
         game.getCardTracker().getRemainingCardsSuit(CardSuit.SPADES, playerToMove).contains(QofS);
     List<Card> legalMoves = new ArrayList<>(moves);
-    UtilsCards.sortCards(legalMoves);
+    Utils.sortCards(legalMoves);
     // logic for when I'm not the first player
     if (!game.getPile().isEmpty()) {
       CardSuit leadingSuit = game.getPile().getFirst().getSuit();
@@ -125,7 +125,7 @@ public class RuleBasedLogic {
         }
       }
       // void a suit. im computing which suit is the least cards
-      Map<CardSuit, Integer> suitCounts = UtilsCards.suitCounts(legalMoves);
+      Map<CardSuit, Integer> suitCounts = Utils.suitCounts(legalMoves);
       int min = Collections.min(suitCounts.values());
       for (var c : legalMoves) {
         if (suitCounts.get(c.getSuit()) == min) {
@@ -136,7 +136,7 @@ public class RuleBasedLogic {
     /// I'm the first one to move
     // void suit if hearts are not broken
     if (!game.getHeartsBroken()) {
-      Map<CardSuit, Integer> cardSuits = UtilsCards.suitCounts(legalMoves);
+      Map<CardSuit, Integer> cardSuits = Utils.suitCounts(legalMoves);
       int min = Collections.min(cardSuits.values());
       if (cardSuits.containsKey(CardSuit.HEARTS)
           && cardSuits.get(CardSuit.HEARTS) == min
@@ -220,7 +220,7 @@ public class RuleBasedLogic {
 
     // If few cards (<=3) of one suit discard suit,
     // so then bot can not follow the suit and discard penalty cards
-    Map<CardSuit, Integer> suitCounts = UtilsCards.suitCounts(playerToMove.getHand());
+    Map<CardSuit, Integer> suitCounts = Utils.suitCounts(playerToMove.getHand());
     int min = Collections.min(suitCounts.values());
     if (min <= 3) {
       for (var c : playerToMove.getHand()) {

@@ -1,4 +1,4 @@
-package app.game;
+package app.game.players;
 
 public enum PlayerType {
   HUMAN,

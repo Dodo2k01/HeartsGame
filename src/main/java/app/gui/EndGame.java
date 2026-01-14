@@ -1,6 +1,6 @@
 package app.gui;
 
-import app.game.Player;
+import app.game.players.Player;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;

@@ -1,7 +1,7 @@
-package app.game.RuleBased;
+package app.game.players;
 
-import static app.game.RuleBased.RuleBasedLogic.chooseDiscardRuleBased;
-import static app.game.RuleBased.RuleBasedLogic.pickCard;
+import static app.game.RuleBasedLogic.chooseDiscardRuleBased;
+import static app.game.RuleBasedLogic.pickCard;
 
 import app.game.*;
 import app.game.GameState.Game;

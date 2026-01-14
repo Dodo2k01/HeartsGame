@@ -1,5 +1,6 @@
-package app.game;
+package app.game.players;
 
+import app.game.Card;
 import app.game.GameState.Game;
 import java.util.List;
 import java.util.Random;

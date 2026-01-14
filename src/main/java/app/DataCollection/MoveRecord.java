@@ -4,7 +4,7 @@ import app.game.Card;
 import app.game.CardRank;
 import app.game.CardSuit;
 import app.game.GameState.Game;
-import app.game.Player;
+import app.game.players.Player;
 import java.util.*;
 
 public class MoveRecord extends RecordML {

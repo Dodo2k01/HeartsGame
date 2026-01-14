@@ -17,7 +17,7 @@ module app {
   exports app.game.ISMCTSPlayer;
   exports app.game.GameState;
   exports app.game.ISMCTSPlayer.Strategies;
-  exports app.game.RuleBased;
+  exports app.game.players;
   exports app.DataCollection;
 
   opens app.DataCollection to

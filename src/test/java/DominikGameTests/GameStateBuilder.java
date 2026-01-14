@@ -3,7 +3,8 @@ package DominikGameTests;
 import app.game.*;
 import app.game.GameState.Game;
 import app.game.GameState.GameSimulation;
-import app.game.RandomPlayer;
+import app.game.players.Player;
+import app.game.players.RandomPlayer;
 
 public class GameStateBuilder {
   private GameSimulation game;

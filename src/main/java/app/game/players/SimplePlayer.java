@@ -1,9 +1,10 @@
-package app.game;
+package app.game.players;
 
+import app.game.Card;
 import app.game.GameState.Game;
 
-public class DemoPlayer extends Player {
-  public DemoPlayer() {
+public class SimplePlayer extends Player {
+  public SimplePlayer() {
     super(PlayerType.AI);
   }
 

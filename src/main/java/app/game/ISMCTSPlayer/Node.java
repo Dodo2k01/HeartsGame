@@ -3,7 +3,7 @@ package app.game.ISMCTSPlayer;
 import app.game.Card;
 import app.game.GameState.Game;
 import app.game.ISMCTSPlayer.Strategies.RewardStrategy;
-import app.game.Player;
+import app.game.players.Player;
 import java.util.ArrayList;
 import java.util.List;
 
