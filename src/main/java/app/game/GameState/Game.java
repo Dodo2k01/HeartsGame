@@ -387,6 +387,7 @@ public class Game implements Cloneable {
     int[] scores = new int[this.players.length];
     long[] playerHandMasks = new long[this.players.length];
     long[] playerCollectedMasks = new long[this.players.length];
+    long[] discardedCardsMasks = new long[this.players.length];
     long[] voidSuitMasks = new long[this.players.length];
     long[] playedCardsMasks = new long[this.players.length];
     for (int i = 0; i < this.players.length; i++) {
@@ -395,6 +396,7 @@ public class Game implements Cloneable {
       scores[i] = this.players[i].getScore();
       voidSuitMasks[i] = this.cardTracker.getVoidSuitsMask(this.players[i]);
       playedCardsMasks[i] = this.cardTracker.getPlayedCardsMask(this.players[i]);
+      discardedCardsMasks[i] = this.cardTracker.getDiscardedCardsMasks(this.players[i]);
     }
     List<Card> pileCopy = List.copyOf(this.pile);
     return new GameDataHolder(
@@ -408,6 +410,7 @@ public class Game implements Cloneable {
         scores,
         playerHandMasks,
         playerCollectedMasks,
+        discardedCardsMasks,
         voidSuitMasks,
         playedCardsMasks);
   }
@@ -425,7 +428,7 @@ public class Game implements Cloneable {
       this.players[i].setCollectedCardsFromMask(data.playerCollectedMasks()[i]);
     }
     this.cardTracker.setCardTrackerFromMask(
-        this.players, data.voidSuitsMasks(), data.playedCardsMask());
+        this.players, data.voidSuitsMasks(), data.playedCardsMask(), data.discardedCardsMasks());
   }
 
   @Override
