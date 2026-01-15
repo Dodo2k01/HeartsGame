@@ -2,9 +2,9 @@ package app.DataCollection.GameTestBed;
 
 import app.DataCollection.GameObserverMoon;
 import app.DataCollection.ObserverML;
-import app.game.GameState.GameSimulation;
-import app.game.Player;
 import app.game.PlayerFactory;
+import app.game.players.Player;
+import app.game.state.GameSimulation;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -20,7 +20,8 @@ public class SimulationRunner {
    * @param printGames Whether to print details after each game.
    * @param printFinal Whether to print the final summary after all games.
    */
-  public static void runSimulations(SimulationConfig config, int numGames, boolean printGames, boolean printFinal) {
+  public static void runSimulations(
+      SimulationConfig config, int numGames, boolean printGames, boolean printFinal) {
     if (numGames <= 0) {
       throw new IllegalArgumentException("Number of games must be positive.");
     }
@@ -82,12 +83,12 @@ public class SimulationRunner {
       totalGameTimeSeconds += gameTimeSeconds;
 
       // Print progress after each game
-      if( printGames ) {
+      if (printGames) {
         printGameResults(gameIndex + 1, players, gameScores, wins, gameTimeSeconds);
       }
     }
     // Print final summary
-    if ( printFinal ) {
+    if (printFinal) {
       printFinalSummary(numGames, config, totalScores, wins, totalGameTimeSeconds);
     }
   }

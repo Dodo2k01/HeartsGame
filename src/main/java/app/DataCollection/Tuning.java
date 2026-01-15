@@ -1,13 +1,11 @@
 package app.DataCollection;
 
-import app.game.GameState.GameSimulation;
-import app.game.ISMCTSPlayer.ISMCTS;
-import app.game.ISMCTSPlayer.MCTSPlayer;
-import app.game.ISMCTSPlayer.SmartMCTSPlayer;
-import app.game.ISMCTSPlayer.Strategies.HeuristicMoveStrategy;
-import app.game.Player;
 import app.game.PlayerFactory;
-import app.game.RuleBased.RuleBasedPlayer;
+import app.game.players.MCTSPlayer;
+import app.game.players.Player;
+import app.game.players.RuleBasedPlayer;
+import app.game.state.GameSimulation;
+import app.mcts.ISMCTS;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -56,7 +54,8 @@ public class Tuning {
   }
 
   private static List<PlayerFactory> getPlayerFactories() {
-    List<PlayerFactory> factories = Arrays.asList(
+    List<PlayerFactory> factories =
+        Arrays.asList(
             () -> new MCTSPlayer(new ISMCTS(100, 1.4, 8)),
             () -> new MCTSPlayer(new ISMCTS(100, 0.7, 8)),
             () -> new RuleBasedPlayer(0.0),
