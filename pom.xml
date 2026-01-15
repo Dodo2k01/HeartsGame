@@ -113,6 +113,7 @@
                 <version>2.46.1</version>
                 <configuration>
                     <java>
+                        <removeUnusedImports />
                         <googleJavaFormat>
                             <version>1.28.0</version>
                         </googleJavaFormat>
@@ -137,7 +138,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>app.game.TerminalPlayable.TerminalGame</mainClass>
+                            <mainClass>app.game.TerminalGame</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

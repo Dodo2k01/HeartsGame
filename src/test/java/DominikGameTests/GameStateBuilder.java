@@ -1,9 +1,9 @@
 package DominikGameTests;
 
-import app.game.*;
-import app.game.GameState.Game;
-import app.game.GameState.GameSimulation;
-import app.game.RandomPlayer;
+import app.game.state.Game;
+import app.game.state.GameSimulation;
+import app.game.players.RandomPlayer;
+import app.game.players.Player;
 
 public class GameStateBuilder {
   private GameSimulation game;

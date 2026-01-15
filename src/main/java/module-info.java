@@ -8,16 +8,17 @@ module app {
 
   opens app to
       javafx.fxml;
-  opens app.GUI to
+  opens app.gui to
       javafx.fxml;
 
   exports app;
-  exports app.GUI;
+  exports app.gui;
   exports app.game;
-  exports app.game.ISMCTSPlayer;
-  exports app.game.GameState;
-  exports app.game.ISMCTSPlayer.Strategies;
-  exports app.game.RuleBased;
+  exports app.mcts;
+  exports app.game.state;
+  exports app.mcts.strategies.move;
+  exports app.mcts.strategies.reward;
+  exports app.game.players;
   exports app.DataCollection;
 
   opens app.DataCollection to

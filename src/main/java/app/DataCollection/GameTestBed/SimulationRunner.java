@@ -2,9 +2,9 @@ package app.DataCollection.GameTestBed;
 
 import app.DataCollection.GameObserverMoon;
 import app.DataCollection.ObserverML;
-import app.game.GameState.GameSimulation;
-import app.game.Player;
 import app.game.PlayerFactory;
+import app.game.players.Player;
+import app.game.state.GameSimulation;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;

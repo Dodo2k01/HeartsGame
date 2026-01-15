@@ -1,6 +1,6 @@
 package app.DataCollection;
 
-import app.game.GameState.Game;
+import app.game.state.Game;
 
 public interface ObserverML {
 

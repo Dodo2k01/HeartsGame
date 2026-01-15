@@ -3,8 +3,8 @@ package app.DataCollection;
 import app.game.Card;
 import app.game.CardRank;
 import app.game.CardSuit;
-import app.game.GameState.Game;
-import app.game.Player;
+import app.game.players.Player;
+import app.game.state.Game;
 import java.util.*;
 
 public class MoveRecord extends RecordML {
