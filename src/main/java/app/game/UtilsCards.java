@@ -3,9 +3,7 @@ package app.game;
 import java.util.*;
 
 public class UtilsCards {
-
-  private static List<Card> masterDeck;
-
+private static List<CardRank> cardRanksFromAceTo2 = null;
   /**
    * Sorts cards from highest to the lowest. (Ace is a special case not following CardRank ordinal)
    *
@@ -18,20 +16,6 @@ public class UtilsCards {
           int c2Val = c2.getRank() == CardRank.ACE ? 14 : c2.getRank().getValue();
           return Integer.compare(c2Val, c1Val);
         });
-  }
-
-  public static List<Card> getFullDeck() {
-    if (masterDeck == null) {
-      List<Card> deck = new ArrayList<>();
-      for (CardSuit suit : CardSuit.values()) {
-        for (CardRank rank : CardRank.values()) {
-          deck.add(Card.get(suit, rank));
-        }
-      }
-      // Lock the master deck so you don't accidentally delete an Ace later
-      masterDeck = Collections.unmodifiableList(deck);
-    }
-    return new ArrayList<>(masterDeck);
   }
 
   /**
@@ -52,5 +36,16 @@ public class UtilsCards {
       suitCounts.put(s, count);
     }
     return suitCounts;
+  }
+
+  public static List<CardRank> getCardRanksFromAceTo2() {
+    if (cardRanksFromAceTo2 == null) {
+      cardRanksFromAceTo2 = new ArrayList<>(CardRank.values().length);
+      cardRanksFromAceTo2.add(CardRank.ACE);
+      for (int i = CardRank.values().length - 1; i >= 1; i--) {
+        cardRanksFromAceTo2.add(CardRank.values()[i]);
+      }
+    }
+    return Collections.unmodifiableList(cardRanksFromAceTo2);
   }
 }

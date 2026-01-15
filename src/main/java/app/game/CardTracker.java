@@ -59,7 +59,7 @@ public class CardTracker implements Cloneable {
   public List<Card> getRemainingCardsSuit(CardSuit desiredSuit, Player player) {
     Set<Card> knownCardsSet = new HashSet<>(this.getKnownCards(player));
 
-    List<Card> remainingCards = UtilsCards.getFullDeck();
+    List<Card> remainingCards = Card.getFullDeck();
 
     remainingCards.removeIf(c -> c.getSuit() != desiredSuit || knownCardsSet.contains(c));
 
