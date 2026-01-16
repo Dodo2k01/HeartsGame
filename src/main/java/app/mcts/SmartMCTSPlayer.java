@@ -25,7 +25,7 @@ public class SmartMCTSPlayer extends MCTSPlayer {
 
     boolean moonShotLikely = true;
     if (game.isDiscardPhase()) {
-      return getMoonShootDiscards(this.getHand()).get(0);
+      return getMoonShootDiscards(this.getHand());
     }
     // TODO estimate the probability of a moon shot and include it in the calculations.
     // for an adaptive strategy depending on the current game score(losing badly -> more inclined to
@@ -52,7 +52,7 @@ public class SmartMCTSPlayer extends MCTSPlayer {
     return true;
   }
 
-  public List<Card> getMoonShootDiscards(List<Card> hand) {
+  public Card getMoonShootDiscards(List<Card> hand) {
     // Find longest non-heart suit
     // Keep the suit to run the table
     Map<CardSuit, Integer> counts = app.game.Utils.suitCounts(hand);
@@ -65,36 +65,30 @@ public class SmartMCTSPlayer extends MCTSPlayer {
         runSuit = s;
       }
     }
-    // Score every card. Higher score = Better to Discard
-    // Lower score = Keep
-    Map<Card, Integer> discardScores = new HashMap<>();
+    Card best = null;
+    int bestScore = Integer.MIN_VALUE;
+
     for (Card c : hand) {
       int score = 0;
 
-      // Dont pass point cards
-      if (c.getSuit() == CardSuit.HEARTS) score -= 100; // Never pass hearts
-      if (c.getSuit() == CardSuit.SPADES && c.getRank() == CardRank.QUEEN)
-        score -= 200; // Protect the Queen
+      if (c.getSuit() == CardSuit.HEARTS) score -= 100;
+      if (c.getSuit() == CardSuit.SPADES && c.getRank() == CardRank.QUEEN) score -= 200;
 
-      // Keep High Cards (Control) - Ace/King are gold
-      if (c.getRank().ordinal() >= CardRank.KING.ordinal()) score -= 50;
+      if (c.getRank() == CardRank.ACE || c.getRank() == CardRank.KING) score -= 50;
+      if (c.getRank() == CardRank.QUEEN) score -= 15;
 
-      // Keep the Long Suit
       if (c.getSuit() == runSuit) score -= 20;
 
-      // Heavily penalize keeping low cards in short suits
       if (c.getSuit() != CardSuit.HEARTS && c.getSuit() != runSuit) {
-        score += (15 - c.getRank().ordinal());
+        int val = (c.getRank() == CardRank.ACE) ? 14 : c.getRank().getValue();
+        score += (15 - val);
       }
 
-      discardScores.put(c, score);
+      if (best == null || score > bestScore) {
+        best = c;
+        bestScore = score;
+      }
     }
-
-    // Sort by Score Descending (Trash first)
-    return discardScores.entrySet().stream()
-        .sorted(Map.Entry.<Card, Integer>comparingByValue().reversed())
-        .limit(1)
-        .map(Map.Entry::getKey)
-        .collect(Collectors.toList());
+    return best;
   }
 }
