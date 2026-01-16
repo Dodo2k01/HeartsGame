@@ -1,7 +1,7 @@
 package app.game.state;
 
-import app.game.players.RandomPlayer;
 import app.game.players.Player;
+import app.game.players.RandomPlayer;
 
 public class GameStateBuilder {
   private GameSimulation game;

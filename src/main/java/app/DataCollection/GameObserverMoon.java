@@ -5,7 +5,6 @@ import app.game.players.Player;
 import app.game.state.Game;
 import app.game.state.GameSimulation;
 import app.mcts.SmartMCTSPlayer;
-
 import java.util.*;
 
 public class GameObserverMoon implements ObserverML {
@@ -23,30 +22,32 @@ public class GameObserverMoon implements ObserverML {
                 currentPendingRoundID = UUID.randomUUID().toString();
                 savedGame = new GameSimulation(game);
                 for (int i = 0; i < game.getPlayers().length; i++) {
-                    Player p = game.getPlayers()[i];
-                    if (!(p instanceof SmartMCTSPlayer)) continue;
-                    var record = new MoonHandRecord(currentPendingRoundID, i);
-                    currentPendingRecords.computeIfAbsent(p, k -> record);
-                    record.setPre(p);
+                  Player p = game.getPlayers()[i];
+                  if (!(p instanceof SmartMCTSPlayer)) continue;
+                  var record = new MoonHandRecord(currentPendingRoundID, i);
+                  currentPendingRecords.computeIfAbsent(p, k -> record);
+                  record.setPre(p);
                 }
               }
               if (event instanceof GameEvent.DiscardEnded) {
                 for (Player p : game.getPlayers()) {
-                    if (!(p instanceof SmartMCTSPlayer)) continue;
-                    if(!currentPendingRecords.containsKey(p)) continue;
-                    MoonHandRecord record = currentPendingRecords.get(p);
-                    record.setPost(p);
+                  if (!(p instanceof SmartMCTSPlayer)) continue;
+                  if (!currentPendingRecords.containsKey(p)) continue;
+                  MoonHandRecord record = currentPendingRecords.get(p);
+                  record.setPost(p);
                 }
               }
               if (event instanceof GameEvent.RoundEnded) {
                 for (int i = 0; i < game.getPlayers().length; i++) {
-                    Player p = game.getPlayers()[i];
-                    if (!currentPendingRecords.containsKey(p)) {continue;}
-                    ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 20, true);
-                    check.isMoonWorthy();
-                    double moonSuccessRate = check.getMoonSuccessRate();
-                    double avgPenalties = check.getAvgPenalties();
-                    this.currentPendingRecords.get(p).setOutcome(moonSuccessRate, avgPenalties);
+                  Player p = game.getPlayers()[i];
+                  if (!currentPendingRecords.containsKey(p)) {
+                    continue;
+                  }
+                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 20, true);
+                  check.isMoonWorthy();
+                  double moonSuccessRate = check.getMoonSuccessRate();
+                  double avgPenalties = check.getAvgPenalties();
+                  this.currentPendingRecords.get(p).setOutcome(moonSuccessRate, avgPenalties);
                 }
                 buffer.addAll(currentPendingRecords.values());
                 currentPendingRecords.clear();
@@ -57,8 +58,6 @@ public class GameObserverMoon implements ObserverML {
                 buffer.clear();
               }
             },
-                err -> err.printStackTrace()
-        )
-    ;
+            err -> err.printStackTrace());
   }
 }

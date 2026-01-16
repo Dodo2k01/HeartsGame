@@ -5,11 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import app.game.Card;
 import app.game.CardSuit;
 import app.game.CardTracker;
-import app.game.state.GameSimulation;
 import app.game.players.Player;
-import java.util.*;
-
+import app.game.state.GameSimulation;
 import app.game.state.GameStateBuilder;
+import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class DeterminizationTest {

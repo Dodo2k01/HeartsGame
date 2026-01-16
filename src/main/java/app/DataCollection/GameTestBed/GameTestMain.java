@@ -1,10 +1,8 @@
 package app.DataCollection.GameTestBed;
 
 import app.game.players.MCTSPlayer;
-import app.game.players.RuleBasedPlayer;
 import app.mcts.ISMCTS;
 import app.mcts.SmartMCTSPlayer;
-
 import java.util.Arrays;
 
 /**

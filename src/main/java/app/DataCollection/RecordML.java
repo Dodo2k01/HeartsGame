@@ -4,14 +4,15 @@ public abstract class RecordML {
 
   private final String recordID;
 
-    protected RecordML(String recordID) {
-        this.recordID = recordID;
-    }
-    protected abstract String getFileName();
+  protected RecordML(String recordID) {
+    this.recordID = recordID;
+  }
 
-    protected String getRecordID() {
-      return recordID;
-    }
+  protected abstract String getFileName();
+
+  protected String getRecordID() {
+    return recordID;
+  }
 
   protected abstract String getCSVHeader();
 

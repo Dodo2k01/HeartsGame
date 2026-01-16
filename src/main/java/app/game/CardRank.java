@@ -68,9 +68,9 @@ public enum CardRank {
   public static List<CardRank> getCardRanksFromAceTo2() {
     if (orderedAKQ == null) {
       List<CardRank> list = new ArrayList<>(CardRank.values().length);
-      list.add(CardRank.ACE);                       // ace first
+      list.add(CardRank.ACE); // ace first
       for (int i = CardRank.values().length - 1; i >= 1; i--) {
-        list.add(CardRank.values()[i]);           // then king,...,2
+        list.add(CardRank.values()[i]); // then king,...,2
       }
       orderedAKQ = Collections.unmodifiableList(list);
     }

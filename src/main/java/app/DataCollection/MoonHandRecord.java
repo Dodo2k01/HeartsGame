@@ -3,8 +3,6 @@ package app.DataCollection;
 import app.game.CardRank;
 import app.game.CardSuit;
 import app.game.players.Player;
-
-
 import java.util.*;
 
 public class MoonHandRecord extends RecordML {
@@ -13,29 +11,31 @@ public class MoonHandRecord extends RecordML {
   private final String roundID;
   private final int playerIdx;
 
-  //PRE DISCARD VALUES
+  // PRE DISCARD VALUES
   private int[] playersHandsDiscard_pre;
   private int[] suitCounts_pre;
   private int longestSuitCount_pre;
   private int numVoidSuits_pre;
-  private int uselessCardsNum_pre; //Cards that suit is not hearts and rank < 9
-  private int numHighCards_pre; //Cards rank: A,K,Q,J
+  private int uselessCardsNum_pre; // Cards that suit is not hearts and rank < 9
+  private int numHighCards_pre; // Cards rank: A,K,Q,J
   private int numberAces_pre;
   private int numberKings_pre;
-  private int[] unbeatableSequenceCount_pre; //a sequence in a suit such that it is unbroken from the A->K->Q->...->2
+  private int[]
+      unbeatableSequenceCount_pre; // a sequence in a suit such that it is unbroken from the
+  // A->K->Q->...->2
 
-  //POST DISCARD VALUES
+  // POST DISCARD VALUES
   private int[] playersHandsDiscard_post;
   private int[] suitCounts_post;
   private int longestSuitCount_post;
   private int numVoidSuits_post;
-  private int uselessCardsNum_post; //Cards that suit is not hearts and rank < 9
+  private int uselessCardsNum_post; // Cards that suit is not hearts and rank < 9
   private int numHighCards_post;
   private int numberAces_post;
   private int numberKings_post;
   private int[] unbeatableSequenceCount_post;
 
-  //OUTCOMES
+  // OUTCOMES
   private double successfulMoonAttempt;
   private double avgPenalties;
 
@@ -131,9 +131,14 @@ public class MoonHandRecord extends RecordML {
 
   private static void appendCardsHeader(StringBuilder sb, String suffix) {
     List<CardRank> high4Ranks = CardRank.getCardRanksFromAceTo2().subList(0, 4);
-    for(CardSuit suit : CardSuit.values()) {
-      for(CardRank rank : high4Ranks) {
-        sb.append(rank.name()).append("_").append(suit.name()).append("_").append(suffix).append(",");
+    for (CardSuit suit : CardSuit.values()) {
+      for (CardRank rank : high4Ranks) {
+        sb.append(rank.name())
+            .append("_")
+            .append(suit.name())
+            .append("_")
+            .append(suffix)
+            .append(",");
       }
     }
   }
@@ -150,14 +155,13 @@ public class MoonHandRecord extends RecordML {
     }
   }
 
-
   @Override
   protected String getCSVHeader() {
     StringBuilder sb = new StringBuilder();
     sb.append("RecordID,");
     sb.append("RoundID,");
     sb.append("PlayerIdx,");
-    //Pre
+    // Pre
     appendCardsHeader(sb, "pre");
     appendSuitCountsHeader(sb, "pre");
     sb.append("longestSuitCount_pre,");
@@ -167,7 +171,7 @@ public class MoonHandRecord extends RecordML {
     sb.append("numberAces_pre,");
     sb.append("numberKings_pre,");
     appendSequenceHeader(sb, "pre");
-    //Post
+    // Post
     appendCardsHeader(sb, "post");
     appendSuitCountsHeader(sb, "post");
     sb.append("longestSuitCount_post,");
@@ -184,6 +188,4 @@ public class MoonHandRecord extends RecordML {
     }
     return sb.toString();
   }
-
 }
-

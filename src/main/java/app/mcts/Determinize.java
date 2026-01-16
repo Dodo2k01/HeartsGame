@@ -36,7 +36,7 @@ public class Determinize {
     int n = state.getPlayers().length;
     this.game = new GameSimulation(state);
     this.game.setIsmcts(true);
-    if(tag.equals("PROB")) this.game.setIsmcts(false);
+    if (tag.equals("PROB")) this.game.setIsmcts(false);
     this.gameData = this.game.saveState();
     this.player = player;
     long knownCardMaskTmp = 0L;
@@ -80,11 +80,11 @@ public class Determinize {
     }
     if (slots != Long.bitCount(this.remainingCardsMask)) {
       System.out.println(tag + " mismatch between slots and remaining cards");
-//      for (Player p : state.getPlayers()) {
-//        System.out.println("Hands Sizes: " + p.getHand().size());
-//      }
-//      System.out.println("Remaining Cards Mask: " + remainingCardsMask);
-//      System.out.println("Remaining Cards# = " + slots);
+      //      for (Player p : state.getPlayers()) {
+      //        System.out.println("Hands Sizes: " + p.getHand().size());
+      //      }
+      //      System.out.println("Remaining Cards Mask: " + remainingCardsMask);
+      //      System.out.println("Remaining Cards# = " + slots);
       throw new IllegalStateException(
           "The number of cards to be distributed and the targets don't match!");
     }
@@ -171,8 +171,7 @@ public class Determinize {
         players[i].setHandFromMask(this.assignmentCardsMask[i]);
       }
       return this.game;
-    }
-    else throw new IllegalStateException("Could not distribute cards! Impossible state.");
+    } else throw new IllegalStateException("Could not distribute cards! Impossible state.");
   }
 
   // CHANGED: Accepts int index instead of long mask

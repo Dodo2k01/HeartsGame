@@ -1,7 +1,6 @@
 package app.game.players;
 
 import app.game.Card;
-import app.game.PlayerFactory;
 import app.game.state.Game;
 import app.game.state.GameSimulation;
 import java.util.ArrayList;
@@ -32,7 +31,6 @@ public abstract class Player implements Cloneable {
     return copy;
   }
 
-
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -47,7 +45,6 @@ public abstract class Player implements Cloneable {
     Player player = (Player) o;
     return player.id == this.id;
   }
-
 
   /**
    * Get player ID.
@@ -248,5 +245,4 @@ public abstract class Player implements Cloneable {
   public String toString() {
     return this.playerName;
   }
-
 }

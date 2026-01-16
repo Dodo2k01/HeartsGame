@@ -196,11 +196,11 @@ public class Game implements Cloneable {
     }
 
     int cardsPerPlayer = deck.size() / this.players.length;
-      for (Player player : this.players) {
-          for (int j = 0; j < cardsPerPlayer; j++) {
-              player.addCard(deck.removeFirst());
-          }
+    for (Player player : this.players) {
+      for (int j = 0; j < cardsPerPlayer; j++) {
+        player.addCard(deck.removeFirst());
       }
+    }
     emitEvent(new GameEvent.DeckDistributed(cardsPerPlayer));
   }
 
@@ -293,9 +293,7 @@ public class Game implements Cloneable {
             this.trickNumber));
   }
 
-
-
-  public void playRound(){
+  public void playRound() {
     playRound(true, true);
   }
 
@@ -303,13 +301,12 @@ public class Game implements Cloneable {
   public void playRound(boolean distributeDeck, boolean performDiscarding) {
     if (distributeDeck) {
       resetForNewRound();
-    }
-    else {
+    } else {
       this.trickNumber = 0;
       this.heartsBroken = false;
       this.cardTracker.resetBeforeRound(this.players);
     }
-    if(performDiscarding) {
+    if (performDiscarding) {
       performDiscardPhase();
     }
     emitEvent(new GameEvent.RoundStarted(this.roundNumber));

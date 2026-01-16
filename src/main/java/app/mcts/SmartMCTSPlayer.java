@@ -8,7 +8,6 @@ import app.game.players.Player;
 import app.game.state.Game;
 import app.mcts.strategies.reward.MoonRewardStrategy;
 import app.mcts.strategies.reward.StandardRewardStrategy;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,7 @@ public class SmartMCTSPlayer extends MCTSPlayer {
     boolean moonShotStillPossible = isMoonShotPossible(game);
 
     boolean moonShotLikely = true;
-    if(game.isDiscardPhase()){
+    if (game.isDiscardPhase()) {
       return getMoonShootDiscards(this.getHand()).get(0);
     }
     // TODO estimate the probability of a moon shot and include it in the calculations.
@@ -72,36 +71,30 @@ public class SmartMCTSPlayer extends MCTSPlayer {
     for (Card c : hand) {
       int score = 0;
 
-
       // Dont pass point cards
       if (c.getSuit() == CardSuit.HEARTS) score -= 100; // Never pass hearts
-      if (c.getSuit() == CardSuit.SPADES && c.getRank() == CardRank.QUEEN) score -= 200; // Protect the Queen
-
+      if (c.getSuit() == CardSuit.SPADES && c.getRank() == CardRank.QUEEN)
+        score -= 200; // Protect the Queen
 
       // Keep High Cards (Control) - Ace/King are gold
       if (c.getRank().ordinal() >= CardRank.KING.ordinal()) score -= 50;
 
-
       // Keep the Long Suit
       if (c.getSuit() == runSuit) score -= 20;
-
 
       // Heavily penalize keeping low cards in short suits
       if (c.getSuit() != CardSuit.HEARTS && c.getSuit() != runSuit) {
         score += (15 - c.getRank().ordinal());
       }
 
-
       discardScores.put(c, score);
     }
 
-
     // Sort by Score Descending (Trash first)
     return discardScores.entrySet().stream()
-            .sorted(Map.Entry.<Card, Integer>comparingByValue().reversed())
-            .limit(1)
-            .map(Map.Entry::getKey)
-            .collect(Collectors.toList());
+        .sorted(Map.Entry.<Card, Integer>comparingByValue().reversed())
+        .limit(1)
+        .map(Map.Entry::getKey)
+        .collect(Collectors.toList());
   }
-
 }
