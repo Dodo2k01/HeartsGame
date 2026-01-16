@@ -16,7 +16,6 @@ public class MoveRecord extends RecordML {
    */
 
   // Metadata
-  private final String recordID;
   private final String gameId;
 
   private final int roundNumber;
@@ -48,7 +47,7 @@ public class MoveRecord extends RecordML {
   private int[] finalOutcomeGame;
 
   public MoveRecord(Game game, String gameId) {
-    this.recordID = UUID.randomUUID().toString();
+    super(UUID.randomUUID().toString());
     this.gameId = gameId;
     this.myAbsIdx = getMyIdx(game);
     int n = game.getPlayers().length;
@@ -193,7 +192,7 @@ public class MoveRecord extends RecordML {
     StringBuilder sb = new StringBuilder(2048); // Pre-allocate buffer to avoid resizing
 
     // --- 1. METADATA ---
-    sb.append(recordID).append(",");
+    sb.append(getRecordID()).append(",");
     sb.append(gameId).append(",");
     sb.append(roundNumber).append(",");
     sb.append(trickNumber).append(",");

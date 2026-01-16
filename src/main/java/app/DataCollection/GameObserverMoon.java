@@ -1,14 +1,17 @@
 package app.DataCollection;
 
-import app.game.Card;
 import app.game.GameEvent;
 import app.game.players.Player;
 import app.game.state.Game;
+import app.game.state.GameSimulation;
+import app.mcts.SmartMCTSPlayer;
+
 import java.util.*;
 
 public class GameObserverMoon implements ObserverML {
   private final List<MoonHandRecord> buffer = new ArrayList<>();
   private String currentPendingRoundID;
+  private GameSimulation savedGame;
   private Map<Player, MoonHandRecord> currentPendingRecords = new HashMap<>();
 
   @Override
@@ -18,31 +21,32 @@ public class GameObserverMoon implements ObserverML {
             event -> {
               if (event instanceof GameEvent.DiscardStarted) {
                 currentPendingRoundID = UUID.randomUUID().toString();
-              }
-              if (event instanceof GameEvent.DiscardingStarted r) {
-                if (currentPendingRoundID == null) {
-                  throw new IllegalStateException(
-                      "Cannot be discarding when the discard phase has not started");
+                savedGame = new GameSimulation(game);
+                for (int i = 0; i < game.getPlayers().length; i++) {
+                    Player p = game.getPlayers()[i];
+                    if (!(p instanceof SmartMCTSPlayer)) continue;
+                    var record = new MoonHandRecord(currentPendingRoundID, i);
+                    currentPendingRecords.computeIfAbsent(p, k -> record);
+                    record.setPre(p);
                 }
-                currentPendingRecords.computeIfAbsent(
-                    r.player(), k -> new MoonHandRecord(this.currentPendingRoundID));
-                currentPendingRecords
-                    .get(r.player())
-                    .setPlayerHandPreDiscard(codeHandOneHot(r.player()));
               }
-              if (event instanceof GameEvent.DiscardingEnded r) {
-                if (!currentPendingRecords.containsKey(r.player())) {
-                  throw new IllegalStateException("Discarding ended before it began");
+              if (event instanceof GameEvent.DiscardEnded) {
+                for (Player p : game.getPlayers()) {
+                    if (!(p instanceof SmartMCTSPlayer)) continue;
+                    if(!currentPendingRecords.containsKey(p)) continue;
+                    MoonHandRecord record = currentPendingRecords.get(p);
+                    record.setPost(p);
                 }
-                currentPendingRecords
-                    .get(r.player())
-                    .setDiscardedCards(codeDiscardsOneHot(game, r.player()));
               }
               if (event instanceof GameEvent.RoundEnded) {
-                for (Player p : this.currentPendingRecords.keySet()) {
-                  currentPendingRecords
-                      .get(p)
-                      .setSuccessfulMoonAttempt(game.getRuleSet().sumPenalties(p) == 26 ? 1 : 0);
+                for (int i = 0; i < game.getPlayers().length; i++) {
+                    Player p = game.getPlayers()[i];
+                    if (!currentPendingRecords.containsKey(p)) {continue;}
+                    ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 20, true);
+                    check.isMoonWorthy();
+                    double moonSuccessRate = check.getMoonSuccessRate();
+                    double avgPenalties = check.getAvgPenalties();
+                    this.currentPendingRecords.get(p).setOutcome(moonSuccessRate, avgPenalties);
                 }
                 buffer.addAll(currentPendingRecords.values());
                 currentPendingRecords.clear();
@@ -52,24 +56,9 @@ public class GameObserverMoon implements ObserverML {
                 TrainingDataWriter.writeBatch(buffer);
                 buffer.clear();
               }
-            });
-  }
-
-  private int[] codeHandOneHot(Player player) {
-    int[] hand = new int[Card.getFullDeck().size()];
-    for (int j = 0; j < Card.getFullDeck().size(); j++) {
-      hand[j] = player.getHand().contains(Card.getByIndex(j)) ? 1 : 0;
-    }
-    return hand;
-  }
-
-  private int[] codeDiscardsOneHot(Game game, Player player) {
-    int[] discards = new int[Card.getFullDeck().size()];
-    Set<Card> discardsPlayer =
-        new HashSet<>(game.getCardTracker().getDiscardedCards().get(player.getID()));
-    for (int j = 0; j < Card.getFullDeck().size(); j++) {
-      discards[j] = discardsPlayer.contains(Card.getByIndex(j)) ? 1 : 0;
-    }
-    return discards;
+            },
+                err -> err.printStackTrace()
+        )
+    ;
   }
 }

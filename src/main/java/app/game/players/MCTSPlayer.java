@@ -22,6 +22,7 @@ public class MCTSPlayer extends Player {
     return evaluation;
   }
 
+
   @Override
   public Card playTurn(Game game) {
     threadDelay(game);

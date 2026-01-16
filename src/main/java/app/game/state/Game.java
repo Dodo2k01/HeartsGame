@@ -293,11 +293,15 @@ public class Game implements Cloneable {
             this.trickNumber));
   }
 
-  public void playRound(){playRound(false);}
+
+
+  public void playRound(){
+    playRound(true, true);
+  }
 
   /** Plays a round of hearts. */
-  public void playRound(boolean skipDeckDistribution) {
-    if (!skipDeckDistribution) {
+  public void playRound(boolean distributeDeck, boolean performDiscarding) {
+    if (distributeDeck) {
       resetForNewRound();
     }
     else {
@@ -305,7 +309,9 @@ public class Game implements Cloneable {
       this.heartsBroken = false;
       this.cardTracker.resetBeforeRound(this.players);
     }
-    performDiscardPhase();
+    if(performDiscarding) {
+      performDiscardPhase();
+    }
     emitEvent(new GameEvent.RoundStarted(this.roundNumber));
     while (!this.stop) {
       this.playTrick();

@@ -105,7 +105,7 @@ public class ISMCTS {
   }
 
   private Node runISMCTS(Game game, Player rootPlayer) throws CloneNotSupportedException {
-    Determinize d = new Determinize(game, rootPlayer);
+    Determinize d = new Determinize(game, rootPlayer, "ISMCTS");
     Node root = new Node(null, null, null);
 
     for (int i = 0; i < this.iterMax; i++) {

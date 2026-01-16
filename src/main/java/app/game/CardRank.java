@@ -1,5 +1,9 @@
 package app.game;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public enum CardRank {
   ACE("Ace"),
   TWO("Two"),
@@ -16,6 +20,8 @@ public enum CardRank {
   KING("King");
 
   private String name;
+
+  private static List<CardRank> orderedAKQ = null;
 
   /**
    * Initializes the card rank with a name.
@@ -57,5 +63,17 @@ public enum CardRank {
           "Value must be in [1, 13]. Note that 11, 12, and 13 are jack, queen, and king respectively.");
     }
     return CardRank.values()[value - 1];
+  }
+
+  public static List<CardRank> getCardRanksFromAceTo2() {
+    if (orderedAKQ == null) {
+      List<CardRank> list = new ArrayList<>(CardRank.values().length);
+      list.add(CardRank.ACE);                       // ace first
+      for (int i = CardRank.values().length - 1; i >= 1; i--) {
+        list.add(CardRank.values()[i]);           // then king,...,2
+      }
+      orderedAKQ = Collections.unmodifiableList(list);
+    }
+    return orderedAKQ;
   }
 }

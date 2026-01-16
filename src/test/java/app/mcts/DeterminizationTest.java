@@ -1,14 +1,15 @@
-package DominikGameTests;
+package app.mcts;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import app.game.Card;
 import app.game.CardSuit;
 import app.game.CardTracker;
-import app.mcts.Determinize;
 import app.game.state.GameSimulation;
 import app.game.players.Player;
 import java.util.*;
+
+import app.game.state.GameStateBuilder;
 import org.junit.jupiter.api.Test;
 
 class DeterminizationTest {
@@ -18,7 +19,7 @@ class DeterminizationTest {
     List<GameSimulation> states = buildGameStates();
     for (var s : states) {
       Player player = s.getPlayers()[0];
-      Determinize d = new Determinize(s, player);
+      Determinize d = new Determinize(s, player, "TEST");
       var determinized = d.determinize();
       var originalHand = player.getHand();
       var determinizedHand = determinized.getPlayers()[0].getHand();
@@ -31,7 +32,7 @@ class DeterminizationTest {
     List<GameSimulation> states = buildGameStates();
     for (var s : states) {
       Player player = s.getPlayers()[0];
-      Determinize d = new Determinize(s, player);
+      Determinize d = new Determinize(s, player, "TEST");
       GameSimulation determinized = d.determinize();
       CardTracker cardTracker = s.getCardTracker();
       Map<Integer, Set<CardSuit>> voidSuits = cardTracker.getVoidSuits();
@@ -51,7 +52,7 @@ class DeterminizationTest {
     List<GameSimulation> states = buildGameStates();
     for (var s : states) {
       Player player = s.getPlayers()[0];
-      Determinize d = new Determinize(s, player);
+      Determinize d = new Determinize(s, player, "TEST");
       GameSimulation determinized = d.determinize();
       CardTracker cardTracker = s.getCardTracker();
       // Store all played cards from the game state
@@ -69,7 +70,7 @@ class DeterminizationTest {
     List<GameSimulation> states = buildGameStates();
     for (var s : states) {
       Player player = s.getPlayers()[0];
-      Determinize d = new Determinize(s, player);
+      Determinize d = new Determinize(s, player, "TEST");
       GameSimulation determinized = d.determinize();
       for (Player p1 : determinized.getPlayers()) {
         var hand1 = p1.getHand();
@@ -96,8 +97,8 @@ class DeterminizationTest {
     for (int i = 0; i < n; i++) {
       var state1 = states.get(i);
       var state2 = states2.get(i);
-      Determinize d1 = new Determinize(state1, state1.getPlayers()[0]);
-      Determinize d2 = new Determinize(state2, state2.getPlayers()[0]);
+      Determinize d1 = new Determinize(state1, state1.getPlayers()[0], "TEST");
+      Determinize d2 = new Determinize(state2, state2.getPlayers()[0], "TEST");
       if (!d1.randomnessPossible()) continue;
       int iter = 0;
       boolean same = true;

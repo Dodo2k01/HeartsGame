@@ -1,7 +1,5 @@
-package DominikGameTests;
+package app.game.state;
 
-import app.game.state.Game;
-import app.game.state.GameSimulation;
 import app.game.players.RandomPlayer;
 import app.game.players.Player;
 

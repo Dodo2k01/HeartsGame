@@ -3,6 +3,8 @@ package app.DataCollection.GameTestBed;
 import app.game.players.MCTSPlayer;
 import app.game.players.RuleBasedPlayer;
 import app.mcts.ISMCTS;
+import app.mcts.SmartMCTSPlayer;
+
 import java.util.Arrays;
 
 /**
@@ -16,13 +18,13 @@ public class GameTestMain {
     SimulationConfig config1 =
         new SimulationConfig(
             Arrays.asList(
-                () -> new RuleBasedPlayer(0.1),
-                () -> new RuleBasedPlayer(0.1),
-                () -> new RuleBasedPlayer(0.1),
-                () -> new MCTSPlayer(new ISMCTS(40, 1.4))));
+                () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8)),
+                () -> new SmartMCTSPlayer(new ISMCTS(5000, 1.4, 8)),
+                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8)),
+                () -> new MCTSPlayer(new ISMCTS(5000, 1.4, 8))));
 
     // Run 10 games
-    SimulationRunner.runSimulations(config1, 100, true, true);
+    SimulationRunner.runSimulations(config1, 200, true, true);
 
     // // Example 2:
     // SimulationConfig config2 =

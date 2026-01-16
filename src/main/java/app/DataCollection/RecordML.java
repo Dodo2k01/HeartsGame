@@ -2,7 +2,16 @@ package app.DataCollection;
 
 public abstract class RecordML {
 
-  protected abstract String getFileName();
+  private final String recordID;
+
+    protected RecordML(String recordID) {
+        this.recordID = recordID;
+    }
+    protected abstract String getFileName();
+
+    protected String getRecordID() {
+      return recordID;
+    }
 
   protected abstract String getCSVHeader();
 

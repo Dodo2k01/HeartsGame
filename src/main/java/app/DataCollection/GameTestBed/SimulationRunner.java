@@ -12,6 +12,8 @@ import java.util.*;
 /** Runner for game simulations with configurable player setups. */
 public class SimulationRunner {
 
+  private static Random rng = new Random(42);
+
   /**
    * Runs a series of game simulations with the given configuration.
    *
@@ -43,10 +45,19 @@ public class SimulationRunner {
     for (int gameIndex = 0; gameIndex < numGames; gameIndex++) {
       System.out.println("Starting Game #" + (gameIndex + 1));
 
+      List<Integer> order = new ArrayList<>();
+      for (int i = 0; i < numPlayers; i++) order.add(i);
+      Collections.shuffle(order, rng);
+
+      Player[] seated = new Player[numPlayers];
+      for (int i = 0; i < numPlayers; i++) {
+        seated[i] = players[order.get(i)];
+      }
+
       LocalDateTime startTime = LocalDateTime.now();
 
       // Create game simulation
-      GameSimulation gs = new GameSimulation(players);
+      GameSimulation gs = new GameSimulation(seated);
 
       // Attach observer for data collection
       ObserverML observer = new GameObserverMoon();
