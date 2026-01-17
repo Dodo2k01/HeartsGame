@@ -166,9 +166,14 @@ public class Determinize {
     if (distributeCards(0)) {
       Player[] players = this.game.getPlayers();
       for (int i = 0; i < players.length; i++) {
-        if (i == this.myIdx) continue;
-        players[i] = playerFactory.createPlayer(players[i]);
-        players[i].setHandFromMask(this.assignmentCardsMask[i]);
+        if (i == this.myIdx) {
+          PlayerFactory me = () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8));
+          players[i] = me.createPlayer(players[i]);
+        }
+        else{
+          players[i] = playerFactory.createPlayer(players[i]);
+          players[i].setHandFromMask(this.assignmentCardsMask[i]);
+        }
       }
       return this.game;
     } else throw new IllegalStateException("Could not distribute cards! Impossible state.");

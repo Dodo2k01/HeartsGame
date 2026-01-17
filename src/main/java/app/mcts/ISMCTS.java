@@ -65,14 +65,14 @@ public class ISMCTS {
     for (int i = 0; i < threadCount; i++) {
       final int idx = i;
       threads[i] =
-          new Thread(
-              () -> {
-                try {
-                  results[idx] = runISMCTS(game, rootPlayer);
-                } catch (Exception e) {
-                  e.printStackTrace();
-                }
-              });
+              new Thread(
+                      () -> {
+                        try {
+                          results[idx] = runISMCTS(game, rootPlayer);
+                        } catch (Exception e) {
+                          e.printStackTrace();
+                        }
+                      });
       threads[i].start();
     }
 
@@ -97,12 +97,19 @@ public class ISMCTS {
         cardVisits.merge(child.getMove(), score, Double::sum);
       }
     }
-
-    return cardVisits.entrySet().stream()
-        .max(Map.Entry.comparingByValue())
-        .orElseThrow(() -> new IllegalStateException("No moves found!"))
-        .getKey();
+    double max = Integer.MIN_VALUE;
+    Card best = null;
+    for (Map.Entry<Card, Double> entry : cardVisits.entrySet()) {
+      double val = entry.getValue();
+      if (val > max) {
+        max = val;
+        best = entry.getKey();
+      }
+    }
+    if (best == null) {throw new IllegalStateException("No moves found!");}
+    return best;
   }
+
 
   private Node runISMCTS(Game game, Player rootPlayer) throws CloneNotSupportedException {
     Determinize d = new Determinize(game, rootPlayer, "ISMCTS");

@@ -1,6 +1,8 @@
 package app.DataCollection.GameTestBed;
 
 import app.game.players.MCTSPlayer;
+import app.game.players.RandomPlayer;
+import app.game.players.SimplePlayer;
 import app.mcts.ISMCTS;
 import app.mcts.SmartMCTSPlayer;
 import java.util.Arrays;
@@ -16,13 +18,13 @@ public class GameTestMain {
     SimulationConfig config1 =
         new SimulationConfig(
             Arrays.asList(
-                () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8)),
-                () -> new SmartMCTSPlayer(new ISMCTS(5000, 1.4, 8)),
-                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8)),
-                () -> new MCTSPlayer(new ISMCTS(5000, 1.4, 8))));
+                () -> new RandomPlayer(),
+                () -> new SimplePlayer(),
+                () -> new SimplePlayer(),
+                () -> new SimplePlayer()));
 
     // Run 10 games
-    SimulationRunner.runSimulations(config1, 200, true, true);
+    SimulationRunner.runSimulations(config1, 10, true, true);
 
     // // Example 2:
     // SimulationConfig config2 =

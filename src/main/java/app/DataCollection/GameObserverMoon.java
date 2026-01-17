@@ -2,6 +2,7 @@ package app.DataCollection;
 
 import app.game.GameEvent;
 import app.game.players.Player;
+import app.game.players.RandomPlayer;
 import app.game.state.Game;
 import app.game.state.GameSimulation;
 import app.mcts.SmartMCTSPlayer;
@@ -23,7 +24,7 @@ public class GameObserverMoon implements ObserverML {
                 savedGame = new GameSimulation(game);
                 for (int i = 0; i < game.getPlayers().length; i++) {
                   Player p = game.getPlayers()[i];
-                  if (!(p instanceof SmartMCTSPlayer)) continue;
+                  if (!(p instanceof RandomPlayer)) continue;
                   var record = new MoonHandRecord(currentPendingRoundID, i);
                   currentPendingRecords.computeIfAbsent(p, k -> record);
                   record.setPre(p);
@@ -31,7 +32,7 @@ public class GameObserverMoon implements ObserverML {
               }
               if (event instanceof GameEvent.DiscardEnded) {
                 for (Player p : game.getPlayers()) {
-                  if (!(p instanceof SmartMCTSPlayer)) continue;
+                  if (!(p instanceof RandomPlayer)) continue;
                   if (!currentPendingRecords.containsKey(p)) continue;
                   MoonHandRecord record = currentPendingRecords.get(p);
                   record.setPost(p);
@@ -43,7 +44,7 @@ public class GameObserverMoon implements ObserverML {
                   if (!currentPendingRecords.containsKey(p)) {
                     continue;
                   }
-                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 20, true);
+                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 25, true);
                   check.isMoonWorthy();
                   double moonSuccessRate = check.getMoonSuccessRate();
                   double avgPenalties = check.getAvgPenalties();

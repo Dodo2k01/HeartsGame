@@ -6,7 +6,7 @@ import app.game.players.Player;
 import java.util.*;
 
 public class MoonHandRecord extends RecordML {
-  private static final String FILE_NAME = "data/moon_hand_record_training.csv";
+  private static final String FILE_NAME = "data/moon_hand_record_training_corrected.csv";
 
   private final String roundID;
   private final int playerIdx;

@@ -8,7 +8,7 @@ import app.game.state.Game;
 import java.util.*;
 
 public class MoveRecord extends RecordML {
-  private static final String FILE_NAME = "data/moves_record_training.csv";
+  private static final String FILE_NAME = "data/moves_record_training_corrected.csv";
 
   /*
   In the whole class I use convention [Me, Left, Across, Right]. "Me" is the current player!

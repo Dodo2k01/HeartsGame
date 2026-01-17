@@ -25,6 +25,9 @@ public class SmartMCTSPlayer extends MCTSPlayer {
 
     boolean moonShotLikely = true;
     if (game.isDiscardPhase()) {
+      if(this.getHand().isEmpty()){
+        throw new IllegalStateException("Hand is empty for the Smart MCTS player");
+      }
       return getMoonShootDiscards(this.getHand());
     }
     // TODO estimate the probability of a moon shot and include it in the calculations.
