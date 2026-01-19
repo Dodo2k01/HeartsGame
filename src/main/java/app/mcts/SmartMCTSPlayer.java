@@ -1,17 +1,17 @@
 package app.mcts;
 
+import app.DataCollection.ProbabilityRunner;
 import app.game.Card;
 import app.game.CardRank;
 import app.game.CardSuit;
 import app.game.players.MCTSPlayer;
 import app.game.players.Player;
 import app.game.state.Game;
+import app.game.state.GameSimulation;
 import app.mcts.strategies.reward.MoonRewardStrategy;
 import app.mcts.strategies.reward.StandardRewardStrategy;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class SmartMCTSPlayer extends MCTSPlayer {
 
@@ -23,9 +23,10 @@ public class SmartMCTSPlayer extends MCTSPlayer {
   public Card playTurn(Game game) {
     boolean moonShotStillPossible = isMoonShotPossible(game);
 
-    boolean moonShotLikely = true;
-    if (game.isDiscardPhase()) {
-      if(this.getHand().isEmpty()){
+    boolean moonShotLikely = evaluateMoon(game);
+
+    if (game.isDiscardPhase() && moonShotStillPossible && moonShotLikely) {
+      if (this.getHand().isEmpty()) {
         throw new IllegalStateException("Hand is empty for the Smart MCTS player");
       }
       return getMoonShootDiscards(this.getHand());
@@ -93,5 +94,12 @@ public class SmartMCTSPlayer extends MCTSPlayer {
       }
     }
     return best;
+  }
+
+  private int getMyIdx(Game game){
+    for (int i = 0; i<game.getPlayers().length; i++){
+      if (game.getPlayers()[i].equals(this)) return i;
+    }
+    return -1;
   }
 }

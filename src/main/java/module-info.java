@@ -6,6 +6,8 @@ module app {
   requires io.reactivex.rxjava3;
   requires jdk.jshell;
   requires smile.base;
+  requires smile.core;
+  requires org.apache.commons.csv;
 
   opens app to
       javafx.fxml;

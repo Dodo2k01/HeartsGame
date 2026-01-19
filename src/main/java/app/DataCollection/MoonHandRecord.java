@@ -54,6 +54,12 @@ public class MoonHandRecord extends RecordML {
     this.successfulMoonAttempt = moonSuccessRate;
     this.avgPenalties = avgPenalties;
   }
+  public double getSuccessfulMoonAttempt() {
+    return successfulMoonAttempt;
+  }
+  public double getAvgPenalties() {
+    return avgPenalties;
+  }
 
   protected void setPre(Player p) {
     var hand = p.getHand();

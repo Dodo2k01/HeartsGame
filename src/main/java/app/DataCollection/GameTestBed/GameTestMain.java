@@ -1,10 +1,7 @@
 package app.DataCollection.GameTestBed;
 
-import app.game.players.MCTSPlayer;
 import app.game.players.RandomPlayer;
 import app.game.players.SimplePlayer;
-import app.mcts.ISMCTS;
-import app.mcts.SmartMCTSPlayer;
 import java.util.Arrays;
 
 /**
@@ -24,7 +21,7 @@ public class GameTestMain {
                 () -> new SimplePlayer()));
 
     // Run 10 games
-    SimulationRunner.runSimulations(config1, 10, true, true);
+    SimulationRunner.runSimulations(config1, 100, true, true);
 
     // // Example 2:
     // SimulationConfig config2 =

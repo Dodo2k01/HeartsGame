@@ -169,8 +169,7 @@ public class Determinize {
         if (i == this.myIdx) {
           PlayerFactory me = () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8));
           players[i] = me.createPlayer(players[i]);
-        }
-        else{
+        } else {
           players[i] = playerFactory.createPlayer(players[i]);
           players[i].setHandFromMask(this.assignmentCardsMask[i]);
         }
