@@ -34,17 +34,20 @@ public class GameSimulation extends Game {
     super(players);
   }
 
-  //    /**
-  //     * Does nothing. Simulation should not emit game events.
-  //     *
-  //     * @param event game event for the GUI
-  //     */
-  //    @Override
-  //    protected void emitEvent(GameEvent event) {}
 
   @Override
   public GameSimulation clone() throws CloneNotSupportedException {
     return (GameSimulation) super.clone();
+  }
+
+  public void finishRound(){
+    while (this.pile.size()<this.players.length){
+      playCard(this.getCurrentPlayerToMove());
+      if(this.pile.size() == this.players.length){
+        determineTrickWinner(this.pile.getFirst().getSuit());
+      }
+    }
+    playRound(false, false);
   }
 
   /**
