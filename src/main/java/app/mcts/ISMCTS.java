@@ -147,6 +147,24 @@ public class ISMCTS {
       // Simulate randomly the beginning from the last known state
       while (Arrays.stream(state.getPlayers()).anyMatch(p -> !p.getHand().isEmpty())) {
         var legalMoves = state.getRuleSet().getLegalMoves(state, currentPlayer);
+        if (state.getRuleSet().getLegalMoves(state, currentPlayer).isEmpty()) {
+          System.out.println(currentPlayer);
+          System.out.println(state.getTrickNumber());
+          System.out.println("Pile = " + state.getPile() + "\nsize = " + state.getPile().size());
+          System.out.println("First player offset = " + state.getFirstPlayerOffset());
+          int idx = (state.getFirstPlayerOffset()+state.getPile().size())%state.getPlayers().length;
+          System.out.println("Player with idx " + idx + " should be moving");
+          int correct = -1;
+          for (int j = 0; j < state.getPlayers().length; j++) {
+            if (state.getPlayers()[j].hasCard(Card.get(CardSuit.CLUBS, CardRank.TWO))) {
+              correct = j;
+            }
+          }
+          int mov = (correct + state.getPile().size()) % state.getPlayers().length;
+          System.out.println("Correct first player idx " + state.getPlayers()[correct]);
+          System.out.println("Correct current player idx" + mov);
+          System.out.println("Legal moves is empty");
+        }
         var chosenCard = rolloutStrategy.pickCard(state, currentPlayer, legalMoves);
         state.playCard(currentPlayer, chosenCard);
         currentPlayer = state.getCurrentPlayerToMove();

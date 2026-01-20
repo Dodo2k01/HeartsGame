@@ -1,8 +1,7 @@
 package app.mcts;
 
-import app.game.Card;
-import app.game.CardSuit;
-import app.game.PlayerFactory;
+import app.DataCollection.ProbabilityRunner;
+import app.game.*;
 import app.game.players.Player;
 import app.game.state.Game;
 import app.game.state.GameDataHolder;
@@ -45,6 +44,9 @@ public class Determinize {
       knownCardMaskTmp |= mask;
     }
     knownCardMaskTmp |= this.gameData.playerHandMasks()[idx];
+    if(state.isDiscardPhase()) {
+      knownCardMaskTmp |= this.gameData.discardedCardsMasks()[idx];
+    }
     long fullDeckMask = (1L << 52) - 1;
     this.remainingCardsMask = fullDeckMask & ~knownCardMaskTmp;
     this.assignmentCardsMask = new long[state.getPlayers().length];
@@ -68,6 +70,18 @@ public class Determinize {
         }
       }
     }
+    Card twoOfClubs = Card.get(CardSuit.CLUBS, CardRank.TWO);
+    long twoOfClubsMask = 1L << twoOfClubs.toIndex();
+    int firstPlayer = state.getFirstPlayerOffset();
+    if (state.getTrickNumber() == 0 && state.getPile().isEmpty()
+           && (this.remainingCardsMask & twoOfClubsMask) != 0) {
+      for (int i = 0; i < n; i++) {
+        if (i == idx) continue; // Skip self
+        if (i != firstPlayer) {
+          domainCardMaskTmp[i] &= ~twoOfClubsMask; // Remove 2C from this player's domain
+          }
+      }
+    }
     int slots = 0;
     this.domainCardMask = domainCardMaskTmp;
     this.targetHandCounts = new int[state.getPlayers().length];
@@ -75,16 +89,15 @@ public class Determinize {
     for (int i = 0; i < hands.length; i++) {
       if (i == idx) continue;
       int count = Long.bitCount(hands[i]);
-      this.targetHandCounts[i] = count;
-      slots += count;
+      int discardCount = 0;
+      if (state.isDiscardPhase()){
+        discardCount = Long.bitCount(this.gameData.discardedCardsMasks()[i]);
+      }
+      int target = count + discardCount;
+      this.targetHandCounts[i] = target;
+      slots += target;
     }
     if (slots != Long.bitCount(this.remainingCardsMask)) {
-      System.out.println(tag + " mismatch between slots and remaining cards");
-      //      for (Player p : state.getPlayers()) {
-      //        System.out.println("Hands Sizes: " + p.getHand().size());
-      //      }
-      //      System.out.println("Remaining Cards Mask: " + remainingCardsMask);
-      //      System.out.println("Remaining Cards# = " + slots);
       throw new IllegalStateException(
           "The number of cards to be distributed and the targets don't match!");
     }
@@ -155,6 +168,10 @@ public class Determinize {
         if (i == this.myIdx) continue;
         players[i].setHandFromMask(this.assignmentCardsMask[i]);
       }
+      // Fix firstPlayerOffset to whoever actually has 2C
+      if (this.game.getTrickNumber() == 0 && this.game.getPile().isEmpty()) {
+        this.game.findPlayerWith2ofC();
+      }
       return this.game;
     } else throw new IllegalStateException("Could not distribute cards! Impossible state.");
   }
@@ -167,11 +184,29 @@ public class Determinize {
       Player[] players = this.game.getPlayers();
       for (int i = 0; i < players.length; i++) {
         if (i == this.myIdx) {
-          PlayerFactory me = () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8));
+          PlayerFactory me = ProbabilityRunner.MoonShootingPlayer::new;
           players[i] = me.createPlayer(players[i]);
+          players[i].setHandFromMask(this.gameData.playerHandMasks()[i]);
         } else {
           players[i] = playerFactory.createPlayer(players[i]);
           players[i].setHandFromMask(this.assignmentCardsMask[i]);
+        }
+      }
+      // Fix firstPlayerOffset to whoever actually has 2C
+      if (this.game.getTrickNumber() == 0 && this.game.getPile().isEmpty()) {
+        this.game.findPlayerWith2ofC();
+      }
+      if(this.tag.equals("PROB")){
+        try{
+          System.out.println("Printing game state AFTER determinization");
+          GameSimulation sim = new GameSimulation(this.game);
+          System.out.println(sim);
+          sim.restoreState(this.gameData);
+          System.out.println("Printing game state BEFORE determinization");
+          System.out.println(sim);
+        }
+        catch (Exception e){
+          e.printStackTrace();
         }
       }
       return this.game;

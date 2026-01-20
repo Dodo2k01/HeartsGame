@@ -119,6 +119,7 @@ public class Game implements Cloneable {
     return this.firstPlayerOffset;
   }
 
+
   /**
    * Gets whether the hearts have been broken.
    *
@@ -207,7 +208,7 @@ public class Game implements Cloneable {
   /** Plays a trick of hearts. */
   public void playTrick() {
     this.pile.clear();
-    if (this.trickNumber == 0) findPlayerWith2ofC();
+    if (this.trickNumber == 0 && getPile().isEmpty()) findPlayerWith2ofC();
 
     emitEvent(
         new GameEvent.TrickStarted(this.roundNumber, this.trickNumber, this.firstPlayerOffset));
@@ -294,20 +295,25 @@ public class Game implements Cloneable {
   }
 
   public void playRound() {
-    playRound(true, true);
+    playRound(true, true, false);
   }
 
   /** Plays a round of hearts. */
-  public void playRound(boolean distributeDeck, boolean performDiscarding) {
-    if (distributeDeck) {
-      resetForNewRound();
-    } else {
-      this.trickNumber = 0;
-      this.heartsBroken = false;
-      this.cardTracker.resetBeforeRound(this.players);
+  public void playRound(boolean distributeDeck, boolean performDiscarding, boolean middleRound) {
+    if (this.pile.size() < this.players.length && !pile.isEmpty()) {
+      finishTrick();
     }
-    if (performDiscarding) {
-      performDiscardPhase();
+    if(!middleRound){
+      if (distributeDeck) {
+        resetForNewRound();
+      } else {
+        this.trickNumber = 0;
+        this.heartsBroken = false;
+        this.cardTracker.resetBeforeRound(this.players);
+      }
+      if (performDiscarding) {
+        performDiscardPhase();
+      }
     }
     emitEvent(new GameEvent.RoundStarted(this.roundNumber));
     while (!this.stop) {
@@ -318,6 +324,14 @@ public class Game implements Cloneable {
       this.trickNumber++;
     }
     emitEvent(new GameEvent.RoundEnded(this.roundNumber));
+  }
+
+  public void finishTrick(){
+    while (this.pile.size()<this.players.length){
+      Player player = getCurrentPlayerToMove();
+      playCard(player);
+    }
+    determineTrickWinner(this.pile.getFirst().getSuit());
   }
 
   public void resetForNewRound() {
@@ -448,16 +462,19 @@ public class Game implements Cloneable {
   public String toString() {
     StringBuilder str = new StringBuilder();
     for (Player player : this.players) {
-      str.append(player.toString()).append(" ");
-      str.append(player.getID()).append(" ");
-      str.append(player.getScore()).append(" ");
+      str.append(player.toString()).append("\n ");
+//      str.append(player.getID()).append("\n ");
+//      str.append(player.getScore()).append("\n ");
       str.append(player.getHand()).append("\n");
     }
-    str.append("\n");
-    str.append("Round num: ").append(this.roundNumber).append("\n");
+//    str.append("\n");
+//    str.append("Round num: ").append(this.roundNumber).append("\n");
     str.append("Trick num: ").append(this.trickNumber).append("\n");
     str.append("Pile: ").append(this.pile).append("\n");
     str.append(this.cardTracker.toString()).append("\n");
+    str.append("First player offset: " + this.firstPlayerOffset).append("\n");
+    str.append("Current player to move: ").append(players[(this.firstPlayerOffset + this.pile.size()) % this.players.length]).append("\n");
+    str.append("Legal moves for current player: " + ruleSet.getLegalMoves(this, players[(this.firstPlayerOffset + this.pile.size()) % this.players.length])).append("\n");
     return str.toString();
   }
 

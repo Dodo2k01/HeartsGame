@@ -68,12 +68,12 @@ public class GameSimulation extends Game {
     this.ismcts = ismcts;
   }
 
-  @Override
-  protected void updateCardTracker(Player player, Card card) {
-    if (!this.ismcts) {
-      super.updateCardTracker(player, card);
-    }
-  }
+//  @Override
+//  protected void updateCardTracker(Player player, Card card) {
+//    if (!this.ismcts) {
+//      super.updateCardTracker(player, card);
+//    }
+//  }
 
   /**
    * Progresses the game by one card. It should only be used until the end of a round. Otherwise, it

@@ -9,6 +9,7 @@ import app.game.players.PlayerType;
 import app.game.players.UIPlayer;
 import app.game.state.Game;
 import app.mcts.ISMCTS;
+import app.mcts.SmartMCTSPlayer;
 import app.utils.Ellipse;
 import app.utils.TweenService;
 import java.util.*;
@@ -59,7 +60,7 @@ public class Playfield {
     Player[] players = new Player[numHumans + numAI];
     for (int i = 0; i < numHumans + numAI; i++) {
       players[i] =
-          i < numHumans ? new UIPlayer(cardViews) : new MCTSPlayer(new ISMCTS(2000, 1.4, 8));
+          i < numHumans ? new UIPlayer(cardViews) : new SmartMCTSPlayer(new ISMCTS(2000, 1.4, 8), 0.4);
     }
     this.game = new Game(players);
     initScoreboard();

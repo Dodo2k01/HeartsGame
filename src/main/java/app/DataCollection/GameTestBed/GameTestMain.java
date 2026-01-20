@@ -21,7 +21,7 @@ public class GameTestMain {
                 () -> new SimplePlayer()));
 
     // Run 10 games
-    SimulationRunner.runSimulations(config1, 100, true, true);
+    SimulationRunner.runSimulations(config1, 10000, true, true);
 
     // // Example 2:
     // SimulationConfig config2 =

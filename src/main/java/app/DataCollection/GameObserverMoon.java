@@ -51,10 +51,10 @@ public class GameObserverMoon implements ObserverML {
                   if (!currentPendingRecords.containsKey(p)) {
                     continue;
                   }
-                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 25, true);
-                  check.isMoonWorthy();
-                  double moonSuccessRate = check.getMoonSuccessRate();
-                  double avgPenalties = check.getAvgPenalties();
+                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 25);
+                  var result = check.isMoonWorthy();
+                  double moonSuccessRate = result.getMoonSuccessRate();
+                  double avgPenalties = result.getAvgPenalties();
                   this.currentPendingRecords.get(p).setOutcome(moonSuccessRate, avgPenalties);
                 }
                 if(!stopRecursion) {
@@ -85,7 +85,7 @@ public class GameObserverMoon implements ObserverML {
                 i = j;
             }
         }
-        ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 25, true);
+        ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 25);
         if (e.getValue().getSuccessfulMoonAttempt() < 0.4) {
             check.simulateMoreSimilarHands(5);
         }

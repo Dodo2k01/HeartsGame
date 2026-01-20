@@ -199,7 +199,7 @@ public class RuleBasedLogic {
     return dangerThreshold;
   }
 
-  public static Card chooseDiscardRuleBased(Player playerToMove) {
+  public static Card chooseStandardDiscardRuleBased(Player playerToMove) {
     if (playerToMove.getHand().isEmpty()) {
       throw new IllegalStateException("Cannot choose discard card based on empty hand!");
     }
@@ -241,5 +241,49 @@ public class RuleBasedLogic {
     }
     // If no card to discard return null -> means there was some bug
     return null;
+  }
+
+  public static Card chooseMoonDiscardRuleBased(Player playerToMove) {
+    if (playerToMove.getHand().isEmpty()) {
+      throw new IllegalStateException("Cannot choose discard card based on empty hand!");
+    }
+    var hand = playerToMove.getHand();
+    // Find longest non-heart suit
+    // Keep the suit to run the table
+    Map<CardSuit, Integer> counts = app.game.Utils.suitCounts(hand);
+    CardSuit runSuit = null;
+    int maxLen = -1;
+    for (CardSuit s : CardSuit.values()) {
+      if (s == CardSuit.HEARTS) continue;
+      if (counts.getOrDefault(s, 0) > maxLen) {
+        maxLen = counts.getOrDefault(s, 0);
+        runSuit = s;
+      }
+    }
+    Card best = null;
+    int bestScore = Integer.MIN_VALUE;
+
+    for (Card c : hand) {
+      int score = 0;
+
+      if (c.getSuit() == CardSuit.HEARTS) score -= 100;
+      if (c.getSuit() == CardSuit.SPADES && c.getRank() == CardRank.QUEEN) score -= 200;
+
+      if (c.getRank() == CardRank.ACE || c.getRank() == CardRank.KING) score -= 50;
+      if (c.getRank() == CardRank.QUEEN) score -= 15;
+
+      if (c.getSuit() == runSuit) score -= 20;
+
+      if (c.getSuit() != CardSuit.HEARTS && c.getSuit() != runSuit) {
+        int val = (c.getRank() == CardRank.ACE) ? 14 : c.getRank().getValue();
+        score += (15 - val);
+      }
+
+      if (best == null || score > bestScore) {
+        best = c;
+        bestScore = score;
+      }
+    }
+    return best;
   }
 }
