@@ -1,6 +1,5 @@
 package app.game.players;
 
-import static app.game.RuleBasedLogic.chooseDiscardRuleBased;
 import static app.game.RuleBasedLogic.pickCard;
 
 import app.game.*;
@@ -28,7 +27,7 @@ public class RuleBasedPlayer extends Player {
   @Override
   public Card playTurn(Game game) {
     threadDelay(game);
-    if (game.isDiscardPhase()) return chooseDiscardRuleBased(this);
+    if (game.isDiscardPhase()) return RuleBasedLogic.chooseStandardDiscardRuleBased(this);
     else {
       return pickCard(game, this, game.getRuleSet().getLegalMoves(game, this));
     }

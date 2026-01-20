@@ -34,20 +34,26 @@ public class GameSimulation extends Game {
     super(players);
   }
 
-
   @Override
   public GameSimulation clone() throws CloneNotSupportedException {
     return (GameSimulation) super.clone();
   }
 
-  public void finishRound(){
-    while (this.pile.size()<this.players.length){
-      playCard(this.getCurrentPlayerToMove());
-      if(this.pile.size() == this.players.length){
-        determineTrickWinner(this.pile.getFirst().getSuit());
+  public void finishRound() {
+    if (this.trickNumber == 0 && this.pile.isEmpty()) findPlayerWith2ofC();
+    if (!this.pile.isEmpty()) {
+      while (this.pile.size() < this.players.length) {
+        playCard(getCurrentPlayerToMove());
+        if (this.pile.size() == this.players.length) {
+          determineTrickWinner(this.pile.getFirst().getSuit());
+        }
+      }
+      while (!this.stop) {
+        playTrick();
+        if (this.players[0].getHand().isEmpty()) break;
+        this.trickNumber++;
       }
     }
-    playRound(false, false);
   }
 
   /**

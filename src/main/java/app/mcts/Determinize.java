@@ -1,5 +1,6 @@
 package app.mcts;
 
+import app.DataCollection.ProbabilityRunner;
 import app.game.Card;
 import app.game.CardSuit;
 import app.game.PlayerFactory;
@@ -35,16 +36,17 @@ public class Determinize {
     } else this.myIdx = idx;
     int n = state.getPlayers().length;
     this.game = new GameSimulation(state);
+
+    // Setting for simulation
     this.game.setIsmcts(true);
-    if (tag.equals("PROB")) this.game.setIsmcts(false);
     this.gameData = this.game.saveState();
     this.player = player;
     long knownCardMaskTmp = 0L;
-    //        knownCardMaskTmp |= this.gameData.playedCol()[idx];
     for (long mask : this.gameData.playedCardsMask()) {
       knownCardMaskTmp |= mask;
     }
     knownCardMaskTmp |= this.gameData.playerHandMasks()[idx];
+
     long fullDeckMask = (1L << 52) - 1;
     this.remainingCardsMask = fullDeckMask & ~knownCardMaskTmp;
     this.assignmentCardsMask = new long[state.getPlayers().length];
@@ -71,20 +73,26 @@ public class Determinize {
     int slots = 0;
     this.domainCardMask = domainCardMaskTmp;
     this.targetHandCounts = new int[state.getPlayers().length];
-    long[] hands = this.gameData.playerHandMasks();
-    for (int i = 0; i < hands.length; i++) {
-      if (i == idx) continue;
-      int count = Long.bitCount(hands[i]);
-      this.targetHandCounts[i] = count;
-      slots += count;
+    if (state.isDiscardPhase()) {
+      Arrays.fill(targetHandCounts, 13);
+      this.targetHandCounts[idx] = 0;
+      slots = 39;
+    } else {
+      long[] hands = this.gameData.playerHandMasks();
+      for (int i = 0; i < hands.length; i++) {
+        if (i == idx) continue;
+        int count = Long.bitCount(hands[i]);
+        int discardCount = 0;
+        if (state.isDiscardPhase()) {
+          discardCount = Long.bitCount(this.gameData.discardedCardsMasks()[i]);
+        }
+        int target = count + discardCount;
+        this.targetHandCounts[i] = target;
+        slots += target;
+      }
     }
     if (slots != Long.bitCount(this.remainingCardsMask)) {
       System.out.println(tag + " mismatch between slots and remaining cards");
-      //      for (Player p : state.getPlayers()) {
-      //        System.out.println("Hands Sizes: " + p.getHand().size());
-      //      }
-      //      System.out.println("Remaining Cards Mask: " + remainingCardsMask);
-      //      System.out.println("Remaining Cards# = " + slots);
       throw new IllegalStateException(
           "The number of cards to be distributed and the targets don't match!");
     }
@@ -167,10 +175,9 @@ public class Determinize {
       Player[] players = this.game.getPlayers();
       for (int i = 0; i < players.length; i++) {
         if (i == this.myIdx) {
-          PlayerFactory me = () -> new SmartMCTSPlayer(new ISMCTS(1000, 1.4, 8));
+          PlayerFactory me = ProbabilityRunner.MoonShootingPlayer::new;
           players[i] = me.createPlayer(players[i]);
-        }
-        else{
+        } else {
           players[i] = playerFactory.createPlayer(players[i]);
           players[i].setHandFromMask(this.assignmentCardsMask[i]);
         }

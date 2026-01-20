@@ -4,7 +4,6 @@ import app.game.Card;
 import app.game.RuleBasedLogic;
 import app.game.players.Player;
 import app.game.state.Game;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,7 +25,7 @@ public class HeuristicMoveStrategy implements MoveStrategy {
       return moves.get(ThreadLocalRandom.current().nextInt(moves.size()));
     } else {
       List<Card> cards = new ArrayList<>();
-      while (!moves.isEmpty()){
+      while (!moves.isEmpty()) {
         Card card = RuleBasedLogic.pickCard(game, playerToMove, moves);
         for (int i = 0; i < moves.size(); i++) {
           cards.add(card);

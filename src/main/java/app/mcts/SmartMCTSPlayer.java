@@ -7,18 +7,15 @@ import app.game.players.MCTSPlayer;
 import app.game.players.Player;
 import app.game.state.Game;
 import app.game.state.GameSimulation;
+import app.mcts.strategies.move.HeuristicMoveStrategy;
 import app.mcts.strategies.reward.MoonRewardStrategy;
 import app.mcts.strategies.reward.StandardRewardStrategy;
-
 import java.util.Collections;
 
 public class SmartMCTSPlayer extends MCTSPlayer {
   private boolean shootingMoon = false;
-  private double threshold = 0.2;
+  private double threshold;
 
-  public SmartMCTSPlayer(ISMCTS evaluation) {
-    super(evaluation);
-  }
   public SmartMCTSPlayer(ISMCTS evaluation, double moonThreshold) {
     super(evaluation);
     this.threshold = moonThreshold;
@@ -26,33 +23,33 @@ public class SmartMCTSPlayer extends MCTSPlayer {
 
   @Override
   public Card playTurn(Game game) {
-//    threadDelay(game);
-    if (game.isDiscardPhase()){
-      int discardSize = game.getCardTracker().getDiscardedCards().getOrDefault(this.getID(), Collections.emptyList()).size();
-      if (discardSize == 0){
+    //    threadDelay(game);
+    if (game.isDiscardPhase()) {
+      int discardSize =
+          game.getCardTracker()
+              .getDiscardedCards()
+              .getOrDefault(this.getID(), Collections.emptyList())
+              .size();
+      if (discardSize == 0) {
         double prob = 0.0;
         try {
           prob = evaluateProbability(game);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
           e.printStackTrace();
         }
         shootingMoon = prob > threshold;
       }
-      if (shootingMoon){
+      if (shootingMoon) {
         return RuleBasedLogic.chooseMoonDiscardRuleBased(this);
       }
       return RuleBasedLogic.chooseStandardDiscardRuleBased(this);
     }
     boolean moonShotStillPossible = isMoonShotPossible(game);
     boolean moonShotLikely = false;
-    if (moonShotStillPossible){
-      try{
-        double p = evaluateProbability(game);
-        System.out.println("Probability " + p);
-        moonShotLikely = evaluateProbability(game) > threshold;
-      }
-      catch (Exception e) {
+    if (moonShotStillPossible) {
+      try {
+        moonShotLikely = 0.1 > threshold;
+      } catch (Exception e) {
         e.printStackTrace();
       }
     }
@@ -63,13 +60,16 @@ public class SmartMCTSPlayer extends MCTSPlayer {
     } else {
       if (this.getEvaluation().getMyRewardStrategy() instanceof MoonRewardStrategy) {
         this.getEvaluation().setMyRewardStrategy(new StandardRewardStrategy());
+        this.getEvaluation().setMyRolloutStrategy(new HeuristicMoveStrategy(0.2));
       }
     }
     return super.playTurn(game);
   }
 
   private double evaluateProbability(Game game) throws CloneNotSupportedException {
-    return new ProbabilityRunner(new GameSimulation(game), findMyIdx(game), 2).isMoonWorthy().getMoonSuccessRate();
+    return new ProbabilityRunner(new GameSimulation(game), findMyIdx(game), 2)
+        .isMoonWorthy()
+        .getMoonSuccessRate();
   }
 
   private boolean isMoonShotPossible(Game game) {
@@ -86,5 +86,4 @@ public class SmartMCTSPlayer extends MCTSPlayer {
     }
     throw new IllegalArgumentException("No such player");
   }
-
 }

@@ -1,10 +1,8 @@
 package app.DataCollection.GameTestBed;
 
 import app.game.players.MCTSPlayer;
-import app.game.players.RandomPlayer;
-import app.game.players.SimplePlayer;
 import app.mcts.ISMCTS;
-import app.mcts.SmartMCTSPlayer;
+import app.mcts.strategies.move.HeuristicMoveStrategy;
 import java.util.Arrays;
 
 /**
@@ -18,10 +16,10 @@ public class GameTestMain {
     SimulationConfig config1 =
         new SimulationConfig(
             Arrays.asList(
-                () -> new RandomPlayer(),
-                () -> new SimplePlayer(),
-                () -> new SimplePlayer(),
-                () -> new SimplePlayer()));
+                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8, new HeuristicMoveStrategy(0.2))),
+                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8, new HeuristicMoveStrategy(0.2))),
+                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8)),
+                () -> new MCTSPlayer(new ISMCTS(1000, 1.4, 8))));
 
     // Run 10 games
     SimulationRunner.runSimulations(config1, 10, true, true);

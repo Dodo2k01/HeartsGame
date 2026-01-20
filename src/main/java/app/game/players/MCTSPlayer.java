@@ -27,7 +27,7 @@ public class MCTSPlayer extends Player {
     threadDelay(game);
     Card playedCard;
     if (game.isDiscardPhase()) {
-      return RuleBasedLogic.chooseDiscardRuleBased(this);
+      return RuleBasedLogic.chooseStandardDiscardRuleBased(this);
     } else {
       try {
         playedCard = evaluation.evaluate(game, this);

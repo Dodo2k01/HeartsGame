@@ -22,15 +22,6 @@ public class ISMCTS {
 
   public ISMCTS() {}
 
-  public ISMCTS(int iterMax) {
-    this.iterMax = iterMax;
-  }
-
-  public ISMCTS(int iterMax, double explorationConstant) {
-    this.iterMax = iterMax;
-    this.explorationConstant = explorationConstant;
-  }
-
   public ISMCTS(int iterMax, double explorationConstant, int threadCount) {
     this.iterMax = iterMax;
     this.explorationConstant = explorationConstant;
@@ -49,6 +40,10 @@ public class ISMCTS {
     this.myRewardStrategy = myRewardStrategy;
   }
 
+  public void setMyRolloutStrategy(MoveStrategy rolloutStrategy) {
+    this.rolloutStrategy = rolloutStrategy;
+  }
+
   public RewardStrategy getMyRewardStrategy() {
     return this.myRewardStrategy;
   }
@@ -65,14 +60,14 @@ public class ISMCTS {
     for (int i = 0; i < threadCount; i++) {
       final int idx = i;
       threads[i] =
-              new Thread(
-                      () -> {
-                        try {
-                          results[idx] = runISMCTS(game, rootPlayer);
-                        } catch (Exception e) {
-                          e.printStackTrace();
-                        }
-                      });
+          new Thread(
+              () -> {
+                try {
+                  results[idx] = runISMCTS(game, rootPlayer);
+                } catch (Exception e) {
+                  e.printStackTrace();
+                }
+              });
       threads[i].start();
     }
 
@@ -106,10 +101,11 @@ public class ISMCTS {
         best = entry.getKey();
       }
     }
-    if (best == null) {throw new IllegalStateException("No moves found!");}
+    if (best == null) {
+      throw new IllegalStateException("No moves found!");
+    }
     return best;
   }
-
 
   private Node runISMCTS(Game game, Player rootPlayer) throws CloneNotSupportedException {
     Determinize d = new Determinize(game, rootPlayer, "ISMCTS");

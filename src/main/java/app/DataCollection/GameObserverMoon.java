@@ -5,7 +5,6 @@ import app.game.players.Player;
 import app.game.players.RandomPlayer;
 import app.game.state.Game;
 import app.game.state.GameSimulation;
-import app.mcts.SmartMCTSPlayer;
 import java.util.*;
 
 public class GameObserverMoon implements ObserverML {
@@ -44,10 +43,10 @@ public class GameObserverMoon implements ObserverML {
                   if (!currentPendingRecords.containsKey(p)) {
                     continue;
                   }
-                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 0.5, 25, true);
-                  check.isMoonWorthy();
-                  double moonSuccessRate = check.getMoonSuccessRate();
-                  double avgPenalties = check.getAvgPenalties();
+                  ProbabilityRunner check = new ProbabilityRunner(this.savedGame, i, 25);
+                  ProbabilityRunner.Result r = check.isMoonWorthy();
+                  double moonSuccessRate = r.getMoonSuccessRate();
+                  double avgPenalties = r.getAvgPenalties();
                   this.currentPendingRecords.get(p).setOutcome(moonSuccessRate, avgPenalties);
                 }
                 buffer.addAll(currentPendingRecords.values());

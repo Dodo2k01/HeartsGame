@@ -1,65 +1,83 @@
 package app.DataCollection;
 
+import app.game.Card;
+import app.game.RuleBasedLogic;
 import app.game.players.MCTSPlayer;
-import app.game.players.Player;
+import app.game.state.*;
 import app.game.state.GameSimulation;
 import app.mcts.Determinize;
 import app.mcts.ISMCTS;
+import app.mcts.strategies.reward.MoonRewardStrategy;
+import app.mcts.strategies.reward.RewardStrategy;
 
 public class ProbabilityRunner {
 
-  private GameSimulation gameSimulation;
-  private int myIdx;
-  private double threshold;
-  private int numTests;
-  private boolean performDiscarding;
-  private double avgPenalties;
-  private double moonSuccessRate;
+  private final GameSimulation gameSimulation;
+  private final int myIdx;
+  private final int numTests;
 
-  public ProbabilityRunner(
-      GameSimulation gameSimulation,
-      int myIdx,
-      double threshold,
-      int numTests,
-      boolean performDiscarding) {
+  public ProbabilityRunner(GameSimulation gameSimulation, int myIdx, int numTests) {
     this.gameSimulation = gameSimulation;
     this.myIdx = myIdx;
-    this.threshold = threshold;
     this.numTests = numTests;
-    this.performDiscarding = performDiscarding;
   }
 
-  public double getAvgPenalties() {
-    return avgPenalties;
-  }
+  public static class Result {
+    double moonSuccessRate;
+    double avgPenalties;
 
-  public double getMoonSuccessRate() {
-    return moonSuccessRate;
-  }
-
-  public void isMoonWorthy() throws CloneNotSupportedException {
-    for (Player player : gameSimulation.getPlayers()) {
-      if (player.getHand().size() != 13) {
-        throw new CloneNotSupportedException(
-            "Cannot determinize for the evaluation of moon shooting when a player has less than 13 cards");
-      }
+    private Result(double moonSuccessRate, double avgPenalties) {
+      this.moonSuccessRate = moonSuccessRate;
+      this.avgPenalties = avgPenalties;
     }
-    Determinize d = new Determinize(gameSimulation, gameSimulation.getPlayers()[myIdx], "PROB");
-    double successes = 0.0;
-    double penaltiesTotal = 0.0;
-    for (int i = 0; i < numTests; i++) {
-      GameSimulation state = d.determinize(() -> new MCTSPlayer(new ISMCTS(500, 1.4, 8)));
-      state.playRound(false, performDiscarding);
-      for (int j = 0; j < state.getPlayers().length; j++) {
-        if (j == myIdx) {
-          Player p = state.getPlayers()[j];
-          int penalties = state.getRuleSet().sumPenalties(p);
-          penaltiesTotal += penalties;
-          if (penalties == 26) successes = successes + 1.0;
+
+    public double getMoonSuccessRate() {
+      return moonSuccessRate;
+    }
+
+    public double getAvgPenalties() {
+      return avgPenalties;
+    }
+  }
+
+  public static class MoonShootingPlayer extends MCTSPlayer {
+    private static final RewardStrategy REWARD_STRATEGY = new MoonRewardStrategy();
+
+    public MoonShootingPlayer() {
+      super(new ISMCTS(1000, 1.4, 8));
+      this.getEvaluation().setMyRewardStrategy(REWARD_STRATEGY);
+    }
+
+    @Override
+    public Card playTurn(Game game) {
+      if (game.isDiscardPhase()) {
+        return RuleBasedLogic.chooseMoonDiscardRuleBased(this);
+      }
+      return super.playTurn(game);
+    }
+  }
+
+  public Result isMoonWorthy() {
+    try {
+      Determinize d = new Determinize(gameSimulation, gameSimulation.getPlayers()[myIdx], "PROB");
+      int iter = 0;
+      double successes = 0.0;
+      double penaltiesTotal = 0.0;
+      for (int i = 0; i < numTests; i++) {
+        GameSimulation dState = d.determinize(() -> new MCTSPlayer(new ISMCTS(500, 1.4, 4)));
+        dState.finishRound();
+        int penalty = dState.getRuleSet().sumPenalties(dState.getPlayers()[myIdx]);
+        if (penalty == 26) successes++;
+        penaltiesTotal += penalty;
+        if (successes == 0.0 && i >= 10) {
+          iter = i;
+          break;
         }
       }
+      return new Result(successes, penaltiesTotal / iter);
+    } catch (Exception e) {
+      e.printStackTrace();
     }
-    this.moonSuccessRate = successes / numTests;
-    this.avgPenalties = penaltiesTotal / numTests;
+    return new Result(0.0, 0.0);
   }
 }
