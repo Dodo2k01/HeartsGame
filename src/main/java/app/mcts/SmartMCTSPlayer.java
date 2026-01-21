@@ -1,6 +1,8 @@
 package app.mcts;
 
+import app.DataCollection.MoonFeatureEncoder;
 import app.DataCollection.ProbabilityRunner;
+import app.MoonDecider.PredictNoZero;
 import app.game.Card;
 import app.game.RuleBasedLogic;
 import app.game.players.MCTSPlayer;
@@ -11,6 +13,7 @@ import app.mcts.strategies.move.HeuristicMoveStrategy;
 import app.mcts.strategies.reward.MoonRewardStrategy;
 import app.mcts.strategies.reward.StandardRewardStrategy;
 import java.util.Collections;
+import smile.data.DataFrame;
 
 public class SmartMCTSPlayer extends MCTSPlayer {
   private boolean shootingMoon = false;
@@ -31,13 +34,19 @@ public class SmartMCTSPlayer extends MCTSPlayer {
               .getOrDefault(this.getID(), Collections.emptyList())
               .size();
       if (discardSize == 0) {
+        double[] features = MoonFeatureEncoder.encode(getHand());
+        double[][] df = new double[1][features.length];
+        String[] names = PredictNoZero.getPreRate().featureCols();
+        int prediction =
+            PredictNoZero.getModel(game.isDiscardPhase()).predict(DataFrame.of(df, names))[0];
+        System.out.println("Prediction: " + prediction);
         double prob = 0.0;
         try {
-          prob = evaluateProbability(game);
+          prob = 0.0;
         } catch (Exception e) {
           e.printStackTrace();
         }
-        shootingMoon = prob > threshold;
+        shootingMoon = 0.1 > threshold;
       }
       if (shootingMoon) {
         return RuleBasedLogic.chooseMoonDiscardRuleBased(this);

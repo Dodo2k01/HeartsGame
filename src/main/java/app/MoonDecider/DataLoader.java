@@ -34,6 +34,8 @@ public final class DataLoader {
       TARGET = successRate ? "moonSuccessRate" : "avgPenalties";
       PHASE = preDiscard ? "_pre" : "_post";
     }
+    System.out.println("Loading data from " + TARGET);
+    System.out.println("Loading data from " + PHASE);
   }
 
   public MoonData load(String csvPath) throws IOException, URISyntaxException {
@@ -120,8 +122,9 @@ public final class DataLoader {
   }
 
   public static void main(String[] args) throws IOException, URISyntaxException {
-    DataLoader dl = new DataLoader(true, false, true, false);
+    DataLoader dl = new DataLoader(true, false, false, true);
     MoonData md = dl.load("./data/moon_hand_record_training_corrected.csv");
+    System.out.println("Columns: " + String.join(", ", md.df().names()));
     try {
       Map<Double, Long> counts =
           md.df().stream()

@@ -8,6 +8,7 @@ module app {
   requires smile.base;
   requires org.apache.commons.csv;
   requires smile.core;
+  requires java.logging;
 
   opens app to
       javafx.fxml;

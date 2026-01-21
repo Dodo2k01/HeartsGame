@@ -3,6 +3,7 @@ package app.gui;
 import app.Utils;
 import app.game.Card;
 import app.game.GameEvent;
+import app.game.players.MCTSPlayer;
 import app.game.players.Player;
 import app.game.players.PlayerType;
 import app.game.players.UIPlayer;
@@ -61,7 +62,7 @@ public class Playfield {
       players[i] =
           i < numHumans
               ? new UIPlayer(cardViews)
-              : new SmartMCTSPlayer(new ISMCTS(2000, 1.4, 8), 0.4);
+              : new MCTSPlayer(new ISMCTS(2000, 1.4, 8));
     }
     this.game = new Game(players);
     initScoreboard();

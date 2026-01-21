@@ -12,6 +12,24 @@ public class MoonFeatureEncoder {
     CardRank.ACE, CardRank.KING, CardRank.QUEEN, CardRank.JACK
   };
 
+  public static double[] encode(List<Card> hand) {
+    double[] features = new double[30];
+    int idx = 0;
+    int[] power = MoonFeatureEncoder.power16(hand);
+    for (int v : power) features[idx++] = v;
+    int[] suits = MoonFeatureEncoder.suitCounts4(hand);
+    for (int v : suits) features[idx++] = v;
+    features[idx++] = MoonFeatureEncoder.longSuitCount(hand);
+    features[idx++] = MoonFeatureEncoder.numVoidSuits(hand);
+    features[idx++] = MoonFeatureEncoder.uselessCards(hand);
+    features[idx++] = MoonFeatureEncoder.numHighCards(hand);
+    features[idx++] = MoonFeatureEncoder.numAces(hand);
+    features[idx++] = MoonFeatureEncoder.numKings(hand);
+    int[] seqs = MoonFeatureEncoder.unbeatableSequenceCounts(hand);
+    for (int v : seqs) features[idx++] = v;
+    return features;
+  }
+
   public static int[] power16(List<Card> hand) {
     if (hand.isEmpty()) throw new IllegalArgumentException("hand is empty");
     int[] power16 = new int[16];

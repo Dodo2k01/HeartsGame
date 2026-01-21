@@ -15,6 +15,7 @@ public class UIPlayer extends Player {
 
   @Override
   public Card playTurn(Game game) {
+
     final Object lock = new Object();
     final Card[] selectedCard = new Card[1];
 
